@@ -2,28 +2,28 @@
 <title>Resultado de Obras · Out/26 (demonstração)</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 /* Layout: mesmo padrão dos painéis de obra — faixa escura no topo, seletor de obra, linha de KPIs com tarja, grade 2 colunas de cartões. */
 :root{
-  --bg:#F1F0EC; --card:#FFFFFF; --line:#E3E0D8; --ink:#1F1A16; --muted:#6B645C;
-  --bar:#2B241E; --bar-ink:#F6F3EC; --bar-muted:#D8D0C2; --gold:#F2C311; --gold-ink:#2B241E;
-  --good:#2E7D4F; --warn:#C27A12; --bad:#B8361F; --info:#2B5C9E; --white:#FFFFFF;
-  --bad-soft:#FBE6E1; --warn-soft:#FBF0DC; --good-soft:#E3F2E8; --info-soft:#E4ECF7; --chip:#F3F1EC;
-  --f:'Montserrat', 'Segoe UI', Arial, sans-serif;
+  --bg:#F4F6F9; --card:#FFFFFF; --line:#E2E7EE; --ink:#0F1B2D; --muted:#5B6B7F;
+  --bar:#0F2A47; --bar-ink:#FFFFFF; --bar-muted:#A9BCD3; --gold:#2563A8; --gold-ink:#0F2A47;
+  --good:#1E7B4F; --warn:#B26B00; --bad:#B42318; --info:#8AA2BE; --white:#FFFFFF;
+  --bad-soft:#FDECEA; --warn-soft:#FDF3E1; --good-soft:#E6F4EC; --info-soft:#EAF0F7; --chip:#F1F4F8;
+  --f:'Inter', 'Segoe UI', Arial, sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#17140F; --card:#221E19; --line:#3A342D; --ink:#F1ECE4; --muted:#B3AA9E;
-  --bar:#0F0D0A; --bar-ink:#F6F3EC; --bar-muted:#D8D0C2; --gold:#F2C311; --gold-ink:#2B241E;
-  --good:#5DBB84; --warn:#E3A44A; --bad:#EC7A63; --info:#7BA7E0; --white:#FFFFFF;
-  --bad-soft:#3A221D; --warn-soft:#3A2E1C; --good-soft:#1E3326; --info-soft:#1C2A3D; --chip:#2C2721; color-scheme:dark}}
+  --bg:#0E1622; --card:#152132; --line:#26384F; --ink:#E8EEF5; --muted:#A3B1C2;
+  --bar:#0A1626; --bar-ink:#FFFFFF; --bar-muted:#A9BCD3; --gold:#2563A8; --gold-ink:#0F2A47;
+  --good:#5DBB84; --warn:#E3A44A; --bad:#EC7A63; --info:#8FA9C8; --white:#FFFFFF;
+  --bad-soft:#3A1F22; --warn-soft:#3A2F1A; --good-soft:#173126; --info-soft:#1C2A3D; --chip:#1B2A3E; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#17140F; --card:#221E19; --line:#3A342D; --ink:#F1ECE4; --muted:#B3AA9E;
-  --bar:#0F0D0A; --bar-ink:#F6F3EC; --bar-muted:#D8D0C2; --gold:#F2C311; --gold-ink:#2B241E;
-  --good:#5DBB84; --warn:#E3A44A; --bad:#EC7A63; --info:#7BA7E0; --white:#FFFFFF;
-  --bad-soft:#3A221D; --warn-soft:#3A2E1C; --good-soft:#1E3326; --info-soft:#1C2A3D; --chip:#2C2721; color-scheme:dark}
+  --bg:#0E1622; --card:#152132; --line:#26384F; --ink:#E8EEF5; --muted:#A3B1C2;
+  --bar:#0A1626; --bar-ink:#FFFFFF; --bar-muted:#A9BCD3; --gold:#2563A8; --gold-ink:#0F2A47;
+  --good:#5DBB84; --warn:#E3A44A; --bad:#EC7A63; --info:#8FA9C8; --white:#FFFFFF;
+  --bad-soft:#3A1F22; --warn-soft:#3A2F1A; --good-soft:#173126; --info-soft:#1C2A3D; --chip:#1B2A3E; color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font-family:var(--f);font-size:14px;line-height:1.45}
@@ -36,7 +36,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f);font-size:14px;l
 .pill{display:inline-block;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .pill.gold{background:var(--gold);color:var(--gold-ink)}
 .pill.alta{background:var(--bad);color:var(--white)} .pill.media{background:var(--warn);color:var(--white)} .pill.baixa{background:var(--good);color:var(--white)}
-.pill.ghost{border:1px solid #5A5047;color:var(--bar-ink)}
+.pill.ghost{border:1px solid #36557A;color:var(--bar-ink)}
 .top .date{font-size:13px;color:var(--bar-muted)}
 .sel{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
 .sel .in{max-width:1320px;margin:0 auto;padding-block:10px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
@@ -622,7 +622,7 @@ async function snap(SCX){
       if(ch.matches('details.more')){add(ch.querySelector('summary'));ch.querySelectorAll('.inner>div').forEach(d=>{const h3=d.querySelector('h3');d.querySelectorAll('tr').forEach(add);if(h3)add(h3)})}
       else if(ch.querySelector('#geral')){ch.querySelectorAll('tr').forEach(add)}
       else add(ch)}));
-    brk=blocks;},windowWidth:1320,width:1320,backgroundColor:'#F1F0EC',useCORS:true,logging:false});
+    brk=blocks;},windowWidth:1320,width:1320,backgroundColor:'#F4F6F9',useCORS:true,logging:false});
   det.forEach(d=>d.open=false);document.body.classList.remove('exporting');
   if(prevTheme==null)root.removeAttribute('data-theme');else root.setAttribute('data-theme',prevTheme);
   cv.__blocks=brk;return cv;
@@ -638,7 +638,7 @@ function addCanvas(pdf,cv,first,QQ){
       let moved=true;while(moved){moved=false;for(const [t,b] of B){if(t<end&&b>end&&t>y+sliceH*0.3){end=Math.floor(t)-4;moved=true}}}
     }
     const h=end-y;if(h<40&&i>0)break;const c=document.createElement('canvas');c.width=cv.width;c.height=h;
-    const ctx=c.getContext('2d');ctx.fillStyle='#F1F0EC';ctx.fillRect(0,0,c.width,h);ctx.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);
+    const ctx=c.getContext('2d');ctx.fillStyle='#F4F6F9';ctx.fillRect(0,0,c.width,h);ctx.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);
     if(!(first&&i===0))pdf.addPage();
     pdf.addImage(c.toDataURL('image/jpeg',QQ||0.95),'JPEG',m,m,w,h*scale,undefined,'NONE');
     y=end;
@@ -656,7 +656,7 @@ async function relObra(id,pos,npos){
   const tx=s=>String(s==null?'':s).replace(/<[^>]+>/g,'').replace(/−/g,'-').replace(/≈/g,'~').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
   const brl=(n,s)=>(n<-0.5?'-':(s&&n>0.5?'+':''))+'R$ '+Math.round(Math.abs(n)).toLocaleString('pt-BR');
   const pct=(x,s)=>x==null||!isFinite(x)?'-':(x<0?'-':(s&&x>0?'+':''))+Math.round(Math.abs(x)*100)+'%';
-  const C={ink:[31,26,22],mut:[107,100,92],line:[227,224,216],bad:[184,54,31],good:[46,125,79],warn:[194,122,18],gold:[242,195,17],bar:[43,36,30],chip:[243,241,236],badS:[251,230,225],warnS:[251,240,220],goodS:[227,242,232],info:[43,92,158]};
+  const C={ink:[15,27,45],mut:[91,107,127],line:[226,231,238],bad:[180,35,24],good:[30,123,79],warn:[178,107,0],gold:[37,99,168],bar:[15,42,71],chip:[241,244,248],badS:[253,236,234],warnS:[253,243,225],goodS:[230,244,236],info:[37,99,168]};
   const col=n=>n<-0.5?C.bad:n>0.5?C.good:C.ink;
   const s=v.set,a=v.ago,c=v.crono,q=v.per.q,F=(V.find(o=>o.id===v.id)||{}).fis;
   // cabeçalho
@@ -768,9 +768,9 @@ function paginaIndice(pdf,ord){
   let y=y0+8;pdf.setFont('helvetica','normal');pdf.setFontSize(9);
   ord.forEach((v,i)=>{if(y>285){pdf.addPage();y=20}
     pdf.setTextColor(31,26,22);pdf.text(String(i+1),cols[0],y);pdf.text(tx(v.nome).slice(0,40),cols[1],y);pdf.text(tx(v.gestor||'—'),cols[2],y);
-    pdf.setTextColor(...(v.acum<0?[184,54,31]:[46,125,79]));pdf.text(brl(v.acum),cols[3]+26,y,{align:'right'});
-    pdf.setTextColor(...(v.set.res<0?[184,54,31]:[46,125,79]));pdf.text(brl(v.set.res),cols[4]+26,y,{align:'right'});
-    pdf.setTextColor(...({alta:[184,54,31],media:[194,122,18],baixa:[46,125,79]}[v.crit]));pdf.text(CRIT[v.crit].replace('Criticidade ',''),cols[5],y);
+    pdf.setTextColor(...(v.acum<0?[180,35,24]:[30,123,79]));pdf.text(brl(v.acum),cols[3]+26,y,{align:'right'});
+    pdf.setTextColor(...(v.set.res<0?[180,35,24]:[30,123,79]));pdf.text(brl(v.set.res),cols[4]+26,y,{align:'right'});
+    pdf.setTextColor(...({alta:[180,35,24],media:[178,107,0],baixa:[30,123,79]}[v.crit]));pdf.text(CRIT[v.crit].replace('Criticidade ',''),cols[5],y);
     pdf.setDrawColor(238,236,230);pdf.line(12,y+2.2,W-12,y+2.2);y+=6.6});
   pdf.setTextColor(107,100,92);pdf.setFontSize(8);pdf.text(tx('Em seguida: ranking das obras críticas e o painel completo de cada obra, nesta ordem.'),12,Math.min(y+6,290));
 }
@@ -826,4 +826,47 @@ else{const m=/^o(\d+)$/.exec(hsh);show('obra',m&&V.some(o=>o.id===+m[1])?+m[1]:(
 </script>
 
 
-<a id="voltar-paineis" href="index.html" data-html2canvas-ignore="true" title="Voltar ao menu de painéis" style="position:fixed;left:16px;bottom:16px;z-index:2147483000;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;background:#0f2a47;color:#fff;font:600 13px/1 Montserrat,'Segoe UI',Arial,sans-serif;text-decoration:none;box-shadow:0 6px 18px rgba(15,42,71,.28)">&larr; Painéis</a><style>@media print{#voltar-paineis{display:none!important}}.exporting #voltar-paineis{display:none!important}</style></body></html>
+
+<style id="tema-executivo">
+body{font-family:var(--f);font-size:14px;letter-spacing:0;-webkit-font-smoothing:antialiased}
+.top{border-bottom:0;box-shadow:inset 0 -3px 0 #2563A8}
+.top .in{padding-block:22px}
+.top h1{font-size:22px;font-weight:700;letter-spacing:-.01em;text-transform:none}
+.eyebrow{color:var(--bar-muted);letter-spacing:.12em;font-weight:600}
+.pill{font-weight:600;letter-spacing:.04em;border-radius:999px;padding:6px 14px;font-size:11.5px}
+.pill.gold{background:#2563A8;color:#fff}
+.pill.ghost{border-color:rgba(255,255,255,.28)}
+.msel select{border-radius:999px;font-weight:600;letter-spacing:.04em;padding:7px 30px 7px 14px;background:#2563A8;color:#fff}
+.msel::after{color:#fff}
+.sel{box-shadow:0 1px 0 var(--line)}
+.sel .in{padding-block:12px;gap:12px 16px}
+.sel select,.nav button,.tabs button,.pdf button{border-radius:8px}
+.tabs button[aria-pressed="true"]{background:#0F2A47;color:#fff}
+.pdf button{background:#2563A8;border-color:#2563A8;color:#fff}
+.pdf button.sec{background:var(--card);color:var(--ink);border-color:var(--line)}
+main{padding-block:28px 48px;gap:22px}
+.card{border-radius:12px;padding:22px 24px;box-shadow:0 1px 2px rgba(15,27,45,.04),0 4px 16px rgba(15,27,45,.04)}
+.card h2{font-size:15px;font-weight:600;letter-spacing:-.005em}
+.card .sub{margin-bottom:16px}
+.headline{border-radius:12px;padding:18px 22px;box-shadow:0 1px 2px rgba(15,27,45,.04)}
+.headline p{font-size:15px;line-height:1.6}
+.kpis{gap:14px}
+.kpi{border-radius:12px;border-top-width:3px;padding:16px 18px;gap:6px;box-shadow:0 1px 2px rgba(15,27,45,.04)}
+.kpi .lab,.sc .lab,.rk-m .lab,th{letter-spacing:.06em;font-weight:600}
+.kpi .val{font-size:23px;font-weight:700;letter-spacing:-.01em}
+.sc .val,.rk-m .v{font-weight:700;letter-spacing:-.01em}
+.grid2b{gap:22px}
+th{background:#F1F4F8;padding:10px 12px}
+td{padding:10px 12px}
+.chip{font-weight:600;letter-spacing:.03em;border-radius:999px;padding:3px 10px}
+.rk{border-radius:12px;box-shadow:0 1px 2px rgba(15,27,45,.04)}
+.rk-n{background:#0F2A47;color:#fff;font-weight:700}
+.rk-pdf,.rk-pdf1{background:#2563A8;border-color:#2563A8;color:#fff;border-radius:8px}
+.qd .qd-n{background:#0F2A47;color:#fff;font-weight:700}
+.pg-f{background:#2563A8}.pg-m{background:#0F2A47}
+.fl.aug{background:#2563A8}
+.concl-card{border-top:3px solid #2563A8}
+details.more{border-radius:12px}
+footer{padding-top:4px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pill.gold,:root:not([data-theme="light"]) .msel select{background:#3B7BC4}}
+</style><a id="voltar-paineis" href="index.html" data-html2canvas-ignore="true" title="Voltar ao menu de painéis" style="position:fixed;left:16px;bottom:16px;z-index:2147483000;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;background:#0f2a47;color:#fff;font:600 13px/1 Inter,'Segoe UI',Arial,sans-serif;text-decoration:none;box-shadow:0 6px 18px rgba(15,42,71,.28)">&larr; Painéis</a><style>@media print{#voltar-paineis{display:none!important}}.exporting #voltar-paineis{display:none!important}</style></body></html>
