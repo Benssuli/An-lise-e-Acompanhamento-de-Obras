@@ -1,0 +1,868 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"></head><body>
+<title>Gestão de Produção por Obra · demonstração</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: barra de filtros fixa no topo → 2 faixas de cartões (desempenho / eficiência) → tabelas → painel gráfico 2×3 → premissas e qualidade da base */
+:root{
+  --bg:#F4F6FA; --surface:#FFFFFF; --surface-2:#EEF2F8; --ink:#16233D; --muted:#5B6B85; --line:#D8DFEA;
+  --navy:#1F3864; --navy-2:#2F5597; --teal:#1F6F6B; --teal-soft:#E4F1EF; --orange:#C55A11; --orange-soft:#FBE7D8;
+  --input:#FFF2CC; --input-ink:#1D3FD0; --on-accent:#FFFFFF;
+  --ok:#17663A; --ok-bg:#D7F0DF; --warn:#8A5A00; --warn-bg:#FFEFC2; --bad:#9C1C28; --bad-bg:#FBD9DC; --neutral-bg:#E9ECF1;
+  --hl-a:#DCE8F7; --hl-b:#FBE6D6; --chart-grid:#E3E8F0; --meta-bar:#B4C7E7; --metaB-bar:#F8CBAD;
+  --f-display:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"Source Sans 3",Arial,Helvetica,sans-serif;
+  --f-mono:"IBM Plex Mono",Consolas,monospace;
+  --r:6px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1422; --surface:#151D2E; --surface-2:#1B2539; --ink:#E6ECF7; --muted:#97A5BE; --line:#2A3650;
+  --navy:#8FB0EA; --navy-2:#6E93D6; --teal:#5FC1B8; --teal-soft:#17302F; --orange:#F0985A; --orange-soft:#3A2717;
+  --input:#3A3418; --input-ink:#FFE08A; --on-accent:#0E1422;
+  --ok:#6FD39A; --ok-bg:#163424; --warn:#F2C25B; --warn-bg:#3A2F12; --bad:#FF8A94; --bad-bg:#3C1A1F; --neutral-bg:#232D42;
+  --hl-a:#1E2D4A; --hl-b:#3A2A1E; --chart-grid:#26324A; --meta-bar:#4A6290; --metaB-bar:#7A5236; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1422; --surface:#151D2E; --surface-2:#1B2539; --ink:#E6ECF7; --muted:#97A5BE; --line:#2A3650;
+  --navy:#8FB0EA; --navy-2:#6E93D6; --teal:#5FC1B8; --teal-soft:#17302F; --orange:#F0985A; --orange-soft:#3A2717;
+  --input:#3A3418; --input-ink:#FFE08A; --on-accent:#0E1422;
+  --ok:#6FD39A; --ok-bg:#163424; --warn:#F2C25B; --warn-bg:#3A2F12; --bad:#FF8A94; --bad-bg:#3C1A1F; --neutral-bg:#232D42;
+  --hl-a:#1E2D4A; --hl-b:#3A2A1E; --chart-grid:#26324A; --meta-bar:#4A6290; --metaB-bar:#7A5236; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.4}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+.wrap{max-width:1320px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
+.num{font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--navy-2);outline-offset:2px}
+
+/* topo */
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;padding-block:20px 12px;border-bottom:3px solid var(--navy)}
+.top h1{font-size:28px;font-weight:700;color:var(--navy);letter-spacing:.2px;line-height:1.1}
+.top .sub{color:var(--muted);font-size:13px;margin-top:4px}
+.src{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:7px 12px;cursor:pointer;font-weight:600;font-size:13px;display:inline-flex;gap:6px;align-items:center}
+.btn:hover{border-color:var(--navy-2)}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:var(--surface)}
+.btn.small{padding:4px 9px;font-size:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.chip b{color:var(--ink);font-weight:600}
+
+/* filtros */
+.filters{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line)}
+.frow{display:grid;grid-template-columns:2fr .8fr 1fr 1fr 2fr;gap:10px}
+.f label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:3px}
+.f select{width:100%;background:var(--input);color:var(--input-ink);font-weight:700;border:1px solid var(--line);border-radius:var(--r);padding:7px 8px}
+.vis{margin-top:8px;font-size:13px;font-weight:600;color:var(--navy-2);min-height:18px}
+.vis.warn{color:var(--bad)}
+
+/* seções */
+section{margin-top:22px}
+.sh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px;margin-bottom:10px}
+.sh h2{font-size:19px;font-weight:700;color:var(--navy)}
+.sh .note{font-size:12px;color:var(--muted)}
+.band-label{font-family:var(--f-display);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:0 0 6px}
+
+/* cartões */
+.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card .ct{background:var(--navy);color:var(--on-accent);font-family:var(--f-display);font-weight:600;font-size:12.5px;letter-spacing:.4px;text-transform:uppercase;padding:6px 10px;min-height:34px;display:flex;align-items:center}
+.eff .card .ct{background:var(--teal)}
+.card .cv{font-family:var(--f-display);font-weight:700;font-size:30px;line-height:1.1;padding:10px 10px 4px;color:var(--navy)}
+.eff .card .cv{color:var(--teal)}
+.card .cv.ok{color:var(--ok)} .card .cv.bad{color:var(--bad)}
+.card .cs{padding:0 10px 10px;display:grid;gap:3px;font-size:12.5px;margin-top:auto}
+.kv{display:flex;justify-content:space-between;gap:8px}
+.kv span:first-child{color:var(--muted)}
+.kv span:last-child{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-weight:700;font-size:12px;white-space:nowrap}
+.p-ok{background:var(--ok-bg);color:var(--ok)} .p-ok2{background:var(--ok-bg);color:var(--ok);opacity:.85}
+.p-warn{background:var(--warn-bg);color:var(--warn)} .p-bad{background:var(--bad-bg);color:var(--bad)}
+.p-neu{background:var(--neutral-bg);color:var(--muted)}
+.diag{padding:10px;font-weight:600;font-size:13.5px;line-height:1.35}
+.diag.ok{color:var(--ok)} .diag.bad{color:var(--bad)} .diag.warn{color:var(--warn)}
+.t-ok{color:var(--ok)} .t-bad{color:var(--bad)}
+
+/* tabelas */
+.tbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{background:var(--surface-2);color:var(--ink);font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.3px;padding:8px 8px;text-align:right;border-bottom:2px solid var(--navy);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr:hover{background:var(--surface-2)}
+tr.click{cursor:pointer}
+tr.hlA td{background:var(--hl-a);font-weight:700}
+tr.hlB td{background:var(--hl-b);font-weight:700}
+tr.sel td{background:var(--input)}
+tr.tot td{background:var(--surface-2);font-weight:700;border-top:2px solid var(--navy);border-bottom:0}
+td.c{text-align:center}
+.bar{position:relative}
+.bar i{position:absolute;left:0;top:4px;bottom:4px;background:var(--teal-soft);border-radius:2px;z-index:0}
+.bar span{position:relative;z-index:1}
+.tag{font-size:10.5px;font-weight:700;color:var(--bad);background:var(--bad-bg);border-radius:3px;padding:1px 5px;margin-left:6px;text-transform:uppercase}
+.rank{display:inline-block;width:26px;color:var(--muted);font-family:var(--f-mono);font-size:12px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+
+/* gráficos */
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.chart{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 8px;min-width:0}
+.chart h3{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:2px}
+.chart p{margin:0 0 6px;font-size:12px;color:var(--muted)}
+.cbox{position:relative;height:300px}
+
+/* premissas / qualidade */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.prem{display:grid;gap:6px;padding:12px}
+.prem .pr{display:grid;grid-template-columns:1fr 90px;gap:10px;align-items:center;font-size:13px}
+.prem input{width:100%;background:var(--input);color:var(--input-ink);font-weight:700;border:1px solid var(--line);border-radius:var(--r);padding:5px 6px;text-align:center}
+.prem small{grid-column:1/-1;color:var(--muted);font-size:11.5px;margin-top:-4px}
+.qual{padding:12px;display:grid;gap:8px;font-size:13px}
+.qual .qi{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:start}
+.qual ul{margin:2px 0 0;padding-left:18px;color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.panel h3{font-size:15px;padding:10px 12px;border-bottom:1px solid var(--line);color:var(--navy)}
+
+/* drop */
+.drop{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,var(--navy) 82%,transparent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-family:var(--f-display);font-size:26px;font-weight:700;text-align:center;padding:24px}
+.toast{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:var(--r);font-weight:600;max-width:min(420px,calc(100vw - 32px));box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.foot{margin-top:24px;font-size:12px;color:var(--muted)}
+
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding:8px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:10px}
+.tab{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--orange);background:var(--orange-soft);color:var(--orange);border-radius:8px;padding:9px 16px;font-family:var(--f-display);font-weight:700;font-size:16px;letter-spacing:.2px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.tab::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.55}
+.tab:hover{background:var(--orange);color:var(--on-accent)}
+.tab[aria-selected="true"]{background:var(--orange);color:var(--on-accent);box-shadow:0 2px 8px color-mix(in srgb,var(--orange) 40%,transparent)}
+.tab[aria-selected="true"]::before{opacity:1}
+@media (max-width:640px){.tab{flex:1 1 100%;justify-content:flex-start}}
+.wrow{display:grid;grid-template-columns:2fr .8fr 2fr;gap:10px;align-items:end}
+.wsem{display:flex;gap:6px}.wsem select{flex:1;min-width:0}
+.wsem .btn{padding:6px 10px}
+.wband{background:var(--navy);color:var(--on-accent);font-family:var(--f-display);font-weight:700;font-size:21px;padding:10px 14px;border-radius:var(--r);text-transform:uppercase;letter-spacing:.3px}
+.check{font-weight:600;font-size:13px;padding:7px 10px;border-radius:var(--r);margin-top:8px}
+.check.ok{background:var(--ok-bg);color:var(--ok)} .check.bad{background:var(--bad-bg);color:var(--bad)}
+.wgrid{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:12px;align-items:start;margin-top:12px}
+.rs{display:grid;gap:10px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.bh{background:var(--navy);color:var(--on-accent);font-family:var(--f-display);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;padding:6px 10px}
+.bh.g{background:var(--surface-2);color:var(--muted)}
+.bv{font-family:var(--f-display);font-weight:700;font-size:26px;padding:6px 10px;color:var(--navy);font-variant-numeric:tabular-nums}
+.bv.ok{color:var(--ok)} .bv.bad{color:var(--bad)} .bv small{font-size:14px;font-weight:600;margin-left:6px}
+.pair{display:grid;grid-template-columns:1fr 1fr}.pair>div{min-width:0}.pair>div+div{border-left:1px solid var(--line)}
+.q4{display:grid;grid-template-columns:repeat(4,1fr);text-align:center}
+.q4 div{padding:6px 4px;min-width:0}.q4 span{display:block;font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase}
+.q4 b{display:block;font-family:var(--f-display);font-size:19px;font-variant-numeric:tabular-nums}
+#obs{display:block;width:100%;min-height:96px;border:0;padding:10px;background:var(--surface);color:var(--ink);resize:vertical;font:inherit}
+tr.inativo td{color:var(--muted)}
+td.bar.blue i{background:color-mix(in srgb,var(--navy-2) 22%,transparent)}
+td.bar.green i{background:var(--ok-bg)}
+.small td,.small th{padding:5px 7px;font-size:12.5px}
+#wTab th{white-space:normal;line-height:1.2;vertical-align:bottom;padding:7px 6px}
+#wTab td{padding:6px 6px}
+#wTab .pill{font-size:11px;padding:2px 7px}
+.pair .bh.g{min-height:42px;display:flex;align-items:flex-end}
+.rgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;align-items:start;margin-top:12px}
+tr.grp td{border-top:2px solid var(--line)}
+#rTab th:nth-child(2),#rTab td:nth-child(2){text-align:left}
+#rTab th{white-space:normal;line-height:1.2;vertical-align:bottom;padding:7px 6px}
+#rTab td{padding:6px 6px}
+td.ob{color:var(--navy-2);font-weight:700;white-space:normal;min-width:120px}
+@media (max-width:1000px){.rgrid{grid-template-columns:1fr}}
+@media (max-width:1000px){.wgrid{grid-template-columns:1fr}.wrow{grid-template-columns:1fr 1fr}.wrow .f:last-child{grid-column:1/-1}}
+@media (max-width:1100px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.frow{grid-template-columns:1fr 1fr 1fr}.frow .f:first-child{grid-column:1/-1}.frow .f:last-child{grid-column:1/-1}}
+@media (max-width:760px){.charts,.two{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.top h1{font-size:22px}.cbox{height:260px}}
+@media (max-width:420px){.cards{grid-template-columns:1fr}.frow{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Gestão Mensal por Obra · Metas × Realizado</h1>
+      <div class="sub">Análise mensal de metas × realizado e acompanhamento semanal por encarregado — saneamento · dados de demonstração</div>
+    </div>
+    <div class="src">
+      <span class="chip" id="srcChip">Base: —</span>
+      <button class="btn primary" id="btnLoad" type="button">Carregar planilha atualizada (.xlsx)</button>
+      <button class="btn" id="btnReset" type="button" hidden>Voltar à base original</button>
+      <input type="file" id="file" accept=".xlsx,.xlsm" hidden>
+    </div>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Painéis">
+    <button class="tab" role="tab" id="tabMensal" type="button" aria-selected="true" data-view="mensal">Gestão mensal</button>
+    <button class="tab" role="tab" id="tabSemanal" type="button" aria-selected="false" data-view="semanal">Semanal · Cruzamento obra × encarregado</button>
+    <button class="tab" role="tab" id="tabRelatorio" type="button" aria-selected="false" data-view="relatorio">Relatório automático · todas as obras</button>
+  </nav>
+
+  <div id="vMensal">
+  <div class="filters">
+    <div class="frow">
+      <div class="f"><label for="fObra">Obra</label><select id="fObra"></select></div>
+      <div class="f"><label for="fAno">Ano</label><select id="fAno"></select></div>
+      <div class="f"><label for="fMA">Mês A · análise</label><select id="fMA"></select></div>
+      <div class="f"><label for="fMB">Mês B · comparação</label><select id="fMB"></select></div>
+      <div class="f"><label for="fEnc">Encarregado</label><select id="fEnc"></select></div>
+    </div>
+    <div class="vis" id="vis"></div>
+  </div>
+
+  <section>
+    <div class="band-label">Desempenho do Mês A</div>
+    <div class="cards" id="cards1"></div>
+  </section>
+  <section class="eff" style="margin-top:12px">
+    <div class="band-label">Eficiência e complexidade</div>
+    <div class="cards" id="cards2"></div>
+  </section>
+
+  <section>
+    <div class="sh"><h2 id="tMat">Matriz anual</h2>
+      <div class="tools"><span class="note">Clique num mês para torná-lo o Mês A</span><button class="btn small" type="button" data-copy="mat">Copiar tabela</button></div></div>
+    <div class="tbox"><table id="mat"></table></div>
+    <div class="foot" style="margin-top:6px">Dias trabalhados = dias distintos com produção &gt; 0. Ritmo = realizado ÷ dias trabalhados. O farol avalia o % acumulado até o mês.</div>
+  </section>
+
+  <section>
+    <div class="sh"><h2 id="tEnc">Eficiência por encarregado</h2>
+      <div class="tools"><span class="note">Ordenado por ritmo (m/dia) · clique num nome para filtrar o painel</span><button class="btn small" type="button" data-copy="enc">Copiar tabela</button></div></div>
+    <div class="tbox"><table id="enc"></table></div>
+  </section>
+
+  <section>
+    <div class="sh"><h2 id="tCmp">Comparativo Mês A × Mês B</h2></div>
+    <div class="tbox"><table id="cmp"></table></div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>Painel gráfico</h2></div>
+    <div class="charts">
+      <div class="chart"><h3>Evolução mensal</h3><p>Meta × realizado (m) e % de atingimento (eixo direito)</p><div class="cbox"><canvas id="c1"></canvas></div></div>
+      <div class="chart"><h3>Curva S</h3><p>Meta acumulada × realizado acumulado (m)</p><div class="cbox"><canvas id="c2"></canvas></div></div>
+      <div class="chart"><h3>Complexidade × produção</h3><p>Realizado (m) e acessórios TIL+PV (un, eixo direito) por mês</p><div class="cbox"><canvas id="c3"></canvas></div></div>
+      <div class="chart"><h3>Ranking de ritmo</h3><p>Produtividade diária (m/dia) por encarregado no Mês A</p><div class="cbox"><canvas id="c4"></canvas></div></div>
+      <div class="chart"><h3>Mês A × Mês B por frente</h3><p>Meta e realizado (m) de rede, recomposição e total</p><div class="cbox"><canvas id="c5"></canvas></div></div>
+      <div class="chart"><h3>Complexidade por encarregado</h3><p>TIL e PV (un) no Mês A, na mesma ordem do ranking de ritmo</p><div class="cbox"><canvas id="c6"></canvas></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="two">
+      <div class="panel"><h3>Premissas e critérios</h3>
+        <div class="prem" id="prem"></div></div>
+      <div class="panel"><h3>Qualidade da base</h3>
+        <div class="qual" id="qual"></div></div>
+    </div>
+  </section>
+
+  </div><!-- /vMensal -->
+
+  <div id="vSemanal" hidden>
+    <div class="filters">
+      <div class="wrow">
+        <div class="f"><label for="wObra">Obra</label><select id="wObra"></select></div>
+        <div class="f"><label for="wAno">Ano</label><select id="wAno"></select></div>
+        <div class="f"><label for="wSem">Semana (seg–dom)</label><div class="wsem"><button class="btn" type="button" id="wPrev" aria-label="Semana anterior">‹</button><select id="wSem"></select><button class="btn" type="button" id="wNext" aria-label="Próxima semana">›</button></div></div>
+      </div>
+    </div>
+    <section style="margin-top:14px">
+      <div class="wband" id="wTitle">Relatório semanal da obra</div>
+      <div class="check" id="wCheck"></div>
+      <div class="wgrid">
+        <div style="min-width:0">
+          <div class="sh" style="margin-top:4px"><h2 id="wTabT">Produção por encarregado</h2>
+            <div class="tools"><button class="btn small" type="button" data-copy="wTab">Copiar tabela</button></div></div>
+          <div class="tbox"><table id="wTab"></table></div>
+          <div class="foot" style="margin-top:6px">Ativo = lançou na semana; Sem lançamento = tem histórico na obra até a semana. Dias trab. = dias com lançamento do encarregado (mesma regra da aba Cruzamento: um dia por encarregado, mesmo com produção zero). Acumulado = produção do encarregado na obra do início do ano até a semana.</div>
+        </div>
+        <div class="rs" id="wRes"></div>
+      </div>
+    </section>
+  </div><!-- /vSemanal -->
+
+  <div id="vRelatorio" hidden>
+    <div class="filters">
+      <div class="wrow" style="grid-template-columns:.8fr 2fr 2fr">
+        <div class="f"><label for="rAno">Ano</label><select id="rAno"></select></div>
+        <div class="f"><label for="rSem">Semana (seg–dom)</label><div class="wsem"><button class="btn" type="button" id="rPrev" aria-label="Semana anterior">‹</button><select id="rSem"></select><button class="btn" type="button" id="rNext" aria-label="Próxima semana">›</button></div></div>
+        <div></div>
+      </div>
+    </div>
+    <section style="margin-top:14px">
+      <div class="wband" id="rTitle">Análise de produção dos encarregados</div>
+      <div class="check" id="rCheck"></div>
+      <div class="rgrid">
+        <div style="min-width:0">
+          <div class="sh" style="margin-top:4px"><h2 id="rTabT">Produção por encarregado</h2>
+            <div class="tools"><button class="btn small" type="button" data-copy="rTab">Copiar tabela</button></div></div>
+          <div class="tbox"><table id="rTab"></table></div>
+          <div class="foot" style="margin-top:6px">Um par obra × encarregado por linha, só quem lançou na semana; ordem da lista de obras e de encarregados (Parâmetros). Dias trab. = dias com lançamento (mesma regra da planilha).</div>
+        </div>
+        <div class="rs">
+          <div class="box"><div class="bh">Produção por obra</div><div style="overflow-x:auto"><table class="small" id="rObras"></table></div></div>
+          <div id="rRes" class="rs"></div>
+          <div class="box"><div class="bh">Observações</div><textarea id="robs" style="display:block;width:100%;min-height:96px;border:0;padding:10px;background:var(--surface);color:var(--ink);resize:vertical;font:inherit" placeholder="Anote aqui os destaques da semana (fica salvo neste navegador para esta semana)"></textarea></div>
+        </div>
+      </div>
+    </section>
+  </div><!-- /vRelatorio -->
+
+  <div class="foot" id="foot"></div>
+</div>
+<div class="drop" id="drop" hidden>Solte aqui a planilha de produção (.xlsx)</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const EMB = {"fonte": "Base de produção (demonstração).xlsx", "extraido": "04/11/2026", "ultimo": "2026-10-31", "obras": ["Obra 07", "Obra 04", "Obra 05", "Obra 25 · Frente 02", "Obra 18", "Obra 25 · Frente 01", "Obra 25 · Frente 03", "Obra 12", "Obra 26", "Obra 25 · Frente 04", "Obra 25 · Frente 05", "Obra 21"], "encs": ["Carlos Farias", "Sérgio Abreu", "Kleber Leal", "Fábio Xavier", "Osmar Pacheco", "Gilmar Jardim", "Mauro Nunes", "Wilson Vieira", "Rubens Queiroz", "Domingos Monteiro", "Wellington Amaral", "Joel Matos", "Mauro Serra", "Brás Cardoso", "Osmar Xavier", "Tiago Coelho", "Hugo Oliveira", "Pedro Ilha", "Paulo Neves", "Alcides Lima", "Dário Oliveira", "Ulisses Antunes", "Luciano Oliveira", "Baltazar Antunes", "Anselmo Amaral", "Wilson Bastos", "Recomposição Obra 07", "Oscar Jardim", "Recomposição Obra 04", "Terceirizado Obra 05", "Luciano Cardoso", "Dário Lacerda", "Fábio Vieira", "Hugo Teles", "Ítalo Vasconcelos", "Valter Xavier", "Hélio Diniz", "Brás Rocha", "Ivan Macedo", "Anselmo Freitas", "MND"], "obrasLista": ["Obra 04", "Obra 05", "Obra 07", "Obra 12", "Obra 18", "Obra 21", "Obra 22", "Obra 25 · Frente 01", "Obra 25 · Frente 02", "Obra 25 · Frente 03", "Obra 25 · Frente 04", "Obra 25 · Frente 05", "Obra 26"], "encLista": ["Wellington Amaral", "Gilmar Jardim", "Mauro Nunes", "Rubens Queiroz", "Wilson Vieira", "Osmar Pacheco", "Fábio Xavier", "Joel Matos", "Kleber Leal", "Carlos Farias", "Sérgio Abreu", "Domingos Monteiro", "Mauro Serra", "Brás Cardoso", "Osmar Xavier", "Tiago Coelho", "Baltazar Antunes", "Pedro Ilha", "Luciano Oliveira", "Paulo Neves", "Alcides Lima", "Dário Oliveira", "Ulisses Antunes", "Anselmo Amaral", "Wilson Bastos", "Hugo Oliveira", "Oscar Jardim", "Recomposição Obra 07", "Recomposição Obra 04", "Mauro Rezende", "Joel Cardoso", "Luciano Cardoso", "Terceirizado Obra 05", "Nilton Pinheiro", "Ítalo Amaral", "Dário Lacerda", "Fábio Vieira", "Hugo Teles", "Osmar Oliveira", "Ítalo Vasconcelos", "Valter Xavier", "Ivan Macedo", "Brás Rocha", "Milton Leal", "Hélio Diniz", "Anselmo Freitas", "MND"], "semData": 0, "rows": [["2026-07-01", 0, 0, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, null, null, 2], ["2026-07-02", 0, 1, 50.0, 24.0, 0.0, 0.0, 50.0, 24.0, null, null, 3], ["2026-07-02", 0, 2, 50.0, 24.0, 0.0, 0.0, 50.0, 24.0, null, null, 4], ["2026-07-03", 1, 3, 42.0, 48.0, 0.0, 0.0, 42.0, 48.0, 0.0, 3.0, 5], ["2026-07-03", 1, 4, 42.0, 0.0, 0.0, 0.0, 42.0, 0.0, 0.0, 3.0, 6], ["2026-07-06", 1, 3, 42.0, 60.0, 0.0, 0.0, 42.0, 60.0, 0.0, 1.0, 7], ["2026-07-06", 0, 1, 50.0, 24.0, 0.0, 0.0, 50.0, 24.0, 0.0, 1.0, 8], ["2026-07-06", 0, 2, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, 0.0, 1.0, 9], ["2026-07-06", 0, 0, 50.0, 18.0, 0.0, 0.0, 50.0, 18.0, 0.0, 1.0, 10], ["2026-07-07", 1, 3, 42.0, 48.0, 0.0, 0.0, 42.0, 48.0, 0.0, 1.0, 11], ["2026-07-07", 1, 4, 42.0, 26.0, 0.0, 0.0, 42.0, 26.0, null, null, 12], ["2026-07-07", 2, 5, 42.0, 48.0, 10.0, 0.0, 52.0, 48.0, 0.0, 1.0, 13], ["2026-07-07", 0, 1, 50.0, 24.0, 0.0, 0.0, 50.0, 24.0, null, null, 14], ["2026-07-07", 0, 2, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, null, null, 15], ["2026-07-07", 2, 6, 42.0, 20.0, 0.0, 0.0, 42.0, 20.0, 0.0, 1.0, 16], ["2026-07-07", 2, 7, 0.0, 0.0, 10.0, 14.0, 10.0, 14.0, null, null, 17], ["2026-07-07", 2, 7, 0.0, 0.0, 10.0, 12.0, 10.0, 12.0, null, null, 18], ["2026-07-08", 1, 3, 42.0, 82.0, 0.0, 0.0, 42.0, 82.0, 0.0, 1.0, 19], ["2026-07-08", 2, 5, 42.0, 54.0, 10.0, 0.0, 52.0, 54.0, null, null, 20], ["2026-07-08", 2, 8, 0.0, 0.0, 10.0, 39.0, 10.0, 39.0, null, null, 21], ["2026-07-08", 0, 1, 50.0, 36.0, 0.0, 0.0, 50.0, 36.0, null, null, 22], ["2026-07-08", 0, 2, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, 0.0, 1.0, 23], ["2026-07-08", 2, 7, 0.0, 0.0, 10.0, 15.0, 10.0, 15.0, null, null, 24], ["2026-07-09", 3, 9, 70.0, 90.0, 0.0, 0.0, 70.0, 90.0, null, null, 25], ["2026-07-09", 1, 3, 42.0, 56.0, 0.0, 0.0, 42.0, 56.0, 0.0, 4.0, 26], ["2026-07-09", 2, 10, 42.0, 20.0, 0.0, 0.0, 42.0, 20.0, null, null, 27], ["2026-07-09", 0, 1, 50.0, 12.0, 0.0, 0.0, 50.0, 12.0, 0.0, 1.0, 28], ["2026-07-09", 0, 2, 50.0, 18.0, 0.0, 0.0, 50.0, 18.0, null, null, 29], ["2026-07-09", 2, 7, 0.0, 0.0, 10.0, 11.0, 10.0, 11.0, null, null, 30], ["2026-07-09", 1, 11, 42.0, 6.0, 0.0, 0.0, 42.0, 6.0, null, null, 31], ["2026-07-10", 4, 12, 90.0, 66.0, 0.0, 0.0, 90.0, 66.0, null, null, 32], ["2026-07-10", 2, 10, 42.0, 39.0, 0.0, 0.0, 42.0, 39.0, null, null, 33], ["2026-07-10", 2, 6, 42.0, 30.0, 0.0, 0.0, 42.0, 30.0, 0.0, 1.0, 34], ["2026-07-10", 2, 8, 0.0, 0.0, 10.0, 27.0, 10.0, 27.0, null, null, 35], ["2026-07-10", 0, 1, 50.0, 12.0, 0.0, 0.0, 50.0, 12.0, null, null, 36], ["2026-07-10", 2, 7, 0.0, 0.0, 10.0, 17.0, 10.0, 17.0, null, null, 37], ["2026-07-10", 0, 2, 50.0, 24.0, 0.0, 0.0, 50.0, 24.0, 0.0, 2.0, 38], ["2026-07-10", 2, 5, 42.0, 0.0, 10.0, 10.0, 52.0, 10.0, null, null, 39], ["2026-07-11", 4, 12, 90.0, 90.0, 0.0, 0.0, 90.0, 90.0, null, null, 40], ["2026-07-11", 4, 13, 90.0, 61.87, 0.0, 0.0, 90.0, 61.87, 3.0, null, 41], ["2026-07-13", 4, 12, 90.0, 60.0, 0.0, 0.0, 90.0, 60.0, null, null, 42], ["2026-07-13", 2, 10, 42.0, 42.0, 0.0, 0.0, 42.0, 42.0, null, null, 43], ["2026-07-13", 1, 4, 42.0, 42.0, 0.0, 0.0, 42.0, 42.0, null, null, 44], ["2026-07-13", 0, 1, 50.0, 36.0, 0.0, 0.0, 50.0, 36.0, 0.0, 1.0, 45], ["2026-07-13", 2, 5, 42.0, 0.0, 10.0, 34.0, 52.0, 34.0, null, null, 46], ["2026-07-13", 5, 14, 70.0, 30.0, 0.0, 0.0, 70.0, 30.0, null, null, 47], ["2026-07-13", 2, 6, 42.0, 24.0, 0.0, 0.0, 42.0, 24.0, 0.0, 1.0, 48], ["2026-07-13", 2, 8, 0.0, 0.0, 10.0, 12.0, 10.0, 12.0, null, null, 49], ["2026-07-13", 2, 7, 0.0, 0.0, 10.0, 22.0, 10.0, 22.0, null, null, 50], ["2026-07-13", 0, 2, 50.0, 18.0, 0.0, 0.0, 50.0, 18.0, 0.0, 1.0, 51], ["2026-07-14", 3, 9, 70.0, 96.0, 0.0, 0.0, 70.0, 96.0, null, null, 52], ["2026-07-14", 5, 14, 70.0, 90.0, 0.0, 0.0, 70.0, 90.0, null, null, 53], ["2026-07-14", 4, 12, 90.0, 90.0, 0.0, 0.0, 90.0, 90.0, 8.0, null, 54], ["2026-07-14", 2, 5, 42.0, 78.0, 10.0, 0.0, 52.0, 78.0, null, null, 55], ["2026-07-14", 1, 3, 42.0, 42.0, 0.0, 0.0, 42.0, 42.0, 0.0, 1.0, 56], ["2026-07-14", 4, 13, 90.0, 47.5, 0.0, 0.0, 90.0, 47.5, 3.0, null, 57], ["2026-07-14", 1, 4, 42.0, 78.0, 0.0, 0.0, 42.0, 78.0, null, null, 58], ["2026-07-14", 2, 6, 42.0, 30.0, 0.0, 0.0, 42.0, 30.0, null, null, 59], ["2026-07-14", 0, 1, 50.0, 24.0, 0.0, 0.0, 50.0, 24.0, null, null, 60], ["2026-07-14", 2, 7, 0.0, 0.0, 10.0, 26.0, 10.0, 26.0, null, null, 61], ["2026-07-14", 0, 2, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, 0.0, 1.0, 62], ["2026-07-14", 6, 15, 70.0, 18.0, 0.0, 0.0, 70.0, 18.0, null, null, 63], ["2026-07-14", 2, 5, 42.0, 0.0, 10.0, 15.0, 52.0, 15.0, null, null, 64], ["2026-07-14", 2, 7, 0.0, 0.0, 10.0, 12.0, 10.0, 12.0, null, null, 65], ["2026-07-14", 2, 10, 42.0, 5.0, 0.0, 0.0, 42.0, 5.0, 0.0, 2.0, 66], ["2026-07-15", 1, 4, 42.0, 120.0, 0.0, 0.0, 42.0, 120.0, null, null, 67], ["2026-07-15", 3, 9, 70.0, 102.0, 0.0, 0.0, 70.0, 102.0, null, null, 68], ["2026-07-15", 2, 5, 42.0, 60.0, 10.0, 0.0, 52.0, 60.0, null, null, 69], ["2026-07-15", 5, 14, 70.0, 60.0, 0.0, 0.0, 70.0, 60.0, null, null, 70], ["2026-07-15", 4, 12, 90.0, 58.0, 0.0, 0.0, 90.0, 58.0, 9.0, null, 71], ["2026-07-15", 0, 1, 50.0, 12.0, 0.0, 0.0, 50.0, 12.0, null, null, 72], ["2026-07-15", 2, 10, 42.0, 42.0, 0.0, 0.0, 42.0, 42.0, null, null, 73], ["2026-07-15", 4, 13, 90.0, 40.0, 0.0, 0.0, 90.0, 40.0, 1.0, null, 74], ["2026-07-15", 2, 6, 42.0, 33.0, 0.0, 0.0, 42.0, 33.0, 0.0, 1.0, 75], ["2026-07-15", 2, 7, 0.0, 0.0, 10.0, 21.0, 10.0, 21.0, null, null, 76], ["2026-07-15", 0, 2, 50.0, 48.0, 0.0, 0.0, 50.0, 48.0, 0.0, 1.0, 77], ["2026-07-16", 1, 3, 42.0, 66.0, 0.0, 0.0, 42.0, 66.0, 0.0, 1.0, 78], ["2026-07-16", 4, 12, 90.0, 104.0, 0.0, 0.0, 90.0, 104.0, 9.0, null, 79], ["2026-07-16", 5, 14, 70.0, 102.0, 0.0, 0.0, 70.0, 102.0, null, null, 80], ["2026-07-16", 3, 9, 70.0, 90.0, 0.0, 0.0, 70.0, 90.0, null, null, 81], ["2026-07-16", 1, 4, 42.0, 126.0, 0.0, 0.0, 42.0, 126.0, 0.0, 1.0, 82], ["2026-07-16", 4, 13, 90.0, 60.0, 0.0, 0.0, 90.0, 60.0, 6.0, null, 83], ["2026-07-16", 2, 8, 0.0, 0.0, 10.0, 45.0, 10.0, 45.0, null, null, 84], ["2026-07-16", 2, 5, 42.0, 0.0, 10.0, 45.0, 52.0, 45.0, null, null, 85], ["2026-07-16", 6, 15, 70.0, 42.0, 0.0, 0.0, 70.0, 42.0, null, null, 86], ["2026-07-16", 2, 10, 42.0, 30.0, 0.0, 0.0, 42.0, 30.0, null, null, 87], ["2026-07-16", 0, 2, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, null, null, 88], ["2026-07-16", 2, 5, 42.0, 0.0, 10.0, 16.0, 52.0, 16.0, null, null, 89], ["2026-07-16", 2, 7, 0.0, 0.0, 10.0, 15.0, 10.0, 15.0, null, null, 90], ["2026-07-16", 2, 8, 0.0, 0.0, 10.0, 9.0, 10.0, 9.0, null, null, 91], ["2026-07-16", 2, 6, 42.0, 7.35, 0.0, 0.0, 42.0, 7.35, 0.0, 2.0, 92], ["2026-07-17", 2, 8, 0.0, 0.0, 10.0, 32.0, 10.0, 32.0, null, null, 93], ["2026-07-17", 2, 7, 0.0, 0.0, 10.0, 25.0, 10.0, 25.0, null, null, 94], ["2026-07-17", 2, 8, 0.0, 0.0, 10.0, 38.0, 10.0, 38.0, null, null, 95], ["2026-07-17", 2, 5, 42.0, 0.0, 10.0, 26.0, 52.0, 26.0, null, null, 96], ["2026-07-17", 2, 10, 42.0, 30.0, 0.0, 0.0, 42.0, 30.0, 0.0, 1.0, 97], ["2026-07-17", 1, 3, 42.0, 30.0, 0.0, 0.0, 42.0, 30.0, 0.0, 1.0, 98], ["2026-07-17", 1, 4, 42.0, 84.0, 0.0, 0.0, 42.0, 84.0, 0.0, 2.0, 99], ["2026-07-17", 0, 2, 50.0, 54.0, 0.0, 0.0, 50.0, 54.0, null, null, 100], ["2026-07-17", 5, 14, 70.0, 90.0, 0.0, 0.0, 70.0, 90.0, null, null, 101], ["2026-07-17", 3, 9, 70.0, 48.0, 0.0, 0.0, 70.0, 48.0, null, null, 102], ["2026-07-17", 4, 12, 90.0, 28.0, 0.0, 0.0, 90.0, 28.0, 4.0, null, 103], ["2026-07-17", 4, 13, 90.0, 80.0, 0.0, 0.0, 90.0, 80.0, 7.0, null, 104], ["2026-07-17", 6, 15, 70.0, 30.0, 0.0, 0.0, 70.0, 30.0, null, null, 105], ["2026-07-18", 2, 10, 42.0, 42.0, 0.0, 0.0, 42.0, 42.0, null, null, 106], ["2026-07-18", 2, 8, 0.0, 0.0, 10.0, 60.0, 10.0, 60.0, null, null, 107], ["2026-07-18", 4, 12, 90.0, 90.0, 0.0, 0.0, 90.0, 90.0, 10.0, null, 108], ["2026-07-18", 4, 13, 90.0, 60.0, 0.0, 0.0, 90.0, 60.0, 6.0, null, 109], ["2026-07-18", 1, 4, 42.0, 117.0, 0.0, 0.0, 42.0, 117.0, 0.0, 3.0, 110], ["2026-07-18", 7, 16, 70.0, 65.0, 0.0, 0.0, 70.0, 65.0, 6.0, null, 111], ["2026-07-19", 2, 8, 0.0, 0.0, 10.0, 35.0, 10.0, 35.0, null, null, 112], ["2026-07-20", 2, 5, 42.0, 0.0, 10.0, 29.0, 52.0, 29.0, null, null, 113], ["2026-07-20", 1, 3, 42.0, 42.0, 0.0, 0.0, 42.0, 42.0, 0.0, 1.0, 114], ["2026-07-20", 1, 4, 42.0, 78.0, 0.0, 0.0, 42.0, 78.0, 0.0, 3.0, 115], ["2026-07-20", 0, 1, 50.0, 60.0, 0.0, 0.0, 50.0, 60.0, null, null, 116], ["2026-07-20", 0, 2, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, 0.0, 1.0, 117], ["2026-07-20", 3, 9, 70.0, 66.0, 0.0, 0.0, 70.0, 66.0, null, null, 118], ["2026-07-20", 6, 15, 70.0, 18.0, 0.0, 0.0, 70.0, 18.0, null, null, 119], ["2026-07-20", 4, 13, 90.0, 95.0, 0.0, 0.0, 90.0, 95.0, 11.0, null, 120], ["2026-07-20", 4, 12, 90.0, 52.0, 0.0, 0.0, 90.0, 52.0, 7.0, null, 121], ["2026-07-20", 5, 14, 70.0, 102.0, 0.0, 0.0, 70.0, 102.0, null, null, 122], ["2026-07-20", 2, 10, 42.0, 4.0, 0.0, 0.0, 42.0, 4.0, 0.0, 1.0, 123], ["2026-07-21", 1, 3, 42.0, 36.0, 0.0, 0.0, 42.0, 36.0, null, null, 124], ["2026-07-21", 1, 4, 42.0, 148.0, 0.0, 0.0, 42.0, 148.0, null, null, 125], ["2026-07-21", 0, 0, 50.0, 48.0, 0.0, 0.0, 50.0, 48.0, null, null, 126], ["2026-07-21", 0, 2, 50.0, 72.0, 0.0, 0.0, 50.0, 72.0, 0.0, 1.0, 127], ["2026-07-21", 5, 14, 70.0, 108.0, 0.0, 0.0, 70.0, 108.0, null, null, 128], ["2026-07-21", 3, 9, 70.0, 90.0, 0.0, 0.0, 70.0, 90.0, null, null, 129], ["2026-07-21", 2, 10, 42.0, 42.0, 0.0, 0.0, 42.0, 42.0, null, null, 130], ["2026-07-22", 2, 5, 42.0, 54.0, 10.0, 0.0, 52.0, 54.0, null, null, 131], ["2026-07-22", 2, 8, 0.0, 0.0, 10.0, 31.0, 10.0, 31.0, null, null, 132], ["2026-07-22", 2, 10, 42.0, 42.0, 0.0, 0.0, 42.0, 42.0, null, null, 133], ["2026-07-22", 1, 3, 42.0, 24.0, 0.0, 0.0, 42.0, 24.0, null, null, 134], ["2026-07-22", 1, 17, 42.0, 157.0, 0.0, 0.0, 42.0, 157.0, null, null, 135], ["2026-07-22", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 4.0, null, 136], ["2026-07-22", 0, 2, 50.0, 60.0, 0.0, 0.0, 50.0, 60.0, null, null, 137], ["2026-07-22", 0, 1, 50.0, 48.0, 0.0, 0.0, 50.0, 48.0, null, null, 138], ["2026-07-22", 5, 14, 70.0, 4.0, 0.0, 0.0, 70.0, 4.0, 18.0, null, 139], ["2026-07-22", 3, 9, 70.0, 90.0, 0.0, 0.0, 70.0, 90.0, null, null, 140], ["2026-07-22", 6, 15, 70.0, 12.0, 0.0, 0.0, 70.0, 12.0, null, null, 141], ["2026-07-23", 2, 7, 0.0, 0.0, 10.0, 8.0, 10.0, 8.0, null, null, 142], ["2026-07-23", 2, 8, 0.0, 0.0, 10.0, 35.0, 10.0, 35.0, null, null, 143], ["2026-07-23", 2, 10, 42.0, 42.0, 0.0, 0.0, 42.0, 42.0, null, null, 144], ["2026-07-23", 1, 3, 42.0, 12.0, 0.0, 0.0, 42.0, 12.0, null, null, 145], ["2026-07-23", 1, 17, 42.0, 70.0, 0.0, 0.0, 42.0, 70.0, 0.0, 1.0, 146], ["2026-07-23", 1, 4, 42.0, 66.0, 0.0, 0.0, 42.0, 66.0, 0.0, 1.0, 147], ["2026-07-23", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 4.0, 8.0, 148], ["2026-07-23", 0, 1, 50.0, 36.0, 0.0, 0.0, 50.0, 36.0, null, null, 149], ["2026-07-23", 0, 2, 50.0, 84.0, 0.0, 0.0, 50.0, 84.0, null, null, 150], ["2026-07-23", 5, 14, 70.0, 60.0, 0.0, 0.0, 70.0, 60.0, null, null, 151], ["2026-07-23", 5, 14, 70.0, 21.0, 0.0, 0.0, 70.0, 21.0, null, null, 152], ["2026-07-23", 3, 9, 70.0, 78.0, 0.0, 0.0, 70.0, 78.0, null, null, 153], ["2026-07-24", 2, 7, 0.0, 0.0, 10.0, 4.0, 10.0, 4.0, null, null, 154], ["2026-07-24", 2, 8, 0.0, 0.0, 10.0, 16.0, 10.0, 16.0, null, null, 155], ["2026-07-24", 2, 10, 42.0, 6.0, 0.0, 0.0, 42.0, 6.0, null, null, 156], ["2026-07-24", 1, 3, 42.0, 30.0, 0.0, 0.0, 42.0, 30.0, 0.0, 1.0, 157], ["2026-07-24", 1, 18, 42.0, 72.0, 0.0, 0.0, 42.0, 72.0, 0.0, 1.0, 158], ["2026-07-24", 1, 17, 42.0, 144.0, 0.0, 0.0, 42.0, 144.0, null, null, 159], ["2026-07-24", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 3.0, null, 160], ["2026-07-24", 0, 2, 50.0, 33.0, 0.0, 0.0, 50.0, 33.0, 0.0, 1.0, 161], ["2026-07-24", 0, 1, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, 0.0, 2.0, 162], ["2026-07-24", 5, 14, 70.0, 126.0, 0.0, 0.0, 70.0, 126.0, null, null, 163], ["2026-07-25", 0, 2, 50.0, 48.0, 0.0, 0.0, 50.0, 48.0, 0.0, 1.0, 164], ["2026-07-25", 1, 18, 42.0, 48.0, 0.0, 0.0, 42.0, 48.0, null, null, 165], ["2026-07-27", 2, 10, 42.0, 48.0, 0.0, 0.0, 42.0, 48.0, null, null, 166], ["2026-07-27", 2, 8, 0.0, 0.0, 10.0, 28.0, 10.0, 28.0, null, null, 167], ["2026-07-27", 2, 5, 42.0, 0.0, 10.0, 45.0, 52.0, 45.0, null, null, 168], ["2026-07-27", 1, 3, 42.0, 54.0, 0.0, 0.0, 42.0, 54.0, 0.0, 1.0, 169], ["2026-07-27", 1, 17, 42.0, 72.0, 0.0, 0.0, 42.0, 72.0, 0.0, 1.0, 170], ["2026-07-27", 0, 0, 50.0, 12.0, 0.0, 0.0, 50.0, 12.0, null, null, 171], ["2026-07-27", 0, 0, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, null, null, 172], ["2026-07-27", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 4.0, null, 173], ["2026-07-27", 5, 14, 70.0, 48.0, 0.0, 0.0, 70.0, 48.0, null, null, 174], ["2026-07-27", 3, 9, 70.0, 66.0, 0.0, 0.0, 70.0, 66.0, null, null, 175], ["2026-07-27", 6, 15, 70.0, 12.0, 0.0, 0.0, 70.0, 12.0, null, null, 176], ["2026-07-27", 6, 15, 70.0, 12.0, 0.0, 0.0, 70.0, 12.0, null, null, 177], ["2026-07-28", 2, 10, 42.0, 42.0, 0.0, 0.0, 42.0, 42.0, 0.0, 1.0, 178], ["2026-07-28", 2, 5, 42.0, 0.0, 10.0, 33.0, 52.0, 33.0, null, null, 179], ["2026-07-28", 1, 3, 42.0, 50.0, 0.0, 0.0, 42.0, 50.0, 0.0, 1.0, 180], ["2026-07-28", 1, 11, 42.0, 72.0, 0.0, 0.0, 42.0, 72.0, null, null, 181], ["2026-07-28", 1, 17, 42.0, 120.0, 0.0, 0.0, 42.0, 120.0, null, null, 182], ["2026-07-28", 0, 19, 50.0, 84.0, 0.0, 0.0, 50.0, 84.0, 0.0, 1.0, 183], ["2026-07-28", 0, 20, 50.0, 108.0, 0.0, 0.0, 50.0, 108.0, null, null, 184], ["2026-07-28", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 4.0, null, 185], ["2026-07-28", 0, 21, 50.0, 12.0, 0.0, 0.0, 50.0, 12.0, null, null, 186], ["2026-07-28", 5, 14, 70.0, 102.0, 0.0, 0.0, 70.0, 102.0, null, null, 187], ["2026-07-28", 3, 9, 70.0, 90.0, 0.0, 0.0, 70.0, 90.0, null, null, 188], ["2026-07-28", 6, 15, 70.0, 6.0, 0.0, 0.0, 70.0, 6.0, null, null, 189], ["2026-07-28", 2, 22, 42.0, 19.0, 0.0, 0.0, 42.0, 19.0, 0.0, 1.0, 190], ["2026-07-28", 2, 8, 0.0, 0.0, 10.0, 37.0, 10.0, 37.0, null, null, 191], ["2026-07-29", 2, 5, 42.0, 0.0, 10.0, 16.0, 52.0, 16.0, null, null, 192], ["2026-07-29", 2, 8, 0.0, 0.0, 10.0, 30.0, 10.0, 30.0, null, null, 193], ["2026-07-29", 2, 22, 42.0, 70.0, 0.0, 0.0, 42.0, 70.0, null, null, 194], ["2026-07-29", 1, 3, 42.0, 26.0, 0.0, 0.0, 42.0, 26.0, 0.0, 2.0, 195], ["2026-07-29", 1, 18, 42.0, 22.0, 0.0, 0.0, 42.0, 22.0, null, null, 196], ["2026-07-29", 1, 11, 42.0, 132.0, 0.0, 0.0, 42.0, 132.0, null, null, 197], ["2026-07-29", 1, 17, 42.0, 138.0, 0.0, 0.0, 42.0, 138.0, 0.0, 1.0, 198], ["2026-07-29", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 2.0, null, 199], ["2026-07-29", 0, 21, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, 0.0, 1.0, 200], ["2026-07-29", 0, 20, 50.0, 72.0, 0.0, 0.0, 50.0, 72.0, 0.0, 1.0, 201], ["2026-07-29", 0, 19, 50.0, 34.0, 0.0, 0.0, 50.0, 34.0, 0.0, 1.0, 202], ["2026-07-29", 2, 10, 42.0, 27.0, 0.0, 0.0, 42.0, 27.0, null, null, 203], ["2026-07-29", 5, 14, 70.0, 36.0, 0.0, 0.0, 70.0, 36.0, null, null, 204], ["2026-07-29", 3, 9, 70.0, 54.0, 0.0, 0.0, 70.0, 54.0, null, null, 205], ["2026-07-29", 8, 23, 45.45, 67.0, 0.0, 0.0, 45.45, 67.0, null, null, 206], ["2026-07-29", 6, 24, 70.0, 24.0, 0.0, 0.0, 70.0, 24.0, null, null, 207], ["2026-07-30", 2, 8, 0.0, 0.0, 10.0, 6.0, 10.0, 6.0, null, null, 208], ["2026-07-30", 2, 22, 42.0, 5.0, 0.0, 0.0, 42.0, 5.0, 0.0, 1.0, 209], ["2026-07-30", 2, 10, 42.0, 39.0, 0.0, 0.0, 42.0, 39.0, 0.0, 1.0, 210], ["2026-07-30", 2, 5, 42.0, 42.0, 10.0, 0.0, 52.0, 42.0, null, null, 211], ["2026-07-30", 1, 11, 42.0, 115.0, 0.0, 0.0, 42.0, 115.0, 0.0, 1.0, 212], ["2026-07-30", 0, 21, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, null, null, 213], ["2026-07-30", 0, 20, 50.0, 72.0, 0.0, 0.0, 50.0, 72.0, null, null, 214], ["2026-07-30", 0, 19, 50.0, 48.0, 0.0, 0.0, 50.0, 48.0, 0.0, 1.0, 215], ["2026-07-30", 7, 25, 70.0, 74.0, 0.0, 0.0, 70.0, 74.0, 8.0, null, 216], ["2026-07-30", 7, 16, 70.0, 102.0, 0.0, 0.0, 70.0, 102.0, 21.0, null, 217], ["2026-07-30", 5, 14, 70.0, 12.0, 0.0, 0.0, 70.0, 12.0, null, 1.0, 218], ["2026-07-30", 3, 9, 70.0, 108.0, 0.0, 0.0, 70.0, 108.0, null, null, 219], ["2026-07-30", 4, 12, 90.0, 75.0, 0.0, 0.0, 90.0, 75.0, 7.0, null, 220], ["2026-07-30", 6, 24, 70.0, 15.0, 0.0, 0.0, 70.0, 15.0, null, null, 221], ["2026-07-31", 0, 20, 50.0, 54.0, 0.0, 0.0, 50.0, 54.0, 0.0, 1.0, 222], ["2026-07-31", 0, 19, 50.0, 12.0, 0.0, 0.0, 50.0, 12.0, 0.0, 1.0, 223], ["2026-07-31", 7, 16, 70.0, 80.0, 0.0, 0.0, 70.0, 80.0, 8.0, null, 224], ["2026-07-31", 5, 14, 70.0, 54.0, 0.0, 0.0, 70.0, 54.0, null, null, 225], ["2026-07-31", 3, 9, 70.0, 114.0, 0.0, 0.0, 70.0, 114.0, null, null, 226], ["2026-07-31", 8, 23, 45.45, 51.0, 0.0, 0.0, 45.45, 51.0, null, null, 227], ["2026-07-31", 1, 3, 42.0, 30.0, 0.0, 0.0, 42.0, 30.0, 0.0, 1.0, 228], ["2026-07-31", 1, 11, 42.0, 132.0, 0.0, 0.0, 42.0, 132.0, 0.0, 1.0, 229], ["2026-08-01", 2, 22, 42.0, 48.0, 0.0, 0.0, 42.0, 48.0, null, null, 230], ["2026-08-01", 4, 12, 90.0, 92.0, 0.0, 0.0, 90.0, 92.0, 3.0, 2.0, 231], ["2026-08-03", 2, 5, 42.0, 0.0, 10.0, 40.0, 52.0, 40.0, null, null, 232], ["2026-08-03", 2, 22, 42.0, 48.0, 0.0, 0.0, 42.0, 48.0, 0.0, 1.0, 233], ["2026-08-03", 2, 8, 0.0, 0.0, 10.0, 6.0, 10.0, 6.0, null, null, 234], ["2026-08-03", 1, 3, 42.0, 60.0, 0.0, 0.0, 42.0, 60.0, 0.0, 1.0, 235], ["2026-08-03", 1, 18, 42.0, 30.0, 0.0, 0.0, 42.0, 30.0, 0.0, 2.0, 236], ["2026-08-03", 1, 17, 42.0, 120.0, 0.0, 0.0, 42.0, 120.0, null, null, 237], ["2026-08-03", 7, 16, 70.0, 60.0, 0.0, 0.0, 70.0, 60.0, 13.0, null, 238], ["2026-08-03", 5, 14, 70.0, 72.0, 0.0, 0.0, 70.0, 72.0, null, null, 239], ["2026-08-03", 4, 12, 90.0, 111.0, 0.0, 0.0, 90.0, 111.0, 15.0, null, 240], ["2026-08-03", 4, 13, 90.0, 93.0, 0.0, 0.0, 90.0, 93.0, 8.0, null, 241], ["2026-08-03", 3, 9, 70.0, 84.0, 0.0, 0.0, 70.0, 84.0, null, null, 242], ["2026-08-03", 6, 24, 70.0, 18.0, 0.0, 0.0, 70.0, 18.0, null, null, 243], ["2026-08-04", 2, 8, 0.0, 0.0, 10.0, 14.0, 10.0, 14.0, null, null, 244], ["2026-08-04", 2, 22, 42.0, 36.0, 0.0, 0.0, 42.0, 36.0, 0.0, 1.0, 245], ["2026-08-04", 1, 3, 42.0, 30.0, 0.0, 0.0, 42.0, 30.0, null, null, 246], ["2026-08-04", 1, 17, 42.0, 192.0, 0.0, 0.0, 42.0, 192.0, null, null, 247], ["2026-08-04", 7, 25, 70.0, 106.0, 0.0, 0.0, 70.0, 106.0, 27.0, null, 248], ["2026-08-04", 5, 14, 70.0, 126.0, 0.0, 0.0, 70.0, 126.0, null, null, 249], ["2026-08-04", 3, 9, 70.0, 96.0, 0.0, 0.0, 70.0, 96.0, null, null, 250], ["2026-08-04", 4, 13, 90.0, 60.0, 0.0, 0.0, 90.0, 60.0, 8.0, null, 251], ["2026-08-04", 4, 12, 90.0, 50.0, 0.0, 0.0, 90.0, 50.0, 5.0, null, 252], ["2026-08-04", 4, 12, 90.0, 53.0, 0.0, 0.0, 90.0, 53.0, 3.0, null, 253], ["2026-08-04", 6, 24, 70.0, 12.0, 0.0, 0.0, 70.0, 12.0, null, null, 254], ["2026-08-05", 2, 8, 0.0, 0.0, 10.0, 6.0, 10.0, 6.0, 0.0, 1.0, 255], ["2026-08-05", 2, 22, 42.0, 18.0, 0.0, 0.0, 42.0, 18.0, 0.0, 1.0, 256], ["2026-08-05", 2, 5, 42.0, 48.0, 10.0, 0.0, 52.0, 48.0, null, null, 257], ["2026-08-05", 2, 5, 42.0, 0.0, 10.0, 24.0, 52.0, 24.0, null, null, 258], ["2026-08-05", 1, 3, 42.0, 27.0, 0.0, 0.0, 42.0, 27.0, null, null, 259], ["2026-08-05", 1, 11, 42.0, 127.0, 0.0, 0.0, 42.0, 127.0, null, null, 260], ["2026-08-05", 1, 17, 42.0, 162.0, 0.0, 0.0, 42.0, 162.0, null, null, 261], ["2026-08-05", 0, 21, 50.0, 24.0, 0.0, 0.0, 50.0, 24.0, null, null, 262], ["2026-08-05", 0, 19, 50.0, 42.0, 0.0, 0.0, 50.0, 42.0, null, null, 263], ["2026-08-05", 0, 20, 50.0, 60.0, 0.0, 0.0, 50.0, 60.0, 0.0, 1.0, 264], ["2026-08-05", 7, 25, 70.0, 60.0, 0.0, 0.0, 70.0, 60.0, 10.0, null, 265], ["2026-08-05", 7, 16, 70.0, 80.0, 0.0, 0.0, 70.0, 80.0, 11.0, null, 266], ["2026-08-05", 5, 14, 70.0, 60.0, 0.0, 0.0, 70.0, 60.0, null, null, 267], ["2026-08-05", 3, 9, 70.0, 138.0, 0.0, 0.0, 70.0, 138.0, null, null, 268], ["2026-08-05", 4, 13, 90.0, 110.0, 0.0, 0.0, 90.0, 110.0, 13.0, null, 269], ["2026-08-05", 4, 12, 90.0, 15.0, 0.0, 0.0, 90.0, 15.0, null, null, 270], ["2026-08-05", 4, 12, 90.0, 28.0, 0.0, 0.0, 90.0, 28.0, 1.0, null, 271], ["2026-08-05", 4, 12, 90.0, 43.0, 0.0, 0.0, 90.0, 43.0, 2.0, null, 272], ["2026-08-05", 6, 24, 70.0, 21.0, 0.0, 0.0, 70.0, 21.0, null, 1.0, 273], ["2026-08-06", 2, 5, 42.0, 0.0, 10.0, 17.0, 52.0, 17.0, null, null, 274], ["2026-08-06", 2, 5, 42.0, 18.0, 10.0, 0.0, 52.0, 18.0, null, null, 275], ["2026-08-06", 1, 17, 42.0, 162.0, 0.0, 0.0, 42.0, 162.0, null, null, 276], ["2026-08-06", 0, 19, 50.0, 48.0, 0.0, 0.0, 50.0, 48.0, null, 1.0, 277], ["2026-08-06", 0, 19, 50.0, 6.0, 0.0, 0.0, 50.0, 6.0, null, null, 278], ["2026-08-06", 0, 20, 50.0, 36.0, 0.0, 0.0, 50.0, 36.0, null, null, 279], ["2026-08-06", 0, 21, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, null, null, 280], ["2026-08-06", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 7.0, null, 281], ["2026-08-06", 0, 26, 0.0, 0.0, 0.0, 279.3, 0.0, 279.3, null, null, 282], ["2026-08-06", 0, 26, 0.0, 0.0, 0.0, 70.5, 0.0, 70.5, null, null, 283], ["2026-08-06", 0, 26, 0.0, 0.0, 0.0, 49.4, 0.0, 49.4, null, null, 284], ["2026-08-06", 7, 16, 70.0, 70.0, 0.0, 0.0, 70.0, 70.0, 18.0, null, 285], ["2026-08-06", 5, 14, 70.0, 42.0, 0.0, 0.0, 70.0, 42.0, null, 1.0, 286], ["2026-08-06", 3, 9, 70.0, 132.0, 0.0, 0.0, 70.0, 132.0, null, null, 287], ["2026-08-06", 4, 13, 90.0, 30.0, 0.0, 0.0, 90.0, 30.0, 1.0, null, 288], ["2026-08-06", 4, 12, 90.0, 194.8, 0.0, 0.0, 90.0, 194.8, 21.0, 3.0, 289], ["2026-08-06", 7, 25, 70.0, 91.0, 0.0, 0.0, 70.0, 91.0, 17.0, null, 290], ["2026-08-06", 2, 22, 42.0, 15.0, 0.0, 0.0, 42.0, 15.0, null, 1.0, 291], ["2026-08-06", 2, 27, 42.0, 52.0, 0.0, 0.0, 42.0, 52.0, null, null, 292], ["2026-08-06", 6, 24, 70.0, 9.0, 0.0, 0.0, 70.0, 9.0, null, null, 293], ["2026-08-07", 4, 12, 90.0, 65.5, 0.0, 0.0, 90.0, 65.5, 5.0, null, 294], ["2026-08-07", 2, 8, 0.0, 0.0, 10.0, 50.0, 10.0, 50.0, null, null, 295], ["2026-08-07", 2, 22, 42.0, 38.0, 0.0, 0.0, 42.0, 38.0, null, 1.0, 296], ["2026-08-07", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 5.0, null, 297], ["2026-08-07", 0, 21, 50.0, 24.0, 0.0, 0.0, 50.0, 24.0, null, null, 298], ["2026-08-07", 0, 20, 50.0, 18.0, 0.0, 0.0, 50.0, 18.0, null, 1.0, 299], ["2026-08-07", 0, 19, 50.0, 36.0, 0.0, 0.0, 50.0, 36.0, null, null, 300], ["2026-08-07", 7, 16, 70.0, 100.0, 0.0, 0.0, 70.0, 100.0, 10.0, null, 301], ["2026-08-07", 4, 13, 90.0, 95.0, 0.0, 0.0, 90.0, 95.0, 6.0, null, 302], ["2026-08-10", 2, 22, 42.0, 10.0, 0.0, 0.0, 42.0, 10.0, null, 2.0, 303], ["2026-08-10", 0, 20, 50.0, 12.0, 0.0, 0.0, 50.0, 12.0, null, 1.0, 304], ["2026-08-10", 0, 21, 50.0, 18.0, 0.0, 0.0, 50.0, 18.0, null, null, 305], ["2026-08-10", 0, 19, 50.0, 36.0, 0.0, 0.0, 50.0, 36.0, null, 1.0, 306], ["2026-08-10", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 5.0, null, 307], ["2026-08-10", 7, 16, 70.0, 70.0, 0.0, 0.0, 70.0, 70.0, 5.0, null, 308], ["2026-08-10", 5, 14, 70.0, 48.0, 0.0, 0.0, 70.0, 48.0, null, 1.0, 309], ["2026-08-10", 3, 9, 70.0, 78.0, 0.0, 0.0, 70.0, 78.0, null, null, 310], ["2026-08-10", 4, 13, 90.0, 50.0, 0.0, 0.0, 90.0, 50.0, 3.0, null, 311], ["2026-08-10", 7, 25, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, 15.0, null, 312], ["2026-08-10", 4, 12, 90.0, 70.13, 0.0, 0.0, 90.0, 70.13, 4.0, 1.0, 313], ["2026-08-10", 6, 24, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 2.0, 314], ["2026-08-11", 4, 13, 90.0, 30.0, 0.0, 0.0, 90.0, 30.0, null, null, 315], ["2026-08-11", 2, 8, 0.0, 0.0, 10.0, 9.0, 10.0, 9.0, null, null, 316], ["2026-08-11", 2, 8, 0.0, 0.0, 10.0, 23.5, 10.0, 23.5, null, null, 317], ["2026-08-11", 2, 8, 0.0, 0.0, 10.0, 18.0, 10.0, 18.0, null, null, 318], ["2026-08-11", 0, 20, 50.0, 12.0, 0.0, 0.0, 50.0, 12.0, null, 1.0, 319], ["2026-08-11", 0, 21, 50.0, 18.0, 0.0, 0.0, 50.0, 18.0, null, null, 320], ["2026-08-11", 0, 19, 50.0, 28.0, 0.0, 0.0, 50.0, 28.0, null, null, 321], ["2026-08-11", 0, 26, 0.0, 0.0, 0.0, 234.0, 0.0, 234.0, null, null, 322], ["2026-08-11", 0, 26, 0.0, 0.0, 0.0, 118.3, 0.0, 118.3, null, null, 323], ["2026-08-11", 7, 16, 70.0, 88.0, 0.0, 0.0, 70.0, 88.0, 10.0, null, 324], ["2026-08-11", 5, 14, 70.0, 42.0, 0.0, 0.0, 70.0, 42.0, null, null, 325], ["2026-08-11", 3, 9, 70.0, 108.0, 0.0, 0.0, 70.0, 108.0, null, null, 326], ["2026-08-11", 4, 12, 90.0, 193.0, 0.0, 0.0, 90.0, 193.0, 24.0, 3.0, 327], ["2026-08-11", 6, 24, 70.0, 9.0, 0.0, 0.0, 70.0, 9.0, null, 2.0, 328], ["2026-08-12", 2, 8, 0.0, 0.0, 10.0, 30.0, 10.0, 30.0, null, null, 329], ["2026-08-12", 2, 8, 0.0, 0.0, 10.0, 23.0, 10.0, 23.0, null, null, 330], ["2026-08-12", 2, 8, 0.0, 0.0, 10.0, 38.0, 10.0, 38.0, null, null, 331], ["2026-08-12", 1, 28, 0.0, 0.0, 0.0, 154.0, 0.0, 154.0, null, null, 332], ["2026-08-12", 0, 20, 50.0, 12.0, 0.0, 0.0, 50.0, 12.0, null, 1.0, 333], ["2026-08-12", 0, 21, 50.0, 12.0, 0.0, 0.0, 50.0, 12.0, null, null, 334], ["2026-08-12", 0, 19, 50.0, 18.0, 0.0, 0.0, 50.0, 18.0, null, 1.0, 335], ["2026-08-12", 3, 9, 70.0, 54.0, 0.0, 0.0, 70.0, 54.0, null, null, 336], ["2026-08-12", 7, 16, 70.0, 20.0, 0.0, 0.0, 70.0, 20.0, 5.0, null, 337], ["2026-08-12", 7, 25, 70.0, 20.0, 0.0, 0.0, 70.0, 20.0, null, null, 338], ["2026-08-12", 7, 25, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, 6.0, null, 339], ["2026-08-12", 4, 12, 90.0, 93.2, 0.0, 0.0, 90.0, 93.2, 11.0, 2.0, 340], ["2026-08-12", 6, 24, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 1.0, 341], ["2026-08-13", 2, 8, 0.0, 0.0, 10.0, 18.0, 10.0, 18.0, null, null, 342], ["2026-08-13", 2, 8, 0.0, 0.0, 10.0, 18.0, 10.0, 18.0, null, null, 343], ["2026-08-13", 2, 8, 0.0, 0.0, 10.0, 23.0, 10.0, 23.0, null, null, 344], ["2026-08-13", 2, 8, 0.0, 0.0, 10.0, 35.0, 10.0, 35.0, null, null, 345], ["2026-08-13", 0, 20, 50.0, 6.0, 0.0, 0.0, 50.0, 6.0, null, 1.0, 346], ["2026-08-13", 0, 21, 50.0, 24.0, 0.0, 0.0, 50.0, 24.0, null, null, 347], ["2026-08-13", 0, 19, 50.0, 42.0, 0.0, 0.0, 50.0, 42.0, null, null, 348], ["2026-08-13", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 10.0, null, 349], ["2026-08-13", 0, 26, 0.0, 0.0, 0.0, 137.8, 0.0, 137.8, null, null, 350], ["2026-08-13", 7, 16, 70.0, 20.0, 0.0, 0.0, 70.0, 20.0, 8.0, null, 351], ["2026-08-13", 7, 25, 70.0, 23.0, 0.0, 0.0, 70.0, 23.0, null, null, 352], ["2026-08-13", 3, 9, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 2.0, 353], ["2026-08-13", 3, 9, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 2.0, 354], ["2026-08-13", 4, 12, 90.0, 110.0, 0.0, 0.0, 90.0, 110.0, 14.0, 2.0, 355], ["2026-08-13", 6, 24, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 2.0, 356], ["2026-08-14", 4, 13, 90.0, 120.0, 0.0, 0.0, 90.0, 120.0, null, 2.0, 357], ["2026-08-14", 2, 8, 0.0, 0.0, 10.0, 56.0, 10.0, 56.0, null, null, 358], ["2026-08-14", 1, 28, 0.0, 0.0, 0.0, 143.0, 0.0, 143.0, null, null, 359], ["2026-08-14", 0, 21, 50.0, 6.0, 0.0, 0.0, 50.0, 6.0, null, null, 360], ["2026-08-14", 0, 19, 50.0, 12.0, 0.0, 0.0, 50.0, 12.0, null, null, 361], ["2026-08-14", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 3.0, null, 362], ["2026-08-14", 7, 16, 70.0, 48.0, 0.0, 0.0, 70.0, 48.0, 7.0, null, 363], ["2026-08-14", 7, 25, 70.0, 11.0, 0.0, 0.0, 70.0, 11.0, null, null, 364], ["2026-08-14", 5, 14, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 1.0, 365], ["2026-08-14", 5, 14, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 5.0, 366], ["2026-08-14", 3, 9, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 2.0, 367], ["2026-08-14", 4, 12, 90.0, 75.1, 0.0, 0.0, 90.0, 75.1, 7.0, 1.0, 368], ["2026-08-14", 7, 25, 70.0, 91.0, 0.0, 0.0, 70.0, 91.0, 17.0, null, 369], ["2026-08-14", 4, 13, 90.0, 120.0, 0.0, 0.0, 90.0, 120.0, null, 2.0, 370], ["2026-08-15", 2, 8, 0.0, 0.0, 10.0, 38.0, 10.0, 38.0, null, null, 371], ["2026-08-15", 4, 13, 90.0, 122.0, 0.0, 0.0, 90.0, 122.0, null, 2.0, 372], ["2026-08-15", 2, 29, 0.0, 82.0, 0.0, 0.0, 0.0, 82.0, null, null, 373], ["2026-08-15", 2, 29, 0.0, 87.0, 0.0, 0.0, 0.0, 87.0, null, null, 374], ["2026-08-17", 2, 8, 0.0, 0.0, 10.0, 60.0, 10.0, 60.0, null, null, 375], ["2026-08-17", 0, 20, 50.0, 48.0, 0.0, 0.0, 50.0, 48.0, null, 1.0, 376], ["2026-08-17", 0, 20, 50.0, 12.0, 0.0, 0.0, 50.0, 12.0, null, null, 377], ["2026-08-17", 5, 14, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 3.0, 378], ["2026-08-17", 0, 21, 50.0, 6.0, 0.0, 0.0, 50.0, 6.0, null, null, 379], ["2026-08-17", 1, 11, 42.0, 66.0, 0.0, 0.0, 42.0, 66.0, null, null, 380], ["2026-08-17", 7, 16, 70.0, 65.0, 0.0, 0.0, 70.0, 65.0, 15.0, null, 381], ["2026-08-17", 4, 30, 90.0, 121.0, 0.0, 0.0, 90.0, 121.0, null, 2.0, 382], ["2026-08-17", 0, 19, 50.0, 12.0, 0.0, 0.0, 50.0, 12.0, null, 1.0, 383], ["2026-08-17", 2, 22, 42.0, 12.0, 0.0, 0.0, 42.0, 12.0, null, 1.0, 384], ["2026-08-17", 0, 0, 50.0, 12.0, 0.0, 0.0, 50.0, 12.0, null, null, 385], ["2026-08-17", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 2.0, null, 386], ["2026-08-17", 3, 9, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 1.0, 387], ["2026-08-17", 7, 25, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, 23.0, null, 388], ["2026-08-17", 4, 12, 90.0, 6.0, 0.0, 0.0, 90.0, 6.0, null, null, 389], ["2026-08-17", 4, 12, 90.0, 17.0, 0.0, 0.0, 90.0, 17.0, null, 1.0, 390], ["2026-08-17", 4, 12, 90.0, 9.0, 0.0, 0.0, 90.0, 9.0, 1.0, null, 391], ["2026-08-18", 2, 8, 0.0, 0.0, 10.0, 50.0, 10.0, 50.0, null, null, 392], ["2026-08-18", 0, 20, 50.0, 60.0, 0.0, 0.0, 50.0, 60.0, null, null, 393], ["2026-08-18", 5, 14, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 3.0, 394], ["2026-08-18", 0, 21, 50.0, 6.0, 0.0, 0.0, 50.0, 6.0, null, null, 395], ["2026-08-18", 1, 11, 42.0, 47.0, 0.0, 0.0, 42.0, 47.0, null, null, 396], ["2026-08-18", 4, 30, 90.0, 48.0, 0.0, 0.0, 90.0, 48.0, null, 1.0, 397], ["2026-08-18", 0, 19, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, null, null, 398], ["2026-08-18", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 5.0, null, 399], ["2026-08-18", 3, 9, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 1.0, 400], ["2026-08-18", 3, 9, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 2.0, 401], ["2026-08-18", 7, 25, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, 14.0, null, 402], ["2026-08-18", 7, 16, 70.0, 65.0, 0.0, 0.0, 70.0, 65.0, 6.0, null, 403], ["2026-08-19", 0, 20, 50.0, 48.0, 0.0, 0.0, 50.0, 48.0, null, 1.0, 404], ["2026-08-19", 5, 14, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 2.0, 405], ["2026-08-19", 7, 16, 70.0, 80.0, 0.0, 0.0, 70.0, 80.0, 8.0, null, 406], ["2026-08-19", 4, 30, 90.0, 60.0, 0.0, 0.0, 90.0, 60.0, null, 1.0, 407], ["2026-08-19", 0, 19, 50.0, 6.0, 0.0, 0.0, 50.0, 6.0, null, null, 408], ["2026-08-19", 2, 22, 42.0, 30.0, 0.0, 0.0, 42.0, 30.0, null, 1.0, 409], ["2026-08-19", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 3.0, null, 410], ["2026-08-19", 3, 9, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 1.0, 411], ["2026-08-19", 7, 25, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, 36.0, null, 412], ["2026-08-19", 2, 29, 0.0, 84.0, 0.0, 0.0, 0.0, 84.0, null, null, 413], ["2026-08-19", 4, 12, 90.0, 12.7, 0.0, 0.0, 90.0, 12.7, null, 1.0, 414], ["2026-08-19", 4, 12, 90.0, 64.0, 0.0, 0.0, 90.0, 64.0, 7.0, null, 415], ["2026-08-20", 0, 20, 50.0, 72.0, 0.0, 0.0, 50.0, 72.0, null, 2.0, 416], ["2026-08-20", 5, 14, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 3.0, 417], ["2026-08-20", 0, 21, 50.0, 6.0, 0.0, 0.0, 50.0, 6.0, null, null, 418], ["2026-08-20", 7, 16, 70.0, 70.0, 0.0, 0.0, 70.0, 70.0, 9.0, null, 419], ["2026-08-20", 4, 30, 90.0, 72.0, 0.0, 0.0, 90.0, 72.0, null, 1.0, 420], ["2026-08-20", 0, 19, 50.0, 12.0, 0.0, 0.0, 50.0, 12.0, null, null, 421], ["2026-08-20", 2, 22, 42.0, 18.0, 0.0, 0.0, 42.0, 18.0, null, 1.0, 422], ["2026-08-20", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 6.0, null, 423], ["2026-08-20", 3, 9, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 1.0, 424], ["2026-08-20", 7, 25, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, 15.0, null, 425], ["2026-08-20", 1, 28, 0.0, 0.0, 0.0, 160.0, 0.0, 160.0, null, null, 426], ["2026-08-20", 2, 29, 0.0, 151.0, 0.0, 0.0, 0.0, 151.0, null, 1.0, 427], ["2026-08-20", 4, 12, 90.0, 61.9, 0.0, 0.0, 90.0, 61.9, 7.0, 1.0, 428], ["2026-08-21", 2, 8, 0.0, 0.0, 10.0, 26.0, 10.0, 26.0, null, null, 429], ["2026-08-21", 0, 20, 50.0, 6.0, 0.0, 0.0, 50.0, 6.0, null, 1.0, 430], ["2026-08-21", 5, 14, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 3.0, 431], ["2026-08-21", 4, 13, 90.0, 48.0, 0.0, 0.0, 90.0, 48.0, null, null, 432], ["2026-08-21", 7, 16, 70.0, 65.0, 0.0, 0.0, 70.0, 65.0, 5.0, null, 433], ["2026-08-21", 4, 30, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, null, 1.0, 434], ["2026-08-21", 0, 19, 50.0, 18.0, 0.0, 0.0, 50.0, 18.0, null, null, 435], ["2026-08-21", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 4.0, null, 436], ["2026-08-21", 3, 9, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 1.0, 437], ["2026-08-24", 2, 8, 0.0, 0.0, 10.0, 31.0, 10.0, 31.0, null, null, 438], ["2026-08-24", 2, 22, 42.0, 44.0, 0.0, 0.0, 42.0, 44.0, null, 1.0, 439], ["2026-08-24", 1, 11, 42.0, 96.0, 0.0, 0.0, 42.0, 96.0, null, null, 440], ["2026-08-24", 0, 21, 50.0, 18.0, 0.0, 0.0, 50.0, 18.0, null, 1.0, 441], ["2026-08-24", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 6.0, null, 442], ["2026-08-24", 0, 19, 50.0, 24.0, 0.0, 0.0, 50.0, 24.0, null, 1.0, 443], ["2026-08-24", 0, 20, 50.0, 18.0, 0.0, 0.0, 50.0, 18.0, null, null, 444], ["2026-08-24", 7, 25, 70.0, 8.0, 0.0, 0.0, 70.0, 8.0, 35.0, 8.0, 445], ["2026-08-24", 7, 16, 70.0, 28.0, 0.0, 0.0, 70.0, 28.0, 6.0, null, 446], ["2026-08-24", 4, 30, 90.0, 72.0, 0.0, 0.0, 90.0, 72.0, null, 3.0, 447], ["2026-08-24", 3, 9, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 1.0, 448], ["2026-08-24", 3, 9, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 1.0, 449], ["2026-08-24", 6, 24, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 3.0, 450], ["2026-08-25", 2, 8, 0.0, 0.0, 10.0, 40.0, 10.0, 40.0, null, null, 451], ["2026-08-25", 2, 22, 42.0, 37.0, 0.0, 0.0, 42.0, 37.0, 6.0, null, 452], ["2026-08-25", 1, 11, 42.0, 40.0, 0.0, 0.0, 42.0, 40.0, null, 4.0, 453], ["2026-08-25", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 4.0, null, 454], ["2026-08-25", 0, 21, 50.0, 24.0, 0.0, 0.0, 50.0, 24.0, null, null, 455], ["2026-08-25", 0, 19, 50.0, 18.0, 0.0, 0.0, 50.0, 18.0, null, null, 456], ["2026-08-25", 0, 20, 50.0, 24.0, 0.0, 0.0, 50.0, 24.0, null, null, 457], ["2026-08-25", 7, 16, 70.0, 62.0, 0.0, 0.0, 70.0, 62.0, 9.0, null, 458], ["2026-08-25", 7, 25, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, 30.0, null, 459], ["2026-08-25", 3, 9, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 2.0, 460], ["2026-08-25", 4, 30, 90.0, 118.0, 0.0, 0.0, 90.0, 118.0, null, 1.0, 461], ["2026-08-25", 4, 13, 90.0, 64.0, 0.0, 0.0, 90.0, 64.0, null, 1.0, 462], ["2026-08-25", 6, 24, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 1.0, 463], ["2026-08-25", 4, 12, 90.0, 73.2, 0.0, 0.0, 90.0, 73.2, 8.0, 2.0, 464], ["2026-08-26", 2, 27, 42.0, 10.0, 0.0, 0.0, 42.0, 10.0, null, 1.0, 465], ["2026-08-26", 2, 22, 42.0, 54.0, 0.0, 0.0, 42.0, 54.0, 1.0, null, 466], ["2026-08-26", 2, 29, 0.0, 140.0, 0.0, 0.0, 0.0, 140.0, null, null, 467], ["2026-08-26", 1, 28, 0.0, 0.0, 0.0, 88.0, 0.0, 88.0, null, null, 468], ["2026-08-26", 1, 11, 42.0, 56.0, 0.0, 0.0, 42.0, 56.0, null, 4.0, 469], ["2026-08-26", 0, 19, 50.0, 24.0, 0.0, 0.0, 50.0, 24.0, null, null, 470], ["2026-08-26", 0, 21, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, null, 1.0, 471], ["2026-08-26", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 2.0, null, 472], ["2026-08-26", 0, 20, 50.0, 42.0, 0.0, 0.0, 50.0, 42.0, null, 1.0, 473], ["2026-08-26", 7, 25, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, 26.0, null, 474], ["2026-08-26", 7, 16, 70.0, 56.0, 0.0, 0.0, 70.0, 56.0, 9.0, null, 475], ["2026-08-26", 6, 24, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 3.0, 476], ["2026-08-26", 4, 30, 90.0, 70.0, 0.0, 0.0, 90.0, 70.0, null, 1.0, 477], ["2026-08-26", 4, 12, 90.0, 108.0, 0.0, 0.0, 90.0, 108.0, 10.0, 1.0, 478], ["2026-08-26", 2, 8, 0.0, 0.0, 10.0, 61.0, 10.0, 61.0, null, null, 479], ["2026-08-27", 2, 22, 42.0, 15.0, 0.0, 0.0, 42.0, 15.0, null, null, 480], ["2026-08-27", 2, 8, 0.0, 0.0, 10.0, 24.0, 10.0, 24.0, null, null, 481], ["2026-08-27", 0, 21, 50.0, 24.0, 0.0, 0.0, 50.0, 24.0, null, null, 482], ["2026-08-27", 0, 20, 50.0, 36.0, 0.0, 0.0, 50.0, 36.0, null, 1.0, 483], ["2026-08-27", 0, 19, 50.0, 24.0, 0.0, 0.0, 50.0, 24.0, null, null, 484], ["2026-08-27", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 4.0, null, 485], ["2026-08-27", 7, 25, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, 26.0, null, 486], ["2026-08-27", 3, 9, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 2.0, 487], ["2026-08-27", 4, 30, 90.0, 94.0, 0.0, 0.0, 90.0, 94.0, null, 2.0, 488], ["2026-08-27", 4, 13, 90.0, 71.0, 0.0, 0.0, 90.0, 71.0, null, 1.0, 489], ["2026-08-27", 4, 12, 90.0, 59.7, 0.0, 0.0, 90.0, 59.7, 7.0, 1.0, 490], ["2026-08-28", 2, 22, 42.0, 42.0, 0.0, 0.0, 42.0, 42.0, null, 1.0, 491], ["2026-08-28", 2, 8, 0.0, 0.0, 10.0, 24.0, 10.0, 24.0, null, null, 492], ["2026-08-28", 0, 20, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, null, null, 493], ["2026-08-28", 0, 21, 50.0, 8.0, 0.0, 0.0, 50.0, 8.0, null, null, 494], ["2026-08-28", 7, 25, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, 26.0, null, 495], ["2026-08-28", 3, 9, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 2.0, 496], ["2026-08-28", 4, 13, 90.0, 73.0, 0.0, 0.0, 90.0, 73.0, null, null, 497], ["2026-08-28", 4, 30, 90.0, 57.0, 0.0, 0.0, 90.0, 57.0, null, null, 498], ["2026-08-28", 4, 12, 90.0, 112.0, 0.0, 0.0, 90.0, 112.0, 12.0, 2.0, 499], ["2026-08-28", 6, 24, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 2.0, 500], ["2026-08-28", 6, 24, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 1.0, 501], ["2026-08-29", 3, 9, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 2.0, 502], ["2026-08-29", 6, 24, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, null, 503], ["2026-08-29", 4, 12, 90.0, 52.2, 0.0, 0.0, 90.0, 52.2, 6.0, null, 504], ["2026-08-29", 4, 13, 90.0, 57.0, 0.0, 0.0, 90.0, 57.0, null, 2.0, 505], ["2026-08-31", 2, 8, 0.0, 0.0, 10.0, 23.0, 10.0, 23.0, null, null, 506], ["2026-08-31", 2, 27, 42.0, 36.0, 0.0, 0.0, 42.0, 36.0, null, 1.0, 507], ["2026-08-31", 2, 22, 42.0, 48.0, 0.0, 0.0, 42.0, 48.0, null, 2.0, 508], ["2026-08-31", 1, 28, 0.0, 0.0, 0.0, 70.0, 0.0, 70.0, null, null, 509], ["2026-08-31", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 4.0, null, 510], ["2026-08-31", 0, 21, 50.0, 18.0, 0.0, 0.0, 50.0, 18.0, null, null, 511], ["2026-08-31", 0, 19, 50.0, 18.0, 0.0, 0.0, 50.0, 18.0, null, 1.0, 512], ["2026-08-31", 0, 20, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, null, 1.0, 513], ["2026-08-31", 7, 25, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, 37.0, null, 514], ["2026-08-31", 3, 9, 70.0, 66.0, 0.0, 0.0, 70.0, 66.0, null, null, 515], ["2026-08-31", 6, 24, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, null, 516], ["2026-08-31", 4, 30, 90.0, 84.0, 0.0, 0.0, 90.0, 84.0, null, 1.0, 517], ["2026-08-31", 4, 12, 90.0, 97.0, 0.0, 0.0, 90.0, 97.0, 12.0, 2.0, 518], ["2026-09-01", 2, 27, 42.0, 44.0, 0.0, 0.0, 42.0, 44.0, null, null, 519], ["2026-09-01", 2, 22, 42.0, 60.0, 0.0, 0.0, 42.0, 60.0, null, null, 520], ["2026-09-01", 1, 28, 0.0, 0.0, 0.0, 30.0, 0.0, 30.0, null, null, 521], ["2026-09-01", 1, 11, 42.0, 177.0, 0.0, 0.0, 42.0, 177.0, null, 2.0, 522], ["2026-09-01", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 4.0, null, 523], ["2026-09-01", 0, 20, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, null, 1.0, 524], ["2026-09-01", 0, 21, 50.0, 26.0, 0.0, 0.0, 50.0, 26.0, null, null, 525], ["2026-09-01", 0, 19, 50.0, 12.0, 0.0, 0.0, 50.0, 12.0, null, null, 526], ["2026-09-01", 7, 25, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, 26.0, null, 527], ["2026-09-01", 3, 9, 70.0, 30.0, 0.0, 0.0, 70.0, 30.0, null, 1.0, 528], ["2026-09-01", 4, 30, 90.0, 55.0, 0.0, 0.0, 90.0, 55.0, null, 1.0, 529], ["2026-09-01", 4, 12, 90.0, 132.9, 0.0, 0.0, 90.0, 132.9, 12.0, 2.0, 530], ["2026-09-01", 6, 24, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, null, 531], ["2026-09-01", 2, 8, 0.0, 0.0, 10.0, 43.0, 10.0, 43.0, null, null, 532], ["2026-09-02", 2, 27, 42.0, 10.0, 0.0, 0.0, 42.0, 10.0, null, 1.0, 533], ["2026-09-02", 2, 8, 0.0, 0.0, 10.0, 56.0, 10.0, 56.0, null, null, 534], ["2026-09-02", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 3.0, null, 535], ["2026-09-02", 0, 19, 50.0, 6.0, 0.0, 0.0, 50.0, 6.0, null, null, 536], ["2026-09-02", 0, 21, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, null, null, 537], ["2026-09-02", 0, 20, 50.0, 24.0, 0.0, 0.0, 50.0, 24.0, null, 1.0, 538], ["2026-09-02", 5, 14, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 1.0, 539], ["2026-09-02", 3, 9, 70.0, 78.0, 0.0, 0.0, 70.0, 78.0, null, 2.0, 540], ["2026-09-02", 6, 24, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 1.0, 541], ["2026-09-02", 4, 30, 90.0, 106.0, 0.0, 0.0, 90.0, 106.0, null, 1.0, 542], ["2026-09-02", 4, 12, 90.0, 81.7, 0.0, 0.0, 90.0, 81.7, 4.0, 1.0, 543], ["2026-09-02", 1, 11, 42.0, 150.0, 0.0, 0.0, 42.0, 150.0, null, 2.0, 544], ["2026-09-03", 2, 27, 42.0, 12.0, 0.0, 0.0, 42.0, 12.0, null, 1.0, 545], ["2026-09-03", 0, 19, 50.0, 18.0, 0.0, 0.0, 50.0, 18.0, null, null, 546], ["2026-09-03", 0, 21, 50.0, 12.0, 0.0, 0.0, 50.0, 12.0, null, null, 547], ["2026-09-03", 0, 20, 50.0, 42.0, 0.0, 0.0, 50.0, 42.0, null, null, 548], ["2026-09-03", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 2.0, null, 549], ["2026-09-03", 5, 14, 70.0, 66.0, 0.0, 0.0, 70.0, 66.0, null, 1.0, 550], ["2026-09-03", 3, 9, 70.0, 78.0, 0.0, 0.0, 70.0, 78.0, null, null, 551], ["2026-09-03", 4, 30, 90.0, 60.0, 0.0, 0.0, 90.0, 60.0, null, 1.0, 552], ["2026-09-03", 4, 12, 90.0, 115.2, 0.0, 0.0, 90.0, 115.2, 12.0, 1.0, 553], ["2026-09-03", 2, 22, 42.0, 49.0, 0.0, 0.0, 42.0, 49.0, null, 2.0, 554], ["2026-09-03", 4, 13, 90.0, 163.5, 0.0, 0.0, 90.0, 163.5, null, 2.0, 555], ["2026-09-03", 1, 28, 0.0, 0.0, 0.0, 30.0, 0.0, 30.0, null, null, 556], ["2026-09-04", 4, 13, 90.0, 72.5, 0.0, 0.0, 90.0, 72.5, null, null, 557], ["2026-09-04", 4, 12, 90.0, 92.7, 0.0, 0.0, 90.0, 92.7, 11.0, 1.0, 558], ["2026-09-04", 2, 22, 42.0, 42.0, 0.0, 0.0, 42.0, 42.0, null, null, 559], ["2026-09-04", 4, 13, 90.0, 72.5, 0.0, 0.0, 90.0, 72.5, null, null, 560], ["2026-09-04", 4, 30, 90.0, 71.0, 0.0, 0.0, 90.0, 71.0, null, 2.0, 561], ["2026-09-04", 5, 14, 70.0, 48.0, 0.0, 0.0, 70.0, 48.0, null, null, 562], ["2026-09-04", 3, 9, 70.0, 30.0, 0.0, 0.0, 70.0, 30.0, null, null, 563], ["2026-09-08", 2, 8, 0.0, 0.0, 10.0, 22.0, 10.0, 22.0, null, null, 564], ["2026-09-08", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 3.0, null, 565], ["2026-09-08", 0, 20, 50.0, 54.0, 0.0, 0.0, 50.0, 54.0, null, 1.0, 566], ["2026-09-08", 7, 16, 70.0, 82.0, 0.0, 0.0, 70.0, 82.0, 19.0, null, 567], ["2026-09-08", 7, 25, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, 31.0, null, 568], ["2026-09-08", 4, 30, 90.0, 79.0, 0.0, 0.0, 90.0, 79.0, null, null, 569], ["2026-09-08", 4, 30, 90.0, 2.0, 0.0, 0.0, 90.0, 2.0, null, 2.0, 570], ["2026-09-08", 4, 12, 90.0, 21.8, 0.0, 0.0, 90.0, 21.8, null, null, 571], ["2026-09-08", 4, 12, 90.0, 42.2, 0.0, 0.0, 90.0, 42.2, 4.0, 2.0, 572], ["2026-09-09", 2, 8, 0.0, 0.0, 10.0, 33.0, 10.0, 33.0, null, null, 573], ["2026-09-09", 2, 27, 42.0, 20.0, 0.0, 0.0, 42.0, 20.0, 5.0, null, 574], ["2026-09-09", 2, 22, 42.0, 24.0, 0.0, 0.0, 42.0, 24.0, null, 1.0, 575], ["2026-09-09", 1, 11, 42.0, 154.0, 0.0, 0.0, 42.0, 154.0, null, 1.0, 576], ["2026-09-09", 1, 18, 42.0, 72.0, 0.0, 0.0, 42.0, 72.0, null, 1.0, 577], ["2026-09-09", 0, 20, 50.0, 24.0, 0.0, 0.0, 50.0, 24.0, null, null, 578], ["2026-09-09", 0, 19, 50.0, 1.0, 0.0, 0.0, 50.0, 1.0, null, null, 579], ["2026-09-09", 0, 21, 50.0, 54.0, 0.0, 0.0, 50.0, 54.0, null, 1.0, 580], ["2026-09-09", 7, 25, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, 15.0, null, 581], ["2026-09-09", 3, 9, 70.0, 60.0, 0.0, 0.0, 70.0, 60.0, null, null, 582], ["2026-09-09", 6, 31, 0.0, 12.0, 0.0, 0.0, 0.0, 12.0, null, null, 583], ["2026-09-09", 4, 30, 90.0, 78.0, 0.0, 0.0, 90.0, 78.0, null, 1.0, 584], ["2026-09-10", 2, 8, 0.0, 0.0, 10.0, 32.0, 10.0, 32.0, null, null, 585], ["2026-09-10", 1, 11, 42.0, 102.0, 0.0, 0.0, 42.0, 102.0, null, null, 586], ["2026-09-10", 1, 18, 42.0, 24.0, 0.0, 0.0, 42.0, 24.0, null, 2.0, 587], ["2026-09-10", 0, 20, 50.0, 12.0, 0.0, 0.0, 50.0, 12.0, null, 1.0, 588], ["2026-09-10", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 1.0, null, 589], ["2026-09-10", 0, 26, 0.0, 0.0, 0.0, 86.7, 0.0, 86.7, null, null, 590], ["2026-09-10", 0, 26, 0.0, 0.0, 0.0, 205.0, 0.0, 205.0, null, null, 591], ["2026-09-10", 0, 26, 0.0, 0.0, 0.0, 56.0, 0.0, 56.0, null, null, 592], ["2026-09-10", 0, 26, 0.0, 0.0, 0.0, 97.6, 0.0, 97.6, null, null, 593], ["2026-09-10", 0, 19, 50.0, 5.0, 0.0, 0.0, 50.0, 5.0, null, null, 594], ["2026-09-10", 0, 21, 50.0, 24.0, 0.0, 0.0, 50.0, 24.0, null, null, 595], ["2026-09-10", 7, 25, 70.0, 26.0, 0.0, 0.0, 70.0, 26.0, 45.0, null, 596], ["2026-09-10", 4, 30, 90.0, 109.0, 0.0, 0.0, 90.0, 109.0, null, 1.0, 597], ["2026-09-10", 4, 12, 90.0, 4.5, 0.0, 0.0, 90.0, 4.5, null, null, 598], ["2026-09-10", 4, 12, 90.0, 73.0, 0.0, 0.0, 90.0, 73.0, null, 2.0, 599], ["2026-09-11", 2, 8, 0.0, 0.0, 10.0, 11.0, 10.0, 11.0, null, null, 600], ["2026-09-11", 1, 18, 42.0, 54.0, 0.0, 0.0, 42.0, 54.0, null, 1.0, 601], ["2026-09-11", 1, 11, 42.0, 70.0, 0.0, 0.0, 42.0, 70.0, null, 1.0, 602], ["2026-09-11", 0, 21, 50.0, 24.0, 0.0, 0.0, 50.0, 24.0, null, null, 603], ["2026-09-11", 7, 25, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, 17.0, 8.0, 604], ["2026-09-11", 4, 30, 90.0, 180.0, 0.0, 0.0, 90.0, 180.0, null, null, 605], ["2026-09-11", 4, 12, 90.0, 155.0, 0.0, 0.0, 90.0, 155.0, null, 1.0, 606], ["2026-09-12", 4, 30, 90.0, 105.0, 0.0, 0.0, 90.0, 105.0, null, null, 607], ["2026-09-12", 4, 12, 90.0, 140.0, 0.0, 0.0, 90.0, 140.0, null, 1.0, 608], ["2026-09-14", 1, 11, 42.0, 67.0, 0.0, 0.0, 42.0, 67.0, null, 1.0, 609], ["2026-09-14", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 4.0, null, 610], ["2026-09-14", 0, 21, 50.0, 42.0, 0.0, 0.0, 50.0, 42.0, null, 1.0, 611], ["2026-09-14", 0, 20, 50.0, 18.0, 0.0, 0.0, 50.0, 18.0, null, null, 612], ["2026-09-14", 0, 26, 0.0, 0.0, 0.0, 13.1, 0.0, 13.1, null, null, 613], ["2026-09-14", 0, 26, 0.0, 0.0, 0.0, 21.3, 0.0, 21.3, null, null, 614], ["2026-09-14", 4, 30, 90.0, 104.0, 0.0, 0.0, 90.0, 104.0, null, null, 615], ["2026-09-14", 4, 12, 90.0, 130.0, 0.0, 0.0, 90.0, 130.0, null, null, 616], ["2026-09-15", 1, 11, 42.0, 120.0, 0.0, 0.0, 42.0, 120.0, null, 2.0, 617], ["2026-09-15", 1, 18, 42.0, 72.0, 0.0, 0.0, 42.0, 72.0, null, 1.0, 618], ["2026-09-15", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 6.0, null, 619], ["2026-09-15", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 4.0, null, 620], ["2026-09-15", 0, 20, 50.0, 24.0, 0.0, 0.0, 50.0, 24.0, null, null, 621], ["2026-09-15", 0, 19, 50.0, 18.0, 0.0, 0.0, 50.0, 18.0, null, null, 622], ["2026-09-15", 0, 21, 50.0, 24.0, 0.0, 0.0, 50.0, 24.0, null, 1.0, 623], ["2026-09-15", 0, 26, 0.0, 0.0, 0.0, 25.7, 0.0, 25.7, null, null, 624], ["2026-09-15", 0, 26, 0.0, 0.0, 0.0, 125.0, 0.0, 125.0, null, null, 625], ["2026-09-15", 7, 25, 70.0, 10.0, 0.0, 0.0, 70.0, 10.0, 60.0, null, 626], ["2026-09-15", 5, 14, 70.0, 18.0, 0.0, 0.0, 70.0, 18.0, null, 1.0, 627], ["2026-09-15", 6, 31, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, null, 1.0, 628], ["2026-09-15", 4, 30, 90.0, 182.0, 0.0, 0.0, 90.0, 182.0, null, 1.0, 629], ["2026-09-15", 4, 12, 90.0, 100.0, 0.0, 0.0, 90.0, 100.0, 3.0, null, 630], ["2026-09-16", 2, 8, 0.0, 0.0, 10.0, 48.0, 10.0, 48.0, null, null, 631], ["2026-09-16", 1, 18, 42.0, 94.0, 0.0, 0.0, 42.0, 94.0, null, 1.0, 632], ["2026-09-16", 1, 11, 42.0, 75.0, 0.0, 0.0, 42.0, 75.0, null, 1.0, 633], ["2026-09-16", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 3.0, null, 634], ["2026-09-16", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 4.0, null, 635], ["2026-09-16", 0, 20, 50.0, 12.0, 0.0, 0.0, 50.0, 12.0, null, null, 636], ["2026-09-16", 0, 21, 50.0, 18.0, 0.0, 0.0, 50.0, 18.0, null, null, 637], ["2026-09-16", 7, 25, 70.0, 40.0, 0.0, 0.0, 70.0, 40.0, 11.0, null, 638], ["2026-09-16", 5, 14, 70.0, 90.0, 0.0, 0.0, 70.0, 90.0, null, null, 639], ["2026-09-16", 3, 9, 70.0, 90.0, 0.0, 0.0, 70.0, 90.0, null, null, 640], ["2026-09-16", 9, 24, 70.0, 30.0, 0.0, 0.0, 70.0, 30.0, null, 1.0, 641], ["2026-09-16", 6, 31, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, null, 1.0, 642], ["2026-09-16", 4, 30, 90.0, 61.0, 0.0, 0.0, 90.0, 61.0, null, 1.0, 643], ["2026-09-16", 4, 12, 90.0, 118.6, 0.0, 0.0, 90.0, 118.6, null, 1.0, 644], ["2026-09-16", 10, 32, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, null, 1.0, 645], ["2026-09-17", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 3.0, null, 646], ["2026-09-17", 0, 21, 50.0, 15.0, 0.0, 0.0, 50.0, 15.0, null, null, 647], ["2026-09-17", 0, 20, 50.0, 6.0, 0.0, 0.0, 50.0, 6.0, null, null, 648], ["2026-09-17", 0, 19, 50.0, 12.0, 0.0, 0.0, 50.0, 12.0, null, null, 649], ["2026-09-17", 7, 25, 70.0, 40.0, 0.0, 0.0, 70.0, 40.0, 3.0, null, 650], ["2026-09-17", 5, 14, 70.0, 36.0, 0.0, 0.0, 70.0, 36.0, null, 1.0, 651], ["2026-09-17", 3, 9, 70.0, 90.0, 0.0, 0.0, 70.0, 90.0, null, 1.0, 652], ["2026-09-17", 9, 24, 70.0, 48.0, 0.0, 0.0, 70.0, 48.0, null, 1.0, 653], ["2026-09-17", 4, 30, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, null, 3.0, 654], ["2026-09-17", 4, 12, 90.0, 138.0, 0.0, 0.0, 90.0, 138.0, null, null, 655], ["2026-09-17", 2, 29, 0.0, 136.0, 0.0, 0.0, 0.0, 136.0, null, 1.0, 656], ["2026-09-18", 2, 8, 0.0, 0.0, 10.0, 23.0, 10.0, 23.0, null, null, 657], ["2026-09-18", 0, 26, 0.0, 0.0, 0.0, 46.8, 0.0, 46.8, null, null, 658], ["2026-09-18", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 1.0, null, 659], ["2026-09-18", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 2.0, null, 660], ["2026-09-18", 0, 21, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, null, null, 661], ["2026-09-18", 0, 20, 50.0, 6.0, 0.0, 0.0, 50.0, 6.0, null, null, 662], ["2026-09-18", 0, 19, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, null, null, 663], ["2026-09-18", 7, 25, 70.0, 50.0, 0.0, 0.0, 70.0, 50.0, 10.0, null, 664], ["2026-09-18", 5, 14, 70.0, 36.0, 0.0, 0.0, 70.0, 36.0, null, null, 665], ["2026-09-18", 4, 30, 90.0, 103.0, 0.0, 0.0, 90.0, 103.0, null, null, 666], ["2026-09-18", 1, 11, 42.0, 46.0, 0.0, 0.0, 42.0, 46.0, null, 1.0, 667], ["2026-09-18", 9, 24, 70.0, 60.0, 0.0, 0.0, 70.0, 60.0, null, 1.0, 668], ["2026-09-18", 3, 9, 70.0, 12.0, 0.0, 0.0, 70.0, 12.0, null, null, 669], ["2026-09-18", 10, 32, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, null, 1.0, 670], ["2026-09-18", 2, 29, 0.0, 138.0, 0.0, 0.0, 0.0, 138.0, null, null, 671], ["2026-09-21", 2, 29, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, null, 3.0, 672], ["2026-09-21", 0, 19, 50.0, 24.0, 0.0, 0.0, 50.0, 24.0, null, null, 673], ["2026-09-21", 0, 21, 50.0, 36.0, 0.0, 0.0, 50.0, 36.0, null, 1.0, 674], ["2026-09-21", 7, 25, 70.0, 100.0, 0.0, 0.0, 70.0, 100.0, 12.0, null, 675], ["2026-09-21", 5, 14, 70.0, 60.0, 0.0, 0.0, 70.0, 60.0, null, null, 676], ["2026-09-21", 10, 32, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, null, 1.0, 677], ["2026-09-21", 3, 9, 70.0, 24.0, 0.0, 0.0, 70.0, 24.0, null, 1.0, 678], ["2026-09-21", 3, 9, 70.0, 72.0, 0.0, 0.0, 70.0, 72.0, null, null, 679], ["2026-09-21", 4, 30, 90.0, 127.0, 0.0, 0.0, 90.0, 127.0, null, 5.0, 680], ["2026-09-21", 4, 12, 90.0, 51.0, 0.0, 0.0, 90.0, 51.0, null, 1.0, 681], ["2026-09-22", 2, 29, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, null, 1.0, 682], ["2026-09-22", 2, 8, 0.0, 0.0, 10.0, 15.0, 10.0, 15.0, null, null, 683], ["2026-09-22", 1, 28, 0.0, 0.0, 0.0, 60.0, 0.0, 60.0, null, null, 684], ["2026-09-22", 1, 28, 0.0, 0.0, 0.0, 20.0, 0.0, 20.0, null, null, 685], ["2026-09-22", 1, 11, 42.0, 120.0, 0.0, 0.0, 42.0, 120.0, null, 1.0, 686], ["2026-09-22", 0, 26, 0.0, 0.0, 0.0, 94.4, 0.0, 94.4, null, null, 687], ["2026-09-22", 0, 26, 0.0, 0.0, 0.0, 59.3, 0.0, 59.3, null, null, 688], ["2026-09-22", 0, 26, 0.0, 0.0, 0.0, 35.0, 0.0, 35.0, null, null, 689], ["2026-09-22", 0, 21, 50.0, 20.0, 0.0, 0.0, 50.0, 20.0, null, 1.0, 690], ["2026-09-22", 0, 19, 50.0, 18.0, 0.0, 0.0, 50.0, 18.0, null, null, 691], ["2026-09-22", 4, 30, 90.0, 46.0, 0.0, 0.0, 90.0, 46.0, null, null, 692], ["2026-09-22", 4, 30, 90.0, 52.0, 0.0, 0.0, 90.0, 52.0, null, null, 693], ["2026-09-22", 4, 30, 90.0, 57.0, 0.0, 0.0, 90.0, 57.0, null, 4.0, 694], ["2026-09-22", 4, 12, 90.0, 54.0, 0.0, 0.0, 90.0, 54.0, null, 1.0, 695], ["2026-09-22", 4, 12, 90.0, 55.0, 0.0, 0.0, 90.0, 55.0, null, 2.0, 696], ["2026-09-23", 0, 21, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, null, null, 697], ["2026-09-23", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 8.0, null, 698], ["2026-09-23", 0, 19, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, null, 1.0, 699], ["2026-09-23", 4, 30, 90.0, 121.0, 0.0, 0.0, 90.0, 121.0, null, 1.0, 700], ["2026-09-23", 4, 12, 90.0, 79.42, 0.0, 0.0, 90.0, 79.42, null, null, 701], ["2026-09-23", 4, 12, 90.0, 39.08, 0.0, 0.0, 90.0, 39.08, null, 1.0, 702], ["2026-09-23", 4, 12, 90.0, 66.15, 0.0, 0.0, 90.0, 66.15, null, 1.0, 703], ["2026-09-23", 4, 12, 90.0, 49.99, 0.0, 0.0, 90.0, 49.99, 3.0, 2.0, 704], ["2026-09-24", 2, 8, 0.0, 0.0, 10.0, 24.0, 10.0, 24.0, null, null, 705], ["2026-09-24", 1, 11, 42.0, 0.0, 0.0, 100.0, 42.0, 100.0, null, 1.0, 706], ["2026-09-24", 0, 21, 50.0, 24.0, 0.0, 0.0, 50.0, 24.0, null, null, 707], ["2026-09-24", 0, 19, 50.0, 27.0, 0.0, 0.0, 50.0, 27.0, null, null, 708], ["2026-09-24", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 3.0, null, 709], ["2026-09-24", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 2.0, null, 710], ["2026-09-24", 7, 25, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, 10.0, null, 711], ["2026-09-24", 3, 9, 70.0, 36.0, 0.0, 0.0, 70.0, 36.0, null, null, 712], ["2026-09-24", 4, 30, 90.0, 80.0, 0.0, 0.0, 90.0, 80.0, null, 1.0, 713], ["2026-09-25", 1, 18, 42.0, 0.0, 0.0, 0.0, 42.0, 0.0, null, 2.0, 714], ["2026-09-25", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 4.0, null, 715], ["2026-09-25", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 1.0, null, 716], ["2026-09-25", 0, 19, 50.0, 12.0, 0.0, 0.0, 50.0, 12.0, null, null, 717], ["2026-09-25", 0, 21, 50.0, 12.0, 0.0, 0.0, 50.0, 12.0, null, null, 718], ["2026-09-25", 0, 26, 0.0, 0.0, 0.0, 41.1, 0.0, 41.1, null, null, 719], ["2026-09-25", 5, 14, 70.0, 48.0, 0.0, 0.0, 70.0, 48.0, null, 3.0, 720], ["2026-09-25", 10, 32, 0.0, 60.0, 0.0, 0.0, 0.0, 60.0, null, 1.0, 721], ["2026-09-25", 3, 9, 70.0, 54.0, 0.0, 0.0, 70.0, 54.0, null, null, 722], ["2026-09-28", 2, 8, 0.0, 0.0, 10.0, 5.0, 10.0, 5.0, null, null, 723], ["2026-09-28", 1, 18, 42.0, 0.0, 0.0, 0.0, 42.0, 0.0, null, 2.0, 724], ["2026-09-28", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 2.0, null, 725], ["2026-09-28", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 2.0, null, 726], ["2026-09-28", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 2.0, null, 727], ["2026-09-28", 0, 19, 50.0, 18.0, 0.0, 0.0, 50.0, 18.0, null, null, 728], ["2026-09-28", 0, 21, 50.0, 27.0, 0.0, 0.0, 50.0, 27.0, null, null, 729], ["2026-09-28", 7, 25, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, 20.0, null, 730], ["2026-09-28", 5, 14, 70.0, 102.0, 0.0, 0.0, 70.0, 102.0, null, 2.0, 731], ["2026-09-28", 9, 24, 70.0, 42.0, 0.0, 0.0, 70.0, 42.0, null, 1.0, 732], ["2026-09-28", 4, 30, 90.0, 85.0, 0.0, 0.0, 90.0, 85.0, null, null, 733], ["2026-09-28", 4, 12, 90.0, 81.8, 0.0, 0.0, 90.0, 81.8, null, 1.0, 734], ["2026-09-28", 4, 12, 90.0, 86.0, 0.0, 0.0, 90.0, 86.0, null, 1.0, 735], ["2026-09-29", 2, 27, 42.0, 30.0, 0.0, 0.0, 42.0, 30.0, null, null, 736], ["2026-09-29", 2, 22, 42.0, 34.0, 0.0, 0.0, 42.0, 34.0, null, null, 737], ["2026-09-29", 2, 8, 0.0, 0.0, 10.0, 10.0, 10.0, 10.0, null, null, 738], ["2026-09-29", 1, 18, 42.0, 0.0, 0.0, 0.0, 42.0, 0.0, null, 2.0, 739], ["2026-09-29", 1, 28, 0.0, 0.0, 0.0, 110.0, 0.0, 110.0, null, null, 740], ["2026-09-29", 0, 26, 0.0, 0.0, 0.0, 24.8, 0.0, 24.8, null, null, 741], ["2026-09-29", 0, 20, 50.0, 42.0, 0.0, 0.0, 50.0, 42.0, null, null, 742], ["2026-09-29", 0, 21, 50.0, 15.0, 0.0, 0.0, 50.0, 15.0, null, 1.0, 743], ["2026-09-29", 10, 32, 0.0, 78.0, 0.0, 0.0, 0.0, 78.0, null, 1.0, 744], ["2026-09-29", 3, 9, 70.0, 72.0, 0.0, 0.0, 70.0, 72.0, null, null, 745], ["2026-09-29", 4, 13, 90.0, 258.1, 0.0, 0.0, 90.0, 258.1, null, null, 746], ["2026-09-29", 4, 13, 90.0, 145.0, 0.0, 0.0, 90.0, 145.0, null, null, 747], ["2026-09-29", 4, 13, 90.0, 93.0, 0.0, 0.0, 90.0, 93.0, null, null, 748], ["2026-09-29", 4, 30, 90.0, 75.0, 0.0, 0.0, 90.0, 75.0, null, 2.0, 749], ["2026-09-29", 4, 12, 90.0, 100.1, 0.0, 0.0, 90.0, 100.1, 6.0, 2.0, 750], ["2026-09-30", 2, 22, 42.0, 42.0, 0.0, 0.0, 42.0, 42.0, null, 1.0, 751], ["2026-09-30", 2, 27, 42.0, 0.0, 0.0, 0.0, 42.0, 0.0, 5.0, null, 752], ["2026-09-30", 1, 11, 42.0, 0.0, 0.0, 0.0, 42.0, 0.0, null, 2.0, 753], ["2026-09-30", 0, 26, 0.0, 0.0, 0.0, 23.0, 0.0, 23.0, null, null, 754], ["2026-09-30", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 5.0, null, 755], ["2026-09-30", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 2.0, null, 756], ["2026-09-30", 0, 20, 50.0, 36.0, 0.0, 0.0, 50.0, 36.0, null, null, 757], ["2026-09-30", 0, 21, 50.0, 18.0, 0.0, 0.0, 50.0, 18.0, null, null, 758], ["2026-09-30", 0, 19, 50.0, 58.0, 0.0, 0.0, 50.0, 58.0, null, 1.0, 759], ["2026-09-30", 10, 32, 0.0, 24.0, 0.0, 0.0, 0.0, 24.0, null, null, 760], ["2026-09-30", 9, 24, 70.0, 36.0, 0.0, 0.0, 70.0, 36.0, null, null, 761], ["2026-09-30", 6, 31, 0.0, 12.0, 0.0, 0.0, 0.0, 12.0, null, null, 762], ["2026-09-30", 4, 30, 90.0, 61.0, 0.0, 0.0, 90.0, 61.0, null, null, 763], ["2026-09-30", 4, 12, 90.0, 62.5, 0.0, 0.0, 90.0, 62.5, null, null, 764], ["2026-09-30", 4, 30, 90.0, 100.0, 0.0, 0.0, 90.0, 100.0, null, 2.0, 765], ["2026-09-30", 4, 12, 90.0, 109.0, 0.0, 0.0, 90.0, 109.0, 15.0, 1.0, 766], ["2026-10-01", 2, 27, 42.0, 0.0, 0.0, 0.0, 42.0, 0.0, 7.0, null, 767], ["2026-10-01", 2, 8, 0.0, 0.0, 10.0, 20.0, 10.0, 20.0, null, null, 768], ["2026-10-01", 2, 22, 42.0, 30.0, 0.0, 0.0, 42.0, 30.0, null, null, 769], ["2026-10-01", 0, 19, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, null, 1.0, 770], ["2026-10-01", 0, 26, 0.0, 0.0, 0.0, 7.5, 0.0, 7.5, null, null, 771], ["2026-10-01", 0, 26, 0.0, 0.0, 0.0, 31.6, 0.0, 31.6, null, null, 772], ["2026-10-01", 0, 26, 0.0, 0.0, 0.0, 33.0, 0.0, 33.0, null, null, 773], ["2026-10-01", 0, 26, 0.0, 0.0, 0.0, 142.0, 0.0, 142.0, null, null, 774], ["2026-10-01", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 2.0, null, 775], ["2026-10-01", 0, 21, 50.0, 6.0, 0.0, 0.0, 50.0, 6.0, null, 1.0, 776], ["2026-10-01", 0, 20, 50.0, 42.0, 0.0, 0.0, 50.0, 42.0, null, 1.0, 777], ["2026-10-01", 7, 33, 0.0, 50.0, 0.0, 0.0, 0.0, 50.0, 7.0, null, 778], ["2026-10-01", 3, 9, 70.0, 90.0, 0.0, 0.0, 70.0, 90.0, null, 1.0, 779], ["2026-10-01", 4, 30, 90.0, 70.0, 0.0, 0.0, 90.0, 70.0, 6.0, 2.0, 780], ["2026-10-01", 4, 12, 90.0, 121.0, 0.0, 0.0, 90.0, 121.0, 13.0, 2.0, 781], ["2026-10-01", 4, 13, 90.0, 124.0, 0.0, 0.0, 90.0, 124.0, null, null, 782], ["2026-10-02", 2, 22, 42.0, 9.0, 0.0, 0.0, 42.0, 9.0, null, 1.0, 783], ["2026-10-02", 2, 8, 0.0, 0.0, 10.0, 28.0, 10.0, 28.0, null, null, 784], ["2026-10-02", 2, 27, 42.0, 0.0, 0.0, 0.0, 42.0, 0.0, 2.0, null, 785], ["2026-10-02", 0, 26, 0.0, 0.0, 0.0, 9.0, 0.0, 9.0, null, null, 786], ["2026-10-02", 0, 0, 50.0, 2.0, 0.0, 0.0, 50.0, 2.0, null, null, 787], ["2026-10-02", 0, 20, 50.0, 18.0, 0.0, 0.0, 50.0, 18.0, null, null, 788], ["2026-10-02", 0, 19, 50.0, 24.0, 0.0, 0.0, 50.0, 24.0, null, null, 789], ["2026-10-02", 7, 33, 0.0, 70.0, 0.0, 0.0, 0.0, 70.0, 11.0, null, 790], ["2026-10-02", 3, 9, 70.0, 48.0, 0.0, 0.0, 70.0, 48.0, null, 1.0, 791], ["2026-10-02", 4, 34, 90.0, 120.0, 0.0, 0.0, 90.0, 120.0, null, null, 792], ["2026-10-02", 4, 34, 90.0, 118.0, 0.0, 0.0, 90.0, 118.0, null, null, 793], ["2026-10-05", 2, 8, 0.0, 0.0, 10.0, 16.0, 10.0, 16.0, null, null, 794], ["2026-10-05", 2, 8, 0.0, 0.0, 10.0, 50.0, 10.0, 50.0, null, null, 795], ["2026-10-05", 0, 20, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, null, null, 796], ["2026-10-05", 0, 19, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, null, 1.0, 797], ["2026-10-05", 0, 21, 50.0, 24.0, 0.0, 0.0, 50.0, 24.0, null, null, 798], ["2026-10-05", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 1.0, null, 799], ["2026-10-05", 3, 9, 70.0, 42.0, 0.0, 0.0, 70.0, 42.0, null, null, 800], ["2026-10-05", 9, 24, 70.0, 60.0, 0.0, 0.0, 70.0, 60.0, null, 1.0, 801], ["2026-10-05", 4, 34, 90.0, 110.0, 0.0, 0.0, 90.0, 110.0, null, null, 802], ["2026-10-05", 4, 34, 90.0, 125.0, 0.0, 0.0, 90.0, 125.0, null, null, 803], ["2026-10-06", 2, 8, 0.0, 0.0, 10.0, 10.0, 10.0, 10.0, null, null, 804], ["2026-10-06", 2, 8, 0.0, 0.0, 10.0, 40.0, 10.0, 40.0, null, null, 805], ["2026-10-06", 2, 22, 42.0, 44.0, 0.0, 0.0, 42.0, 44.0, null, null, 806], ["2026-10-06", 1, 18, 42.0, 0.0, 0.0, 0.0, 42.0, 0.0, null, 2.0, 807], ["2026-10-06", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 3.0, 1.0, 808], ["2026-10-06", 0, 20, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, null, 1.0, 809], ["2026-10-06", 0, 21, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, null, 1.0, 810], ["2026-10-06", 0, 19, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, null, null, 811], ["2026-10-06", 7, 33, 0.0, 41.0, 0.0, 0.0, 0.0, 41.0, null, null, 812], ["2026-10-06", 4, 34, 90.0, 65.0, 0.0, 0.0, 90.0, 65.0, null, null, 813], ["2026-10-06", 4, 34, 90.0, 160.0, 0.0, 0.0, 90.0, 160.0, null, null, 814], ["2026-10-06", 4, 34, 90.0, 153.0, 0.0, 0.0, 90.0, 153.0, 153.0, null, 815], ["2026-10-06", 4, 13, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 20.0, 2.0, 816], ["2026-10-06", 4, 12, 90.0, 120.0, 0.0, 0.0, 90.0, 120.0, null, null, 817], ["2026-10-06", 4, 30, 90.0, 139.0, 0.0, 0.0, 90.0, 139.0, null, null, 818], ["2026-10-07", 2, 8, 0.0, 0.0, 10.0, 29.0, 10.0, 29.0, null, null, 819], ["2026-10-07", 2, 8, 0.0, 0.0, 10.0, 31.0, 10.0, 31.0, null, null, 820], ["2026-10-07", 1, 18, 42.0, 0.0, 0.0, 0.0, 42.0, 0.0, null, 2.0, 821], ["2026-10-07", 1, 28, 0.0, 0.0, 0.0, 8.0, 0.0, 8.0, null, null, 822], ["2026-10-07", 1, 28, 0.0, 0.0, 0.0, 16.0, 0.0, 16.0, null, null, 823], ["2026-10-07", 0, 26, 0.0, 0.0, 0.0, 38.4, 0.0, 38.4, null, null, 824], ["2026-10-07", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, null, null, 825], ["2026-10-07", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 2.0, null, 826], ["2026-10-07", 0, 19, 50.0, 25.0, 0.0, 0.0, 50.0, 25.0, null, null, 827], ["2026-10-07", 0, 19, 50.0, 11.0, 0.0, 0.0, 50.0, 11.0, null, 1.0, 828], ["2026-10-07", 0, 20, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, null, null, 829], ["2026-10-07", 7, 33, 0.0, 100.0, 0.0, 0.0, 0.0, 100.0, null, null, 830], ["2026-10-07", 4, 34, 90.0, 123.0, 0.0, 0.0, 90.0, 123.0, null, null, 831], ["2026-10-07", 4, 34, 90.0, 158.0, 0.0, 0.0, 90.0, 158.0, null, null, 832], ["2026-10-07", 4, 34, 90.0, 160.0, 0.0, 0.0, 90.0, 160.0, null, null, 833], ["2026-10-07", 4, 34, 90.0, 55.4, 0.0, 0.0, 90.0, 55.4, null, null, 834], ["2026-10-07", 4, 30, 90.0, 120.0, 0.0, 0.0, 90.0, 120.0, null, null, 835], ["2026-10-07", 4, 13, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 12.0, 1.0, 836], ["2026-10-07", 4, 13, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 7.0, 4.0, 837], ["2026-10-07", 5, 14, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 4.0, 838], ["2026-10-07", 10, 32, 0.0, 12.0, 0.0, 0.0, 0.0, 12.0, null, null, 839], ["2026-10-07", 3, 9, 70.0, 42.0, 0.0, 0.0, 70.0, 42.0, null, 1.0, 840], ["2026-10-07", 9, 24, 70.0, 54.0, 0.0, 0.0, 70.0, 54.0, null, 1.0, 841], ["2026-10-07", 6, 31, 0.0, 54.0, 0.0, 0.0, 0.0, 54.0, null, 1.0, 842], ["2026-10-07", 4, 12, 90.0, 120.0, 0.0, 0.0, 90.0, 120.0, null, null, 843], ["2026-10-07", 2, 27, 42.0, 0.0, 0.0, 0.0, 42.0, 0.0, 6.0, null, 844], ["2026-10-07", 2, 22, 42.0, 51.0, 0.0, 0.0, 42.0, 51.0, null, 2.0, 845], ["2026-10-08", 1, 28, 0.0, 40.0, 0.0, 0.0, 0.0, 40.0, null, null, 846], ["2026-10-08", 0, 20, 50.0, 24.0, 0.0, 0.0, 50.0, 24.0, null, null, 847], ["2026-10-08", 0, 21, 50.0, 90.0, 0.0, 0.0, 50.0, 90.0, null, null, 848], ["2026-10-08", 0, 19, 50.0, 34.0, 0.0, 0.0, 50.0, 34.0, null, 1.0, 849], ["2026-10-08", 7, 33, 0.0, 80.0, 0.0, 0.0, 0.0, 80.0, null, null, 850], ["2026-10-08", 4, 34, 90.0, 107.7, 0.0, 0.0, 90.0, 107.7, null, null, 851], ["2026-10-08", 4, 34, 90.0, 161.5, 0.0, 0.0, 90.0, 161.5, null, null, 852], ["2026-10-08", 4, 34, 90.0, 162.8, 0.0, 0.0, 90.0, 162.8, null, null, 853], ["2026-10-08", 4, 35, 90.0, 96.7, 0.0, 0.0, 90.0, 96.7, null, null, 854], ["2026-10-08", 4, 30, 90.0, 120.0, 0.0, 0.0, 90.0, 120.0, null, null, 855], ["2026-10-08", 4, 12, 90.0, 120.0, 0.0, 0.0, 90.0, 120.0, null, null, 856], ["2026-10-08", 3, 9, 70.0, 402.0, 0.0, 0.0, 70.0, 402.0, null, 1.0, 857], ["2026-10-09", 1, 18, 42.0, 0.0, 0.0, 0.0, 42.0, 0.0, null, 2.0, 858], ["2026-10-09", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 1.0, null, 859], ["2026-10-09", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 2.0, null, 860], ["2026-10-09", 0, 21, 50.0, 24.0, 0.0, 0.0, 50.0, 24.0, null, 1.0, 861], ["2026-10-09", 0, 20, 50.0, 15.0, 0.0, 0.0, 50.0, 15.0, null, null, 862], ["2026-10-09", 7, 33, 0.0, 50.0, 0.0, 0.0, 0.0, 50.0, null, null, 863], ["2026-10-09", 4, 12, 90.0, 100.0, 0.0, 0.0, 90.0, 100.0, null, null, 864], ["2026-10-09", 4, 34, 90.0, 176.0, 0.0, 0.0, 90.0, 176.0, null, null, 865], ["2026-10-09", 4, 30, 90.0, 100.0, 0.0, 0.0, 90.0, 100.0, null, null, 866], ["2026-10-09", 4, 13, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 8.0, 3.0, 867], ["2026-10-09", 4, 13, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 12.0, 2.0, 868], ["2026-10-09", 6, 31, 0.0, 24.0, 0.0, 0.0, 0.0, 24.0, null, null, 869], ["2026-10-09", 9, 24, 70.0, 30.0, 0.0, 0.0, 70.0, 30.0, null, 1.0, 870], ["2026-10-09", 5, 14, 70.0, 24.0, 0.0, 0.0, 70.0, 24.0, null, 1.0, 871], ["2026-10-09", 3, 9, 70.0, 200.0, 0.0, 0.0, 70.0, 200.0, null, null, 872], ["2026-10-09", 2, 29, 0.0, 148.0, 0.0, 0.0, 0.0, 148.0, null, 0.0, 873], ["2026-10-13", 1, 11, 42.0, 0.0, 0.0, 0.0, 42.0, 0.0, null, 2.0, 874], ["2026-10-13", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 6.0, null, 875], ["2026-10-13", 0, 21, 50.0, 18.0, 0.0, 0.0, 50.0, 18.0, null, null, 876], ["2026-10-13", 0, 20, 50.0, 27.0, 0.0, 0.0, 50.0, 27.0, null, null, 877], ["2026-10-13", 7, 33, 0.0, 70.0, 0.0, 0.0, 0.0, 70.0, 7.0, null, 878], ["2026-10-13", 4, 34, 90.0, 124.0, 0.0, 0.0, 90.0, 124.0, null, null, 879], ["2026-10-13", 4, 34, 90.0, 60.2, 0.0, 0.0, 90.0, 60.2, null, null, 880], ["2026-10-13", 4, 34, 90.0, 57.5, 0.0, 0.0, 90.0, 57.5, null, null, 881], ["2026-10-13", 4, 12, 90.0, 54.0, 0.0, 0.0, 90.0, 54.0, null, null, 882], ["2026-10-13", 4, 30, 90.0, 54.0, 0.0, 0.0, 90.0, 54.0, null, null, 883], ["2026-10-13", 4, 30, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 12.0, 2.0, 884], ["2026-10-13", 2, 22, 42.0, 14.0, 0.0, 0.0, 42.0, 14.0, null, 1.0, 885], ["2026-10-13", 2, 29, 0.0, 102.0, 0.0, 0.0, 0.0, 102.0, null, null, 886], ["2026-10-13", 2, 27, 42.0, 7.0, 0.0, 0.0, 42.0, 7.0, null, 1.0, 887], ["2026-10-14", 0, 26, 0.0, 0.0, 0.0, 18.0, 0.0, 18.0, null, null, 888], ["2026-10-14", 0, 26, 0.0, 0.0, 0.0, 70.5, 0.0, 70.5, null, null, 889], ["2026-10-14", 0, 21, 50.0, 36.0, 0.0, 0.0, 50.0, 36.0, null, 1.0, 890], ["2026-10-14", 0, 19, 50.0, 36.0, 0.0, 0.0, 50.0, 36.0, null, null, 891], ["2026-10-14", 0, 20, 50.0, 12.0, 0.0, 0.0, 50.0, 12.0, null, 1.0, 892], ["2026-10-14", 0, 20, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, null, 1.0, 893], ["2026-10-14", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 5.0, null, 894], ["2026-10-14", 7, 33, 0.0, 53.0, 0.0, 0.0, 0.0, 53.0, 2.0, null, 895], ["2026-10-14", 5, 14, 70.0, 60.0, 0.0, 0.0, 70.0, 60.0, null, null, 896], ["2026-10-14", 10, 32, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, null, 1.0, 897], ["2026-10-14", 3, 9, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 2.0, 898], ["2026-10-14", 3, 9, 70.0, 216.0, 0.0, 0.0, 70.0, 216.0, null, 2.0, 899], ["2026-10-14", 9, 24, 70.0, 18.0, 0.0, 0.0, 70.0, 18.0, null, null, 900], ["2026-10-14", 6, 31, 0.0, 48.0, 0.0, 0.0, 0.0, 48.0, null, null, 901], ["2026-10-14", 4, 30, 90.0, 150.0, 0.0, 0.0, 90.0, 150.0, null, null, 902], ["2026-10-14", 4, 30, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 6.0, 1.0, 903], ["2026-10-14", 4, 30, 90.0, 42.0, 0.0, 0.0, 90.0, 42.0, 3.0, 1.0, 904], ["2026-10-14", 4, 12, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 8.0, 1.0, 905], ["2026-10-14", 4, 12, 90.0, 125.7, 0.0, 0.0, 90.0, 125.7, null, null, 906], ["2026-10-14", 4, 34, 90.0, 287.7, 0.0, 0.0, 90.0, 287.7, null, null, 907], ["2026-10-14", 4, 13, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 3.0, 1.0, 908], ["2026-10-14", 4, 13, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 15.0, 1.0, 909], ["2026-10-14", 4, 13, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, null, 1.0, 910], ["2026-10-14", 1, 18, 42.0, 0.0, 0.0, 0.0, 42.0, 0.0, null, 2.0, 911], ["2026-10-14", 2, 8, 0.0, 0.0, 10.0, 38.0, 10.0, 38.0, 18.0, null, 912], ["2026-10-15", 1, 28, 0.0, 0.0, 0.0, 100.0, 0.0, 100.0, null, null, 913], ["2026-10-15", 0, 21, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 7.0, null, 914], ["2026-10-15", 0, 21, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, null, null, 915], ["2026-10-15", 0, 20, 50.0, 12.0, 0.0, 0.0, 50.0, 12.0, null, null, 916], ["2026-10-15", 0, 19, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, null, 1.0, 917], ["2026-10-15", 5, 36, 0.0, 60.0, 0.0, 0.0, 0.0, 60.0, null, 1.0, 918], ["2026-10-15", 4, 30, 90.0, 61.0, 0.0, 0.0, 90.0, 61.0, null, null, 919], ["2026-10-15", 4, 30, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 20.0, 4.0, 920], ["2026-10-15", 4, 34, 90.0, 100.0, 0.0, 0.0, 90.0, 100.0, null, null, 921], ["2026-10-15", 4, 34, 90.0, 62.3, 0.0, 0.0, 90.0, 62.3, null, null, 922], ["2026-10-15", 4, 13, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 15.0, 2.0, 923], ["2026-10-15", 4, 13, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 14.0, 3.0, 924], ["2026-10-15", 4, 13, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 5.0, 2.0, 925], ["2026-10-15", 4, 12, 90.0, 125.0, 0.0, 0.0, 90.0, 125.0, null, null, 926], ["2026-10-15", 4, 12, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 17.0, null, 927], ["2026-10-15", 4, 12, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 9.0, null, 928], ["2026-10-15", 4, 30, 90.0, 64.0, 0.0, 0.0, 90.0, 64.0, null, null, 929], ["2026-10-15", 2, 22, 42.0, 18.0, 0.0, 0.0, 42.0, 18.0, null, 1.0, 930], ["2026-10-15", 7, 33, 0.0, 40.0, 0.0, 0.0, 0.0, 40.0, null, null, 931], ["2026-10-15", 3, 15, 70.0, 54.0, 0.0, 0.0, 70.0, 54.0, null, 2.0, 932], ["2026-10-15", 9, 24, 70.0, 30.0, 0.0, 0.0, 70.0, 30.0, null, 1.0, 933], ["2026-10-15", 6, 31, 0.0, 30.0, 0.0, 0.0, 0.0, 30.0, null, 1.0, 934], ["2026-10-15", 2, 8, 0.0, 0.0, 10.0, 7.0, 10.0, 7.0, null, null, 935], ["2026-10-16", 1, 28, 0.0, 0.0, 0.0, 224.0, 0.0, 224.0, null, null, 936], ["2026-10-16", 0, 26, 0.0, 0.0, 0.0, 99.6, 0.0, 99.6, null, null, 937], ["2026-10-16", 0, 26, 0.0, 0.0, 0.0, 20.7, 0.0, 20.7, null, null, 938], ["2026-10-16", 0, 20, 50.0, 12.0, 0.0, 0.0, 50.0, 12.0, null, null, 939], ["2026-10-16", 0, 19, 50.0, 24.0, 0.0, 0.0, 50.0, 24.0, null, null, 940], ["2026-10-16", 0, 21, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, null, null, 941], ["2026-10-16", 5, 36, 0.0, 60.0, 0.0, 0.0, 0.0, 60.0, null, 1.0, 942], ["2026-10-16", 4, 30, 90.0, 149.0, 0.0, 0.0, 90.0, 149.0, null, null, 943], ["2026-10-16", 4, 30, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 11.0, 2.0, 944], ["2026-10-16", 4, 12, 90.0, 139.8, 0.0, 0.0, 90.0, 139.8, null, null, 945], ["2026-10-16", 4, 34, 90.0, 50.0, 0.0, 0.0, 90.0, 50.0, null, null, 946], ["2026-10-16", 4, 34, 90.0, 89.0, 0.0, 0.0, 90.0, 89.0, null, null, 947], ["2026-10-16", 4, 34, 90.0, 129.0, 0.0, 0.0, 90.0, 129.0, null, null, 948], ["2026-10-16", 4, 13, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 11.0, 1.0, 949], ["2026-10-16", 10, 9, 70.0, 24.0, 0.0, 0.0, 70.0, 24.0, null, 1.0, 950], ["2026-10-16", 3, 15, 70.0, 408.0, 0.0, 0.0, 70.0, 408.0, null, 1.0, 951], ["2026-10-16", 6, 31, 0.0, 12.0, 0.0, 0.0, 0.0, 12.0, null, 2.0, 952], ["2026-10-17", 4, 30, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 13.0, 1.0, 953], ["2026-10-17", 4, 12, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 7.0, null, 954], ["2026-10-17", 4, 12, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 19.0, null, 955], ["2026-10-17", 4, 37, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 10.0, null, 956], ["2026-10-17", 4, 37, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 31.0, 2.0, 957], ["2026-10-17", 5, 36, 0.0, 225.0, 0.0, 0.0, 0.0, 225.0, null, null, 958], ["2026-10-17", 5, 36, 0.0, 30.0, 0.0, 0.0, 0.0, 30.0, null, 1.0, 959], ["2026-10-17", 3, 15, 70.0, 408.0, 0.0, 0.0, 70.0, 408.0, null, 3.0, 960], ["2026-10-17", 6, 31, 0.0, 54.0, 0.0, 0.0, 0.0, 54.0, null, 2.0, 961], ["2026-10-19", 1, 18, 42.0, 36.0, 0.0, 0.0, 42.0, 36.0, null, null, 962], ["2026-10-19", 1, 11, 42.0, 0.0, 0.0, 0.0, 42.0, 0.0, null, 1.0, 963], ["2026-10-19", 5, 36, 0.0, 228.0, 0.0, 0.0, 0.0, 228.0, null, null, 964], ["2026-10-19", 5, 36, 0.0, 189.0, 0.0, 0.0, 0.0, 189.0, null, 1.0, 965], ["2026-10-19", 4, 30, 90.0, 120.0, 0.0, 0.0, 90.0, 120.0, null, null, 966], ["2026-10-19", 4, 30, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 14.0, 4.0, 967], ["2026-10-19", 4, 34, 90.0, 77.0, 0.0, 0.0, 90.0, 77.0, null, null, 968], ["2026-10-19", 4, 34, 90.0, 63.7, 0.0, 0.0, 90.0, 63.7, null, null, 969], ["2026-10-19", 4, 34, 90.0, 76.6, 0.0, 0.0, 90.0, 76.6, null, null, 970], ["2026-10-19", 4, 34, 90.0, 87.3, 0.0, 0.0, 90.0, 87.3, null, null, 971], ["2026-10-19", 4, 12, 90.0, 121.7, 0.0, 0.0, 90.0, 121.7, null, null, 972], ["2026-10-19", 4, 12, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 19.0, 1.0, 973], ["2026-10-19", 4, 37, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 16.0, 4.0, 974], ["2026-10-19", 4, 13, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 9.0, 2.0, 975], ["2026-10-19", 4, 13, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 6.0, 1.0, 976], ["2026-10-19", 4, 35, 90.0, 288.5, 0.0, 0.0, 90.0, 288.5, 14.0, 7.0, 977], ["2026-10-19", 4, 35, 90.0, 104.0, 0.0, 0.0, 90.0, 104.0, 5.0, 2.0, 978], ["2026-10-19", 4, 35, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, null, 1.0, 979], ["2026-10-19", 2, 29, 0.0, 147.0, 0.0, 0.0, 0.0, 147.0, null, null, 980], ["2026-10-19", 7, 33, 0.0, 100.0, 0.0, 0.0, 0.0, 100.0, 6.0, null, 981], ["2026-10-19", 0, 26, 0.0, 0.0, 0.0, 35.0, 0.0, 35.0, null, null, 982], ["2026-10-19", 0, 26, 0.0, 0.0, 0.0, 31.2, 0.0, 31.2, null, null, 983], ["2026-10-19", 10, 9, 70.0, 24.0, 0.0, 0.0, 70.0, 24.0, null, null, 984], ["2026-10-20", 0, 20, 50.0, 12.0, 0.0, 0.0, 50.0, 12.0, null, 1.0, 985], ["2026-10-20", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 6.0, null, 986], ["2026-10-20", 0, 19, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, null, 1.0, 987], ["2026-10-20", 0, 21, 50.0, 60.0, 0.0, 0.0, 50.0, 60.0, null, null, 988], ["2026-10-20", 5, 36, 0.0, 255.0, 0.0, 0.0, 0.0, 255.0, null, 1.0, 989], ["2026-10-20", 3, 15, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 3.0, 990], ["2026-10-20", 4, 12, 90.0, 120.0, 0.0, 0.0, 90.0, 120.0, null, null, 991], ["2026-10-20", 4, 34, 90.0, 202.6, 0.0, 0.0, 90.0, 202.6, null, null, 992], ["2026-10-20", 4, 34, 90.0, 100.0, 0.0, 0.0, 90.0, 100.0, null, null, 993], ["2026-10-20", 4, 34, 90.0, 54.0, 0.0, 0.0, 90.0, 54.0, null, null, 994], ["2026-10-20", 4, 30, 90.0, 54.0, 0.0, 0.0, 90.0, 54.0, null, null, 995], ["2026-10-20", 4, 30, 90.0, 24.0, 0.0, 0.0, 90.0, 24.0, null, 1.0, 996], ["2026-10-20", 4, 30, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 12.0, 1.0, 997], ["2026-10-20", 4, 30, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, null, 3.0, 998], ["2026-10-20", 4, 12, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 10.0, 1.0, 999], ["2026-10-20", 4, 35, 90.0, 119.0, 0.0, 0.0, 90.0, 119.0, 3.0, 6.0, 1000], ["2026-10-20", 4, 13, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 11.0, 1.0, 1001], ["2026-10-20", 4, 37, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 2.0, 1.0, 1002], ["2026-10-20", 4, 37, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 8.0, 3.0, 1003], ["2026-10-20", 4, 13, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 4.0, 2.0, 1004], ["2026-10-20", 4, 13, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, null, 3.0, 1005], ["2026-10-20", 4, 13, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 16.0, 2.0, 1006], ["2026-10-20", 4, 13, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 15.0, 4.0, 1007], ["2026-10-20", 4, 13, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 1.0, 2.0, 1008], ["2026-10-20", 4, 13, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, null, 1.0, 1009], ["2026-10-20", 4, 13, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 2.0, 1.0, 1010], ["2026-10-20", 4, 13, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 2.0, null, 1011], ["2026-10-20", 4, 13, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 2.0, 1.0, 1012], ["2026-10-20", 2, 29, 0.0, 67.0, 0.0, 0.0, 0.0, 67.0, null, null, 1013], ["2026-10-20", 10, 9, 70.0, 48.0, 0.0, 0.0, 70.0, 48.0, null, 1.0, 1014], ["2026-10-20", 9, 24, 70.0, 42.0, 0.0, 0.0, 70.0, 42.0, null, null, 1015], ["2026-10-21", 2, 8, 0.0, 24.0, 10.0, 0.0, 10.0, 24.0, null, null, 1016], ["2026-10-21", 2, 22, 42.0, 36.0, 0.0, 0.0, 42.0, 36.0, null, null, 1017], ["2026-10-21", 2, 29, 0.0, 28.0, 0.0, 0.0, 0.0, 28.0, null, null, 1018], ["2026-10-21", 1, 28, 0.0, 0.0, 0.0, 15.0, 0.0, 15.0, null, null, 1019], ["2026-10-21", 1, 28, 0.0, 0.0, 0.0, 20.0, 0.0, 20.0, null, null, 1020], ["2026-10-21", 1, 28, 0.0, 0.0, 0.0, 194.0, 0.0, 194.0, null, null, 1021], ["2026-10-21", 0, 26, 0.0, 0.0, 0.0, 55.6, 0.0, 55.6, null, null, 1022], ["2026-10-21", 0, 26, 0.0, 0.0, 0.0, 38.2, 0.0, 38.2, null, null, 1023], ["2026-10-21", 0, 26, 0.0, 0.0, 0.0, 30.0, 0.0, 30.0, null, null, 1024], ["2026-10-21", 0, 26, 0.0, 0.0, 0.0, 43.2, 0.0, 43.2, null, null, 1025], ["2026-10-21", 0, 26, 0.0, 0.0, 0.0, 26.0, 0.0, 26.0, null, null, 1026], ["2026-10-21", 0, 26, 0.0, 0.0, 0.0, 9.35, 0.0, 9.35, null, null, 1027], ["2026-10-21", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 3.0, null, 1028], ["2026-10-21", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 5.0, null, 1029], ["2026-10-21", 0, 20, 50.0, 16.0, 0.0, 0.0, 50.0, 16.0, null, null, 1030], ["2026-10-21", 0, 20, 50.0, 12.0, 0.0, 0.0, 50.0, 12.0, null, null, 1031], ["2026-10-21", 0, 21, 50.0, 15.0, 0.0, 0.0, 50.0, 15.0, null, null, 1032], ["2026-10-21", 0, 19, 50.0, 18.0, 0.0, 0.0, 50.0, 18.0, null, null, 1033], ["2026-10-21", 7, 33, 0.0, 100.0, 0.0, 0.0, 0.0, 100.0, null, null, 1034], ["2026-10-21", 3, 15, 70.0, 34.0, 0.0, 0.0, 70.0, 34.0, null, 1.0, 1035], ["2026-10-21", 4, 34, 90.0, 114.3, 0.0, 0.0, 90.0, 114.3, null, null, 1036], ["2026-10-21", 4, 34, 90.0, 92.0, 0.0, 0.0, 90.0, 92.0, null, null, 1037], ["2026-10-21", 9, 24, 70.0, 42.0, 0.0, 0.0, 70.0, 42.0, null, 1.0, 1038], ["2026-10-21", 5, 36, 0.0, 438.0, 0.0, 0.0, 0.0, 438.0, null, 1.0, 1039], ["2026-10-22", 2, 22, 42.0, 38.0, 0.0, 0.0, 42.0, 38.0, null, 1.0, 1040], ["2026-10-22", 0, 0, 50.0, 4.0, 0.0, 0.0, 50.0, 4.0, null, null, 1041], ["2026-10-22", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 3.0, null, 1042], ["2026-10-22", 0, 21, 50.0, 24.0, 0.0, 0.0, 50.0, 24.0, null, null, 1043], ["2026-10-22", 0, 20, 50.0, 18.0, 0.0, 0.0, 50.0, 18.0, null, null, 1044], ["2026-10-22", 0, 19, 50.0, 24.0, 0.0, 0.0, 50.0, 24.0, null, null, 1045], ["2026-10-22", 0, 26, 0.0, 27.4, 0.0, 0.0, 0.0, 27.4, null, null, 1046], ["2026-10-22", 0, 26, 0.0, 18.0, 0.0, 0.0, 0.0, 18.0, null, null, 1047], ["2026-10-22", 3, 15, 70.0, 18.0, 0.0, 0.0, 70.0, 18.0, null, 2.0, 1048], ["2026-10-22", 4, 35, 90.0, 41.0, 0.0, 0.0, 90.0, 41.0, null, 1.0, 1049], ["2026-10-22", 4, 38, 90.0, 120.5, 0.0, 0.0, 90.0, 120.5, null, null, 1050], ["2026-10-22", 4, 34, 90.0, 220.8, 0.0, 0.0, 90.0, 220.8, null, null, 1051], ["2026-10-22", 4, 34, 90.0, 148.2, 0.0, 0.0, 90.0, 148.2, null, null, 1052], ["2026-10-22", 4, 34, 90.0, 63.2, 0.0, 0.0, 90.0, 63.2, null, null, 1053], ["2026-10-22", 4, 12, 90.0, 40.0, 0.0, 0.0, 90.0, 40.0, 1.0, 1.0, 1054], ["2026-10-22", 4, 34, 90.0, 49.7, 0.0, 0.0, 90.0, 49.7, null, null, 1055], ["2026-10-23", 4, 38, 90.0, 159.0, 0.0, 0.0, 90.0, 159.0, null, null, 1056], ["2026-10-23", 4, 34, 90.0, 57.0, 0.0, 0.0, 90.0, 57.0, null, null, 1057], ["2026-10-23", 4, 34, 90.0, 164.7, 0.0, 0.0, 90.0, 164.7, null, null, 1058], ["2026-10-23", 4, 34, 90.0, 59.1, 0.0, 0.0, 90.0, 59.1, null, null, 1059], ["2026-10-23", 2, 29, 0.0, 20.0, 0.0, 0.0, 0.0, 20.0, null, null, 1060], ["2026-10-23", 2, 29, 0.0, null, 0.0, null, 0.0, 0.0, null, null, 1061], ["2026-10-23", 9, 24, 70.0, 105.0, 0.0, 0.0, 70.0, 105.0, null, null, 1062], ["2026-10-23", 7, 33, 0.0, 150.0, 0.0, 0.0, 0.0, 150.0, null, null, 1063], ["2026-10-24", 9, 24, 70.0, 330.0, 0.0, 0.0, 70.0, 330.0, null, 2.0, 1064], ["2026-10-24", 3, 15, 70.0, 252.0, 0.0, 0.0, 70.0, 252.0, null, 2.0, 1065], ["2026-10-24", 10, 9, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 2.0, 1066], ["2026-10-24", 5, 36, 0.0, 4.0, 0.0, 0.0, 0.0, 4.0, null, 4.0, 1067], ["2026-10-26", 4, 12, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 2.0, null, 1068], ["2026-10-26", 4, 34, 90.0, 148.6, 0.0, 0.0, 90.0, 148.6, null, null, 1069], ["2026-10-26", 4, 34, 90.0, 156.7, 0.0, 0.0, 90.0, 156.7, null, null, 1070], ["2026-10-26", 4, 34, 90.0, 193.2, 0.0, 0.0, 90.0, 193.2, null, null, 1071], ["2026-10-26", 4, 38, 90.0, 68.2, 0.0, 0.0, 90.0, 68.2, null, null, 1072], ["2026-10-26", 4, 38, 90.0, 40.5, 0.0, 0.0, 90.0, 40.5, null, null, 1073], ["2026-10-26", 4, 30, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 5.0, null, 1074], ["2026-10-26", 4, 30, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 5.0, 3.0, 1075], ["2026-10-26", 9, 24, 70.0, 60.0, 0.0, 0.0, 70.0, 60.0, null, 2.0, 1076], ["2026-10-26", 7, 33, 0.0, 100.0, 0.0, 0.0, 0.0, 100.0, 6.0, null, 1077], ["2026-10-26", 0, 21, 50.0, 36.0, 0.0, 0.0, 50.0, 36.0, null, null, 1078], ["2026-10-26", 0, 19, 50.0, 36.0, 0.0, 0.0, 50.0, 36.0, null, null, 1079], ["2026-10-26", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 4.0, null, 1080], ["2026-10-26", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 5.0, null, 1081], ["2026-10-26", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 5.0, null, 1082], ["2026-10-26", 11, 39, 0.0, 66.0, 0.0, 0.0, 0.0, 66.0, null, null, 1083], ["2026-10-26", 5, 36, 0.0, 18.0, 0.0, 0.0, 0.0, 18.0, null, 1.0, 1084], ["2026-10-26", 1, 11, 42.0, 0.0, 0.0, 0.0, 42.0, 0.0, null, 2.0, 1085], ["2026-10-26", 3, 15, 70.0, 222.0, 0.0, 0.0, 70.0, 222.0, null, null, 1086], ["2026-10-26", 3, 15, 70.0, 228.0, 0.0, 0.0, 70.0, 228.0, null, null, 1087], ["2026-10-26", 2, 29, 0.0, 100.0, 0.0, 0.0, 0.0, 100.0, null, null, 1088], ["2026-10-27", 10, 9, 70.0, 42.0, 0.0, 0.0, 70.0, 42.0, null, null, 1089], ["2026-10-27", 0, 0, 50.0, 42.0, 0.0, 0.0, 50.0, 42.0, null, null, 1090], ["2026-10-27", 9, 31, 0.0, 60.0, 0.0, 0.0, 0.0, 60.0, null, 2.0, 1091], ["2026-10-27", 4, 35, 90.0, 99.0, 0.0, 0.0, 90.0, 99.0, null, 1.0, 1092], ["2026-10-27", 4, 13, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 9.0, 2.0, 1093], ["2026-10-27", 4, 13, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 18.0, 2.0, 1094], ["2026-10-27", 4, 37, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 4.0, 3.0, 1095], ["2026-10-27", 4, 12, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 19.0, 5.0, 1096], ["2026-10-27", 4, 30, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 21.0, 4.0, 1097], ["2026-10-27", 4, 38, 90.0, 41.4, 0.0, 0.0, 90.0, 41.4, null, null, 1098], ["2026-10-27", 4, 38, 90.0, 56.7, 0.0, 0.0, 90.0, 56.7, null, null, 1099], ["2026-10-27", 4, 34, 90.0, 41.7, 0.0, 0.0, 90.0, 41.7, null, null, 1100], ["2026-10-27", 4, 34, 90.0, 29.0, 0.0, 0.0, 90.0, 29.0, null, null, 1101], ["2026-10-27", 4, 34, 90.0, 48.1, 0.0, 0.0, 90.0, 48.1, null, null, 1102], ["2026-10-27", 4, 34, 90.0, 202.2, 0.0, 0.0, 90.0, 202.2, null, null, 1103], ["2026-10-27", 6, 31, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, null, 1.0, 1104], ["2026-10-27", 6, 31, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, null, 2.0, 1105], ["2026-10-27", 6, 31, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, null, 1.0, 1106], ["2026-10-27", 6, 31, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, null, 2.0, 1107], ["2026-10-27", 6, 31, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, null, 1.0, 1108], ["2026-10-27", 6, 31, 0.0, 12.0, 0.0, 0.0, 0.0, 12.0, null, null, 1109], ["2026-10-27", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 3.0, null, 1110], ["2026-10-27", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 1.0, null, 1111], ["2026-10-27", 0, 20, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 8.0, null, 1112], ["2026-10-27", 0, 19, 50.0, 32.0, 0.0, 0.0, 50.0, 32.0, null, null, 1113], ["2026-10-27", 0, 21, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, null, null, 1114], ["2026-10-27", 0, 26, 0.0, 33.4, 0.0, 0.0, 0.0, 33.4, null, null, 1115], ["2026-10-27", 1, 28, 0.0, 157.0, 0.0, 0.0, 0.0, 157.0, null, null, 1116], ["2026-10-27", 1, 11, 42.0, 0.0, 0.0, 0.0, 42.0, 0.0, null, 3.0, 1117], ["2026-10-27", 2, 8, 0.0, 0.0, 10.0, 18.0, 10.0, 18.0, null, null, 1118], ["2026-10-27", 2, 29, 0.0, 100.0, 0.0, 0.0, 0.0, 100.0, null, null, 1119], ["2026-10-27", 5, 36, 0.0, 0.0, 0.0, 18.0, 0.0, 18.0, null, 2.0, 1120], ["2026-10-27", 3, 15, 70.0, 222.0, 0.0, 0.0, 70.0, 222.0, 18.0, 2.0, 1121], ["2026-10-28", 11, 40, 0.0, 68.0, 0.0, 0.0, 0.0, 68.0, 18.0, 3.0, 1122], ["2026-10-28", 2, 8, 0.0, 0.0, 10.0, 30.0, 10.0, 30.0, null, null, 1123], ["2026-10-28", 2, 29, 0.0, 144.0, 0.0, 0.0, 0.0, 144.0, null, null, 1124], ["2026-10-28", 0, 26, 0.0, 0.0, 0.0, 26.7, 0.0, 26.7, null, null, 1125], ["2026-10-28", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 2.0, null, 1126], ["2026-10-28", 0, 21, 50.0, 42.0, 0.0, 0.0, 50.0, 42.0, null, null, 1127], ["2026-10-28", 0, 20, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 3.0, null, 1128], ["2026-10-28", 4, 34, 90.0, 302.2, 0.0, 0.0, 90.0, 302.2, null, null, 1129], ["2026-10-28", 4, 34, 90.0, 46.7, 0.0, 0.0, 90.0, 46.7, null, null, 1130], ["2026-10-28", 4, 30, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 25.0, 4.0, 1131], ["2026-10-28", 4, 35, 90.0, 121.6, 0.0, 0.0, 90.0, 121.6, 10.0, 2.0, 1132], ["2026-10-28", 4, 38, 90.0, 129.0, 0.0, 0.0, 90.0, 129.0, null, null, 1133], ["2026-10-28", 4, 12, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 20.0, 3.0, 1134], ["2026-10-28", 4, 37, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 7.0, 2.0, 1135], ["2026-10-28", 4, 37, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 5.0, 3.0, 1136], ["2026-10-28", 4, 37, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 3.0, 1.0, 1137], ["2026-10-28", 1, 28, 0.0, 0.0, 0.0, 150.0, 0.0, 150.0, null, null, 1138], ["2026-10-28", 1, 18, 42.0, 0.0, 0.0, 0.0, 42.0, 0.0, null, 2.0, 1139], ["2026-10-28", 3, 15, 70.0, 294.0, 0.0, 0.0, 70.0, 294.0, 12.0, 2.0, 1140], ["2026-10-28", 5, 36, 0.0, 0.0, 0.0, 12.0, 0.0, 12.0, null, 1.0, 1141], ["2026-10-28", 9, 24, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 1.0, 1142], ["2026-10-28", 10, 9, 70.0, 0.0, 0.0, 12.0, 70.0, 12.0, null, 1.0, 1143], ["2026-10-28", 11, 40, 0.0, 60.0, 0.0, 0.0, 0.0, 60.0, null, null, 1144], ["2026-10-29", 11, 40, 0.0, 60.0, 0.0, 0.0, 0.0, 60.0, null, null, 1145], ["2026-10-29", 2, 29, 0.0, 130.0, 0.0, 0.0, 0.0, 130.0, null, 1.0, 1146], ["2026-10-29", 2, 8, 0.0, 0.0, 10.0, 31.0, 10.0, 31.0, null, null, 1147], ["2026-10-29", 0, 20, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 5.0, null, 1148], ["2026-10-29", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 2.0, null, 1149], ["2026-10-29", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 4.0, null, 1150], ["2026-10-29", 0, 21, 50.0, 18.0, 0.0, 0.0, 50.0, 18.0, null, 1.0, 1151], ["2026-10-29", 0, 26, 0.0, 0.0, 0.0, 136.4, 0.0, 136.4, null, null, 1152], ["2026-10-29", 0, 26, 0.0, 0.0, 0.0, 25.2, 0.0, 25.2, null, null, 1153], ["2026-10-29", 4, 34, 90.0, 182.8, 0.0, 0.0, 90.0, 182.8, null, null, 1154], ["2026-10-29", 4, 34, 90.0, 298.7, 0.0, 0.0, 90.0, 298.7, null, null, 1155], ["2026-10-29", 4, 37, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 5.0, null, 1156], ["2026-10-29", 4, 37, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 10.0, 1.0, 1157], ["2026-10-29", 4, 35, 90.0, 87.0, 0.0, 0.0, 90.0, 87.0, 10.0, 1.0, 1158], ["2026-10-29", 4, 13, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 7.0, 2.0, 1159], ["2026-10-29", 3, 15, 70.0, 0.0, 0.0, 138.0, 70.0, 138.0, null, 1.0, 1160], ["2026-10-30", 11, 40, 0.0, 60.0, 0.0, 0.0, 0.0, 60.0, null, 2.0, 1161], ["2026-10-30", 2, 29, 0.0, 136.0, 0.0, 0.0, 0.0, 136.0, null, null, 1162], ["2026-10-30", 0, 0, 50.0, 0.0, 0.0, 0.0, 50.0, 0.0, 4.0, null, 1163], ["2026-10-30", 0, 20, 50.0, 11.0, 0.0, 0.0, 50.0, 11.0, null, null, 1164], ["2026-10-30", 0, 19, 50.0, 30.0, 0.0, 0.0, 50.0, 30.0, null, null, 1165], ["2026-10-30", 0, 21, 50.0, 6.0, 0.0, 0.0, 50.0, 6.0, null, null, 1166], ["2026-10-30", 5, 36, 0.0, 648.0, 0.0, 0.0, 0.0, 648.0, null, 1.0, 1167], ["2026-10-30", 5, 36, 0.0, 12.0, 0.0, 0.0, 0.0, 12.0, null, null, 1168], ["2026-10-30", 5, 36, 0.0, 18.0, 0.0, 0.0, 0.0, 18.0, null, 1.0, 1169], ["2026-10-30", 5, 36, 0.0, 18.0, 0.0, 0.0, 0.0, 18.0, null, 2.0, 1170], ["2026-10-29", 3, 15, 70.0, 138.0, 0.0, 0.0, 70.0, 138.0, null, 1.0, 1171], ["2026-10-30", 4, 34, 90.0, 200.1, 0.0, 0.0, 90.0, 200.1, null, null, 1172], ["2026-10-30", 4, 34, 90.0, 293.9, 0.0, 0.0, 90.0, 293.9, null, null, 1173], ["2026-10-30", 4, 12, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 4.0, 1.0, 1174], ["2026-10-30", 4, 13, 90.0, 0.0, 0.0, 0.0, 90.0, 0.0, 5.0, 1.0, 1175], ["2026-10-30", 6, 31, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, null, 1.0, 1176], ["2026-10-31", 9, 24, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 2.0, 1177], ["2026-10-31", 5, 36, 0.0, 12.0, 0.0, 0.0, 0.0, 12.0, null, 4.0, 1178], ["2026-10-31", 3, 15, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 5.0, 1179], ["2026-10-31", 9, 24, 70.0, 0.0, 0.0, 0.0, 70.0, 0.0, null, 3.0, 1180], ["2026-10-31", 6, 31, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, null, 2.0, 1181]]};
+const MESES = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+const MESES_L = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const LS = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}, del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const nf0 = new Intl.NumberFormat("pt-BR",{maximumFractionDigits:0});
+const nf1 = new Intl.NumberFormat("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1});
+const fm = v => nf0.format(v)+" m";
+const fmS = v => (v>0?"+":v<0?"−":"")+nf0.format(Math.abs(v))+" m";
+const fp = v => nf1.format(v*100)+"%";
+const fpS = v => (v>0?"+":v<0?"−":"")+nf1.format(Math.abs(v*100))+"%";
+const fr = v => nf1.format(v)+" m/dia";
+const fi = v => nf0.format(v);
+const DASH = "—";
+
+/* ---------- dados ---------- */
+let DS = null;   // {fonte, ultimo, rows:[{y,m,d,obra,enc,mRede,pRede,mRec,pRec,mTot,pTot,til,pv,mTotNull,linha}], obrasLista, encLista, semData, carregadoEm}
+function fromEmbedded(E){
+  const rows = E.rows.map(r => { const [y,m,d] = r[0].split("-").map(Number);
+    return {y,m,d,obra:E.obras[r[1]],enc:E.encs[r[2]],mRede:r[3]||0,pRede:r[4]||0,mRec:r[5]||0,pRec:r[6]||0,
+      mTot:r[7]||0,pTot:r[8]||0,til:r[9]||0,pv:r[10]||0,mTotNull:r[7]===null&&((r[3]||0)+(r[5]||0))>0,linha:r[11]}; });
+  return {fonte:E.fonte, ultimo:E.ultimo, rows, obrasLista:E.obrasLista, encLista:E.encLista, semData:E.semData, carregadoEm:E.extraido, embutida:true};
+}
+function compactDS(ds){ // para guardar no navegador
+  const ob=[],en=[]; const ix=(a,v)=>{let i=a.indexOf(v);if(i<0){a.push(v);i=a.length-1}return i};
+  return {fonte:ds.fonte,ultimo:ds.ultimo,obrasLista:ds.obrasLista,encLista:ds.encLista,semData:ds.semData,extraido:ds.carregadoEm,
+    rows:ds.rows.map(r=>[`${r.y}-${String(r.m).padStart(2,"0")}-${String(r.d).padStart(2,"0")}`,ix(ob,r.obra),ix(en,r.enc),r.mRede,r.pRede,r.mRec,r.pRec,r.mTotNull?null:r.mTot,r.pTot,r.til,r.pv,r.linha]),
+    obras:ob,encs:en};
+}
+
+/* ---------- estado ---------- */
+const PREM_DEF = {sup:1, plan:.9, alert:.75, prazo:.95, atenc:.8, proj:30};
+let PREM = Object.assign({}, PREM_DEF, LS.get("gmd.prem") || {});
+let F = Object.assign({obra:null, ano:null, mA:null, mB:null, enc:"*"}, LS.get("gmd.filtros") || {});
+
+/* ---------- agregação ---------- */
+function sel(m, enc = F.enc){ return DS.rows.filter(r => r.obra===F.obra && r.y===F.ano && r.m===m && (enc==="*" || r.enc===enc)); }
+function agg(rows){
+  const a = {mRede:0,pRede:0,mRec:0,pRec:0,mTot:0,pTot:0,til:0,pv:0,n:rows.length}; const dias = new Set();
+  for(const r of rows){ a.mRede+=r.mRede; a.pRede+=r.pRede; a.mRec+=r.mRec; a.pRec+=r.pRec; a.mTot+=r.mTot; a.pTot+=r.pTot; a.til+=r.til; a.pv+=r.pv; if(r.pTot>0) dias.add(r.d); }
+  a.dias = dias.size; a.acess = a.til + a.pv; a.ritmo = a.dias ? a.pTot/a.dias : 0; a.pct = a.mTot ? a.pTot/a.mTot : 0;
+  a.dens = a.pTot ? a.acess/a.pTot*100 : 0; return a;
+}
+function statusKpi(pct, meta, vazio="Sem meta"){
+  if(!meta) return [vazio,"p-neu"];
+  if(pct>=PREM.sup) return ["Superada","p-ok"]; if(pct>=PREM.plan) return ["Dentro do planejado","p-ok2"];
+  if(pct>=PREM.alert) return ["Alerta de desvio","p-warn"]; return ["Crítico","p-bad"];
+}
+function farol(pctAc, meta){
+  if(!meta) return ["Sem programação","p-neu"];
+  if(pctAc>=PREM.prazo) return ["No prazo","p-ok"]; if(pctAc>=PREM.atenc) return ["Atenção","p-warn"]; return ["Atraso crítico","p-bad"];
+}
+const pill = ([t,c]) => `<span class="pill ${c}">${esc(t)}</span>`;
+const kv = (k,v,cls="") => `<div class="kv"><span>${k}</span><span class="${cls}">${v}</span></div>`;
+
+/* ---------- filtros ---------- */
+function opts(el, list, val){ el.innerHTML = list.map(([v,t]) => `<option value="${esc(v)}"${String(v)===String(val)?" selected":""}>${esc(t)}</option>`).join(""); }
+function obrasDisponiveis(){
+  const naBase = new Set(DS.rows.map(r=>r.obra));
+  const lista = DS.obrasLista.filter(o => naBase.has(o)).concat([...naBase].filter(o => !DS.obrasLista.includes(o)).sort());
+  const semDados = DS.obrasLista.filter(o => !naBase.has(o));
+  return {lista, semDados};
+}
+function initFilters(){
+  const {lista, semDados} = obrasDisponiveis();
+  if(!lista.includes(F.obra) && !semDados.includes(F.obra)) F.obra = lista.includes("Obra 07") ? "Obra 07" : lista[0];
+  const anos = [...new Set(DS.rows.map(r=>r.y))].sort();
+  if(!anos.includes(F.ano)) F.ano = anos[anos.length-1];
+  opts($("fObra"), lista.map(o => [o, o + (DS.obrasLista.includes(o) ? "" : "  (fora da lista)")]).concat(semDados.map(o=>[o, o+"  (sem lançamentos)"])), F.obra);
+  opts($("fAno"), anos.map(a=>[a,a]), F.ano);
+  refreshMonthAndEnc(false);
+}
+function refreshMonthAndEnc(resetMonths){
+  const meses = [...new Set(DS.rows.filter(r=>r.obra===F.obra && r.y===F.ano).map(r=>r.m))].sort((a,b)=>a-b);
+  if(resetMonths || !F.mA){ F.mA = meses.length ? meses[meses.length-1] : 1; F.mB = meses.length>1 ? meses[meses.length-2] : 0; }
+  opts($("fMA"), MESES.map((m,i)=>[i+1, `${i+1} · ${m}${meses.includes(i+1)?"":"  (sem dados)"}`]), F.mA);
+  opts($("fMB"), [[0,"0 · Sem comparação"]].concat(MESES.map((m,i)=>[i+1, `${i+1} · ${m}${meses.includes(i+1)?"":"  (sem dados)"}`])), F.mB);
+  const encs = [...new Set(DS.rows.filter(r=>r.obra===F.obra && r.y===F.ano).map(r=>r.enc))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+  if(F.enc!=="*" && !encs.includes(F.enc)) F.enc = "*";
+  opts($("fEnc"), [["*","(Todos) — obra completa"]].concat(encs.map(e=>[e, e + (DS.encLista.includes(e)?"":"  (fora da lista)")])), F.enc);
+}
+["fObra","fAno","fMA","fMB","fEnc"].forEach(id => $(id).addEventListener("change", e => {
+  const v = e.target.value;
+  if(id==="fObra"){ F.obra=v; refreshMonthAndEnc(true); initWeek(true); }
+  if(id==="fAno"){ F.ano=+v; refreshMonthAndEnc(true); initWeek(true); initRel(true); }
+  if(id==="fMA") F.mA=+v; if(id==="fMB") F.mB=+v; if(id==="fEnc") F.enc=v;
+  render();
+}));
+function setFilter(k,v){ F[k]=v; if(k==="enc") $("fEnc").value=v; if(k==="mA") $("fMA").value=v; render(); }
+
+/* ---------- render ---------- */
+let CH = {};
+function render(){
+  LS.set("gmd.filtros", F);
+  const nomeA = MESES[F.mA-1], nomeB = F.mB ? MESES[F.mB-1] : null, noB = !F.mB;
+  const encLbl = F.enc==="*" ? "todos os encarregados" : F.enc;
+  const nEnc = new Set(DS.rows.filter(r=>r.obra===F.obra&&r.y===F.ano).map(r=>r.enc)).size;
+  const vis = $("vis");
+  if(F.enc==="*"){ vis.className="vis"; vis.textContent = `Visão: obra completa — ${nEnc} encarregado(s) com lançamento em ${F.ano}. Mês A: ${MESES_L[F.mA-1]}${noB?" · sem comparação":" · Mês B: "+MESES_L[F.mB-1]}.`; }
+  else { vis.className="vis"; vis.textContent = `Visão: encarregado ${F.enc} — cartões, matriz, comparativo e gráficos 1, 2, 3 e 5 filtrados para ele. O ranking continua mostrando a obra toda.`; }
+
+  const A = agg(sel(F.mA)), B = noB ? null : agg(sel(F.mB));
+  // matriz
+  const mat = []; let acM=0, acR=0;
+  for(let m=1;m<=12;m++){ const a=agg(sel(m)); acM+=a.mTot; acR+=a.pTot; mat.push({m,a,acM,acR,pctAc:acM?acR/acM:0}); }
+  const tot = agg(DS.rows.filter(r=>r.obra===F.obra&&r.y===F.ano&&(F.enc==="*"||r.enc===F.enc)));
+  // dias da matriz total = soma dos dias de cada mês
+  const totDias = mat.reduce((s,x)=>s+x.a.dias,0);
+  const rowA = mat[F.mA-1];
+
+  /* cartões bloco 1 */
+  const gap = A.pTot - A.mTot;
+  const stA = statusKpi(A.pct, A.mTot, "Sem programação");
+  const varB = noB ? null : A.pTot - B.pTot;
+  $("cards1").innerHTML = [
+    card(`Realizado — ${nomeA}`, fm(A.pTot), "", kv("Meta do mês", fm(A.mTot)) + kv("Lançamentos", fi(A.n))),
+    card(`Meta programada — ${nomeA}`, fm(A.mTot), "", kv("Meta acum. no ano", fm(rowA.acM)) + kv("Real. acum. no ano", fm(rowA.acR))),
+    card("GAP / saldo (realizado − meta)", fmS(gap), gap>=0?"ok":"bad", kv(gap>=0?"▲ meta atingida":"▼ abaixo da meta","") + kv("Saldo acum. no ano", fmS(rowA.acR-rowA.acM), rowA.acR-rowA.acM<0?"t-bad":"t-ok")),
+    card("% de atingimento da meta", fp(A.pct), "", `<div class="kv"><span>Status</span>${pill(stA)}</div>` + kv("% acum. no ano", fp(rowA.pctAc))),
+    card(noB ? "Variação vs Mês B — sem comparação" : `Variação vs ${nomeB} (Mês B)`, noB?DASH:fmS(varB), noB?"":(varB>=0?"ok":"bad"),
+      kv("Variação %", noB||!B.pTot?DASH:fpS(varB/B.pTot)) + kv(noB?"Mês B = 0":`Realizado em ${nomeB}`, noB?DASH:fm(B.pTot))),
+    card(`Frentes — ${nomeA}`, null, "", kv("Rede — meta", fm(A.mRede)) + kv("Rede — real", fm(A.pRede), A.mRede>0?(A.pRede>=A.mRede?"t-ok":"t-bad"):"") +
+      kv("Recomp. — meta", fm(A.mRec)) + kv("Recomp. — real", fm(A.pRec), A.mRec>0?(A.pRec>=A.mRec?"t-ok":"t-bad"):"")),
+  ].join("");
+
+  /* cartões bloco 2 */
+  const diasCorr = new Date(F.ano, F.mA, 0).getDate();
+  const ritNec = A.dias ? A.mTot/A.dias : 0;
+  const proj = A.ritmo * PREM.proj;
+  const acAno = tot.acess, densAno = tot.pTot ? acAno/tot.pTot*100 : 0;
+  let diag, dcls;
+  if(!A.pTot){ diag="Sem produção no Mês A."; dcls=""; }
+  else if(noB){ diag=`Sem Mês B para comparar. Ritmo atual de ${nf1.format(A.ritmo)} m/dia com ${fi(A.acess)} acessórios no mês (${nf1.format(A.dens)} un/100 m).`; dcls=""; }
+  else if(A.ritmo >= B.ritmo){ diag=`▲ Ritmo igual ou melhor que em ${nomeB} (${nf1.format(A.ritmo)} × ${nf1.format(B.ritmo)} m/dia).`; dcls="ok"; }
+  else if(A.dens > B.dens){ diag=`▼ Ritmo caiu (${nf1.format(A.ritmo)} × ${nf1.format(B.ritmo)} m/dia), mas a densidade de acessórios subiu (${nf1.format(A.dens)} × ${nf1.format(B.dens)} un/100 m): queda com justificativa técnica.`; dcls="warn"; }
+  else { diag=`▼ Ritmo caiu (${nf1.format(A.ritmo)} × ${nf1.format(B.ritmo)} m/dia) sem aumento de acessórios. Investigar causa: equipe, frente, interferências.`; dcls="bad"; }
+  $("cards2").innerHTML = [
+    card("Dias ativos no mês", `${A.dias} dias`, "", kv("Dias corridos", diasCorr) + kv("% dias ativos", fp(A.dias/diasCorr))),
+    card("Produtividade média diária", fr(A.ritmo), A.mTot? (A.ritmo>=ritNec?"ok":"bad"):"", kv("Ritmo necessário", fr(ritNec)) + kv(noB?"Ritmo Mês B":`Ritmo em ${nomeB}`, noB?DASH:fr(B.ritmo))),
+    card(`Projeção de fechamento (${PREM.proj} dias)`, fm(proj), A.mTot?(proj>=A.mTot?"ok":"bad"):"", kv("Projeção / meta", A.mTot?fp(proj/A.mTot):DASH, A.mTot?(proj>=A.mTot?"t-ok":"t-bad"):"") + kv("A produzir", fm(Math.max(0,proj-A.pTot)))),
+    card("Termômetro de complexidade", `${fi(A.acess)} un`, "", kv("TIL (un)", fi(A.til)) + kv("PV (un)", fi(A.pv))),
+    card("Densidade de acessórios", `${nf1.format(A.dens)}<small style="font-size:15px"> un/100 m</small>`, "", kv(noB?"Densidade Mês B":`Densidade em ${nomeB}`, noB?DASH:nf1.format(B.dens)+" un/100 m") + kv("Média do ano", nf1.format(densAno)+" un/100 m")),
+    `<div class="card"><div class="ct">Diagnóstico ritmo × complexidade</div><div class="diag ${dcls}">${esc(diag)}</div></div>`,
+  ].join("");
+
+  /* matriz */
+  $("tMat").textContent = `Matriz anual — ${F.obra} / ${F.ano} · ${encLbl}`;
+  const maxR = Math.max(1, ...mat.map(x=>x.a.ritmo));
+  let h = `<thead><tr><th>Mês</th><th>Meta total</th><th>Realizado</th><th>Saldo (GAP)</th><th>% ating.</th><th>Meta acum.</th><th>Real. acum.</th><th>% acum.</th><th>Dias trab.</th><th>Ritmo m/dia</th><th>TIL+PV</th><th style="text-align:center">Farol</th></tr></thead><tbody>`;
+  for(const x of mat){ const a=x.a; const cls = x.m===F.mA?"hlA":(x.m===F.mB?"hlB":"");
+    h += `<tr class="click ${cls}" data-mes="${x.m}"><td><b>${MESES[x.m-1]}</b></td><td>${fm(a.mTot)}</td><td><b>${fm(a.pTot)}</b></td><td class="${a.pTot-a.mTot<0?"t-bad":a.pTot-a.mTot>0?"t-ok":""}">${fmS(a.pTot-a.mTot)}</td><td>${fp(a.pct)}</td><td>${fm(x.acM)}</td><td><b>${fm(x.acR)}</b></td><td>${fp(x.pctAc)}</td><td class="c">${a.dias}</td><td class="bar"><i style="width:${a.ritmo/maxR*100}%"></i><span>${nf1.format(a.ritmo)}</span></td><td class="c">${fi(a.acess)}</td><td class="c">${pill(farol(x.pctAc,a.mTot))}</td></tr>`; }
+  h += `<tr class="tot"><td>Total ano</td><td>${fm(tot.mTot)}</td><td>${fm(tot.pTot)}</td><td class="${tot.pTot-tot.mTot<0?"t-bad":"t-ok"}">${fmS(tot.pTot-tot.mTot)}</td><td>${fp(tot.pct)}</td><td>${fm(tot.mTot)}</td><td>${fm(tot.pTot)}</td><td>${fp(tot.pct)}</td><td class="c">${totDias}</td><td>${nf1.format(totDias?tot.pTot/totDias:0)}</td><td class="c">${fi(tot.acess)}</td><td class="c">${pill(farol(tot.pct,tot.mTot))}</td></tr></tbody>`;
+  $("mat").innerHTML = h;
+  $("mat").querySelectorAll("tr[data-mes]").forEach(tr => tr.addEventListener("click", () => setFilter("mA", +tr.dataset.mes)));
+
+  /* encarregados (sempre obra toda) */
+  const all = sel(F.mA, "*"); const totObra = agg(all);
+  const byEnc = {}; for(const r of all){ (byEnc[r.enc] ||= []).push(r); }
+  const lst = Object.entries(byEnc).map(([e,rs]) => ({e, a:agg(rs)})).sort((x,y)=> y.a.ritmo-x.a.ritmo || y.a.pTot-x.a.pTot);
+  $("tEnc").textContent = `Eficiência por encarregado — ${F.obra} · ${MESES_L[F.mA-1]}/${F.ano}`;
+  const maxE = Math.max(1, ...lst.map(x=>x.a.ritmo));
+  let he = `<thead><tr><th>Encarregado</th><th>Rede</th><th>Recomp.</th><th>Produção total</th><th>Meta atribuída</th><th style="text-align:center">% cumprimento</th><th>% partic.</th><th>Dias trab.</th><th>Ritmo m/dia</th><th>TIL</th><th>PV</th></tr></thead><tbody>`;
+  if(!lst.length) he += `<tr><td colspan="11" style="text-align:left;color:var(--muted)">Nenhum lançamento desta obra em ${MESES_L[F.mA-1]}/${F.ano}.</td></tr>`;
+  lst.forEach((x,i)=>{ const a=x.a; const st=statusKpi(a.pct,a.mTot);
+    he += `<tr class="click${F.enc===x.e?" sel":""}" data-enc="${esc(x.e)}"><td><span class="rank">${i+1}º</span><b>${esc(x.e)}</b>${DS.encLista.includes(x.e)?"":'<span class="tag">fora da lista</span>'}</td><td>${fm(a.pRede)}</td><td>${fm(a.pRec)}</td><td><b>${fm(a.pTot)}</b></td><td>${fm(a.mTot)}</td><td class="c"><span class="pill ${st[1]}">${a.mTot?fp(a.pct):"sem meta"}</span></td><td>${fp(totObra.pTot?a.pTot/totObra.pTot:0)}</td><td class="c">${a.dias}</td><td class="bar"><i style="width:${a.ritmo/maxE*100}%"></i><span><b>${nf1.format(a.ritmo)}</b></span></td><td class="c">${fi(a.til)}</td><td class="c">${fi(a.pv)}</td></tr>`; });
+  he += `<tr class="tot"><td>Total da obra no mês</td><td>${fm(totObra.pRede)}</td><td>${fm(totObra.pRec)}</td><td>${fm(totObra.pTot)}</td><td>${fm(totObra.mTot)}</td><td class="c">${fp(totObra.pct)}</td><td>100,0%</td><td class="c">${totObra.dias}</td><td>${nf1.format(totObra.ritmo)}</td><td class="c">${fi(totObra.til)}</td><td class="c">${fi(totObra.pv)}</td></tr></tbody>`;
+  $("enc").innerHTML = he;
+  $("enc").querySelectorAll("tr[data-enc]").forEach(tr => tr.addEventListener("click", () => setFilter("enc", F.enc===tr.dataset.enc ? "*" : tr.dataset.enc)));
+
+  /* comparativo */
+  $("tCmp").textContent = noB ? `Comparativo desativado (Mês B = 0) — valores de ${MESES_L[F.mA-1]} · ${encLbl}` : `Comparativo ${MESES_L[F.mA-1]} × ${MESES_L[F.mB-1]} · ${encLbl}`;
+  const fr3 = [["Rede","mRede","pRede"],["Recomposição","mRec","pRec"],["Total","mTot","pTot"]];
+  let hc = `<thead><tr><th>Frente</th><th>Meta ${nomeA}</th><th>Real. ${nomeA}</th><th>% ating. ${nomeA}</th><th>Meta ${nomeB||"B"}</th><th>Real. ${nomeB||"B"}</th><th>% ating. ${nomeB||"B"}</th><th>Var. A−B</th><th>Var. %</th><th style="text-align:left">Leitura</th></tr></thead><tbody>`;
+  for(const [n,km,kr] of fr3){ const ma=A[km], ra=A[kr]; const mb=B?B[km]:0, rb=B?B[kr]:0; const v=ra-rb;
+    const leit = noB ? "— sem comparação" : (!rb ? (!ra ? "— sem produção nos dois meses" : "— Mês B sem produção") : (v>0?"▲ produziu mais que no Mês B":v<0?"▼ produziu menos que no Mês B":"= igual ao Mês B"));
+    hc += `<tr class="${n==="Total"?"tot":""}"><td>${n}</td><td>${fm(ma)}</td><td><b>${fm(ra)}</b></td><td>${ma?fp(ra/ma):DASH}</td><td>${noB?"":fm(mb)}</td><td>${noB?"":"<b>"+fm(rb)+"</b>"}</td><td>${noB?"":(mb?fp(rb/mb):DASH)}</td><td class="${noB?"":v<0?"t-bad":v>0?"t-ok":""}">${noB?"":fmS(v)}</td><td>${noB?"":(rb?fpS(v/rb):DASH)}</td><td style="text-align:left">${leit}</td></tr>`; }
+  $("cmp").innerHTML = hc + "</tbody>";
+
+  drawCharts(mat, A, B, lst, nomeA, nomeB);
+  renderQual();
+}
+function card(title, value, cls, sub){
+  return `<div class="card"><div class="ct">${esc(title)}</div>${value===null?"":`<div class="cv num ${cls}">${value}</div>`}<div class="cs">${sub}</div></div>`;
+}
+
+/* ---------- gráficos ---------- */
+function tok(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function drawCharts(mat, A, B, lst, nomeA, nomeB){
+  if(!window.Chart) return;
+  const T = {ink:tok("--ink"),muted:tok("--muted"),grid:tok("--chart-grid"),navy:tok("--navy"),teal:tok("--teal"),orange:tok("--orange"),meta:tok("--meta-bar"),metaB:tok("--metaB-bar"),grey:tok("--muted")};
+  Chart.defaults.color = T.muted; Chart.defaults.font.family = getComputedStyle(document.body).fontFamily; Chart.defaults.font.size = 12;
+  Chart.defaults.borderColor = T.grid;
+  const labels = MESES;
+  const base = (extra={}) => Object.assign({responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:"index",intersect:false},
+    plugins:{legend:{position:"bottom",labels:{boxWidth:12,boxHeight:12,color:T.ink}},tooltip:{callbacks:{}}}}, extra);
+  const yM = {beginAtZero:true,grid:{color:T.grid},ticks:{callback:v=>nf0.format(v)}};
+  const mk = (id, cfg) => { if(CH[id]) CH[id].destroy(); CH[id] = new Chart($(id), cfg); };
+
+  mk("c1",{data:{labels,datasets:[
+    {type:"bar",label:"Meta total (m)",data:mat.map(x=>x.a.mTot),backgroundColor:T.meta,order:2},
+    {type:"bar",label:"Realizado (m)",data:mat.map(x=>x.a.pTot),backgroundColor:T.navy,order:2},
+    {type:"line",label:"% atingimento",data:mat.map(x=>x.a.mTot?x.a.pct*100:null),borderColor:T.orange,backgroundColor:T.orange,yAxisID:"y2",tension:0,pointRadius:4,spanGaps:false,order:1}]},
+    options:base({scales:{y:yM,y2:{position:"right",beginAtZero:true,grid:{display:false},ticks:{callback:v=>v+"%"}},x:{grid:{display:false}}},
+      plugins:{legend:{position:"bottom",labels:{boxWidth:12,color:T.ink}},tooltip:{callbacks:{label:c=>c.dataset.yAxisID==="y2"?` % atingimento: ${nf1.format(c.raw)}%`:` ${c.dataset.label}: ${fm(c.raw)}`}}}})});
+
+  mk("c2",{type:"line",data:{labels,datasets:[
+    {label:"Meta acumulada (m)",data:mat.map(x=>x.acM),borderColor:T.grey,borderDash:[6,4],pointRadius:0,tension:0,borderWidth:2},
+    {label:"Realizado acumulado (m)",data:mat.map(x=>x.acR),borderColor:T.navy,backgroundColor:T.navy,pointRadius:4,tension:0,borderWidth:3}]},
+    options:base({scales:{y:yM,x:{grid:{display:false}}},plugins:{legend:{position:"bottom",labels:{boxWidth:12,color:T.ink}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${fm(c.raw)}`}}}})});
+
+  mk("c3",{data:{labels,datasets:[
+    {type:"bar",label:"Realizado (m)",data:mat.map(x=>x.a.pTot),backgroundColor:T.navy,order:2},
+    {type:"line",label:"Acessórios TIL+PV (un)",data:mat.map(x=>x.a.acess),borderColor:T.teal,backgroundColor:T.teal,yAxisID:"y2",pointStyle:"rectRot",pointRadius:5,tension:0,order:1}]},
+    options:base({scales:{y:yM,y2:{position:"right",beginAtZero:true,grid:{display:false}},x:{grid:{display:false}}},
+      plugins:{legend:{position:"bottom",labels:{boxWidth:12,color:T.ink}},tooltip:{callbacks:{label:c=>c.dataset.yAxisID==="y2"?` Acessórios: ${fi(c.raw)} un`:` Realizado: ${fm(c.raw)}`}}}})});
+
+  const encLabels = lst.map((x,i)=>`${i+1}º ${x.e}`);
+  const hl = lst.map(x => F.enc===x.e ? T.orange : T.teal);
+  mk("c4",{type:"bar",data:{labels:encLabels,datasets:[{label:"Ritmo (m/dia)",data:lst.map(x=>+x.a.ritmo.toFixed(1)),backgroundColor:hl}]},
+    options:base({indexAxis:"y",interaction:{mode:"nearest",intersect:true},scales:{x:{beginAtZero:true,grid:{color:T.grid}},y:{grid:{display:false},ticks:{color:T.ink}}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${fr(c.raw)} · ${lst[c.dataIndex].a.dias} dias`}}}})});
+
+  const fk = [["mRede","pRede"],["mRec","pRec"],["mTot","pTot"]];
+  const ds5 = [{label:`Meta ${nomeA}`,data:fk.map(k=>A[k[0]]),backgroundColor:T.meta},{label:`Realizado ${nomeA}`,data:fk.map(k=>A[k[1]]),backgroundColor:T.navy}];
+  if(B) ds5.push({label:`Meta ${nomeB}`,data:fk.map(k=>B[k[0]]),backgroundColor:T.metaB},{label:`Realizado ${nomeB}`,data:fk.map(k=>B[k[1]]),backgroundColor:T.orange});
+  mk("c5",{type:"bar",data:{labels:["Rede","Recomposição","Total"],datasets:ds5},
+    options:base({scales:{y:yM,x:{grid:{display:false}}},plugins:{legend:{position:"bottom",labels:{boxWidth:12,color:T.ink}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${fm(c.raw)}`}}}})});
+
+  mk("c6",{type:"bar",data:{labels:encLabels,datasets:[
+    {label:"TIL (un)",data:lst.map(x=>x.a.til),backgroundColor:T.teal},{label:"PV (un)",data:lst.map(x=>x.a.pv),backgroundColor:T.orange}]},
+    options:base({indexAxis:"y",scales:{x:{stacked:true,beginAtZero:true,grid:{color:T.grid}},y:{stacked:true,grid:{display:false},ticks:{color:T.ink}}},
+      plugins:{legend:{position:"bottom",labels:{boxWidth:12,color:T.ink}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${fi(c.raw)}`}}}})});
+}
+for(const q of ["(prefers-color-scheme: dark)"]) matchMedia(q).addEventListener("change", () => DS && render());
+new MutationObserver(() => DS && render()).observe(document.documentElement, {attributes:true, attributeFilter:["data-theme"]});
+
+/* ---------- premissas ---------- */
+const PREM_UI = [
+  ["sup","Status “Superada” — % ≥","Cartão % de atingimento e % de cumprimento por encarregado",true],
+  ["plan","Status “Dentro do planejado” — % ≥","Entre este limite e o de Superada",true],
+  ["alert","Status “Alerta de desvio” — % ≥","Abaixo deste limite o status é “Crítico”",true],
+  ["prazo","Farol “No prazo” — % acumulado ≥","Farol da matriz anual (sobre o % acumulado)",true],
+  ["atenc","Farol “Atenção” — % acumulado ≥","Abaixo deste limite o farol é “Atraso crítico”",true],
+  ["proj","Dias da projeção de fechamento","Projeção = ritmo médio × dias. 30 conforme especificação; ~22 representa dias úteis",false]];
+function renderPrem(){
+  $("prem").innerHTML = PREM_UI.map(([k,t,d,pct]) => `<div class="pr"><label for="p_${k}">${t}</label><input id="p_${k}" type="number" step="${pct?1:1}" min="0" value="${pct?Math.round(PREM[k]*100):PREM[k]}" data-k="${k}" data-pct="${pct?1:0}"><small>${d}${pct?" (em %)":""}</small></div>`).join("")
+    + `<div><button class="btn small" type="button" id="premReset">Restaurar padrões</button></div>`;
+  $("prem").querySelectorAll("input").forEach(inp => inp.addEventListener("input", () => {
+    const v = parseFloat(inp.value); if(isNaN(v)) return; PREM[inp.dataset.k] = inp.dataset.pct==="1" ? v/100 : v; LS.set("gmd.prem", PREM); render(); }));
+  $("premReset").addEventListener("click", () => { PREM = Object.assign({}, PREM_DEF); LS.del("gmd.prem"); renderPrem(); render(); });
+}
+
+/* ---------- qualidade ---------- */
+function renderQual(){
+  const naBase = [...new Set(DS.rows.map(r=>r.obra))];
+  const obrasFora = naBase.filter(o=>!DS.obrasLista.includes(o)).map(o=>`${o} (${DS.rows.filter(r=>r.obra===o).length} lanç.)`);
+  const encsFora = [...new Set(DS.rows.map(r=>r.enc))].filter(e=>!DS.encLista.includes(e)).map(e=>`${e} (${DS.rows.filter(r=>r.enc===e).length} lanç.)`);
+  const semMeta = DS.rows.filter(r=>r.mTotNull).map(r=>`linha ${r.linha} — ${r.obra}, ${r.enc}, ${String(r.d).padStart(2,"0")}/${String(r.m).padStart(2,"0")}/${r.y}`);
+  const item = (ok, titulo, lista, dica) => `<div class="qi">${ok?'<span class="pill p-ok">OK</span>':'<span class="pill p-bad">Verificar</span>'}<div><b>${titulo}</b>${ok?"":`<ul>${lista.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join("")}${lista.length>8?`<li>… e mais ${lista.length-8}</li>`:""}</ul><div style="color:var(--muted);font-size:12px;margin-top:2px">${dica}</div>`}</div></div>`;
+  $("qual").innerHTML =
+    item(!obrasFora.length, "Obras da base que não estão na lista OBRAS (Parâmetros)", obrasFora, "Corrigir o nome na Base de Dados ou incluir a obra em Parâmetros.") +
+    item(!encsFora.length, "Encarregados que não estão na lista ENCARREGADOS (Parâmetros)", encsFora, "No Excel eles caem na linha “Outros”; aqui aparecem com a etiqueta “fora da lista”.") +
+    item(!semMeta.length, "Lançamentos com Meta Total vazia (fórmula ausente)", semMeta, "A meta desses dias não entra na soma, igual ao Excel. Restaurar as fórmulas da linha na Base de Dados.") +
+    `<div class="qi"><span class="pill p-neu">Info</span><div>${fi(DS.rows.length)} lançamentos com data · último em ${DS.ultimo.split("-").reverse().join("/")}${DS.semData?` · ${DS.semData} linha(s) com dados sem data foram ignoradas`:""}.</div></div>`;
+}
+
+/* ---------- copiar tabela ---------- */
+document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => {
+  const t = $(b.dataset.copy); const tsv = [...t.rows].map(tr => [...tr.cells].map(td => td.innerText.replace(/\s+/g," ").replace(/ m(\/dia)?$/,"").replace(/^(\d+)º /,"").replace(/\./g,"").replace(/−/g,"-").trim()).join("\t")).join("\n");
+  const done = () => toast("Tabela copiada — cole no Excel com Ctrl+V.");
+  if(navigator.clipboard?.writeText){ navigator.clipboard.writeText(tsv).then(done).catch(() => fallbackCopy(tsv, done)); } else fallbackCopy(tsv, done);
+}));
+function fallbackCopy(txt, done){ const ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy"); done();}catch(e){toast("Não foi possível copiar. Selecione a tabela e use Ctrl+C.");} ta.remove(); }
+let tT; function toast(msg){ const t=$("toast"); t.textContent=msg; t.hidden=false; clearTimeout(tT); tT=setTimeout(()=>t.hidden=true,4000); }
+
+/* ---------- carregar xlsx ---------- */
+$("btnLoad").addEventListener("click", () => $("file").click());
+$("file").addEventListener("change", e => { const f=e.target.files[0]; if(f) readXlsx(f); e.target.value=""; });
+let dragN=0;
+addEventListener("dragenter", e => { if(e.dataTransfer && [...e.dataTransfer.types].includes("Files")){ dragN++; $("drop").hidden=false; } });
+addEventListener("dragleave", () => { dragN=Math.max(0,dragN-1); if(!dragN) $("drop").hidden=true; });
+addEventListener("dragover", e => e.preventDefault());
+$("drop").addEventListener("click", () => { dragN=0; $("drop").hidden=true; });
+addEventListener("dragend", () => { dragN=0; $("drop").hidden=true; });
+addEventListener("blur", () => { dragN=0; $("drop").hidden=true; });
+addEventListener("drop", e => { e.preventDefault(); dragN=0; $("drop").hidden=true; const f=e.dataTransfer.files[0]; if(f) readXlsx(f); });
+$("btnReset").addEventListener("click", () => { LS.del("gmd.dataset"); DS = fromEmbedded(EMB); boot(); toast("Voltou à base original embutida no painel."); });
+
+function readXlsx(file){
+  if(!window.XLSX){ toast("A biblioteca de leitura de Excel não carregou. Verifique a conexão e recarregue a página."); return; }
+  toast(`Lendo ${file.name}…`);
+  const fr = new FileReader();
+  fr.onload = () => {
+    try{
+      const wb = XLSX.read(new Uint8Array(fr.result), {type:"array"});
+      const ws = wb.Sheets["Base de Dados"];
+      if(!ws) throw new Error("Não encontrei a aba “Base de Dados” nesse arquivo.");
+      const aoa = XLSX.utils.sheet_to_json(ws, {header:1, raw:true, defval:null});
+      const hdr = (aoa[0]||[]).map(h => String(h??"").trim());
+      const need = ["Data","Obra","Encarregado","Meta de Rede","Produção de Rede","Meta de Recomposição","Produção de Recomposição","Produção Total","Meta Total","TIL (un)","PV (un)"];
+      const ix = {}; for(const n of need){ ix[n]=hdr.indexOf(n); }
+      const falta = need.filter(n => ix[n]<0 && !["TIL (un)","PV (un)"].includes(n));
+      if(falta.length) throw new Error("Colunas não encontradas na Base de Dados: " + falta.join(", "));
+      const num = v => (typeof v==="number" && isFinite(v)) ? v : (typeof v==="string" && v.trim()!=="" && !isNaN(+v.replace(",","."))) ? +v.replace(",",".") : null;
+      const rows=[]; let semData=0, semCache=0, ultimo="";
+      aoa.slice(1).forEach((r,i) => {
+        const d = toYMD(r[ix["Data"]]);
+        const temAlgo = r[ix["Obra"]] || num(r[ix["Produção de Rede"]]) || num(r[ix["Produção de Recomposição"]]);
+        if(!d){ if(temAlgo) semData++; return; }
+        const g = n => ix[n]>=0 ? num(r[ix[n]]) : null;
+        let mRede=g("Meta de Rede"), pRede=g("Produção de Rede"), mRec=g("Meta de Recomposição"), pRec=g("Produção de Recomposição"), mTot=g("Meta Total"), pTot=g("Produção Total");
+        if(pTot===null && (pRede!==null || pRec!==null)){ pTot=(pRede||0)+(pRec||0); semCache++; }
+        const ds = `${d[0]}-${String(d[1]).padStart(2,"0")}-${String(d[2]).padStart(2,"0")}`; if(ds>ultimo) ultimo=ds;
+        rows.push({y:d[0],m:d[1],d:d[2],obra:String(r[ix["Obra"]]??"").trim(),enc:String(r[ix["Encarregado"]]??"").trim(),
+          mRede:mRede||0,pRede:pRede||0,mRec:mRec||0,pRec:pRec||0,mTot:mTot||0,pTot:pTot||0,til:g("TIL (un)")||0,pv:g("PV (un)")||0,
+          mTotNull:mTot===null && ((mRede||0)+(mRec||0))>0, linha:i+2});
+      });
+      if(!rows.length) throw new Error("A Base de Dados não tem lançamentos com data.");
+      const par = wb.Sheets["Parâmetros"]; const col = (c,r1,r2) => { const out=[]; if(!par) return out; for(let r=r1;r<=r2;r++){ const cell=par[c+r]; if(cell && cell.v!=null && String(cell.v).trim()!=="") out.push(String(cell.v).trim()); } return out; };
+      let obrasLista = col("B",4,33), encLista = col("D",4,53);
+      if(!obrasLista.length) obrasLista = [...new Set(rows.map(r=>r.obra))].sort();
+      if(!encLista.length) encLista = [...new Set(rows.map(r=>r.enc))].sort();
+      const hoje = new Date(); const hojeS = `${String(hoje.getDate()).padStart(2,"0")}/${String(hoje.getMonth()+1).padStart(2,"0")}/${hoje.getFullYear()}`;
+      DS = {fonte:file.name, ultimo, rows, obrasLista, encLista, semData, carregadoEm:hojeS, embutida:false};
+      LS.set("gmd.dataset", compactDS(DS));
+      F.mA = null; W.sem = null; R.sem = null; boot();
+      toast(`${file.name}: ${fi(rows.length)} lançamentos carregados${semCache?` (${semCache} sem valor calculado de Produção Total — somei rede + recomposição)`:""}.`);
+    }catch(err){ toast("Não consegui ler a planilha: " + err.message); }
+  };
+  fr.readAsArrayBuffer(file);
+}
+function toYMD(v){
+  if(typeof v==="number" && v>20000 && v<80000){ const dt = new Date(Date.UTC(1899,11,30) + Math.round(v)*86400000); return [dt.getUTCFullYear(), dt.getUTCMonth()+1, dt.getUTCDate()]; }
+  if(v instanceof Date && !isNaN(v)) return [v.getFullYear(), v.getMonth()+1, v.getDate()];
+  if(typeof v==="string"){ let m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if(m) return [+m[3],+m[2],+m[1]]; m=v.match(/^(\d{4})-(\d{2})-(\d{2})/); if(m) return [+m[1],+m[2],+m[3]]; }
+  return null;
+}
+
+/* ---------- semanal (Cruzamento Obra × Encarregado) ---------- */
+function weeknum2(y,m,d){ const j1=new Date(y,0,1); const doy=Math.round((new Date(y,m-1,d)-j1)/864e5)+1; return 1+Math.floor((doy-1+((j1.getDay()+6)%7))/7); }
+function segunda(y,w){ const d4=new Date(y,0,4); return new Date(y,0,4-((d4.getDay()+6)%7)+(w-1)*7); }
+const ddmm = dt => `${String(dt.getDate()).padStart(2,"0")}/${String(dt.getMonth()+1).padStart(2,"0")}`;
+const periodo = (y,w) => { const a=segunda(y,w), b=new Date(a); b.setDate(a.getDate()+6); return `${ddmm(a)} a ${ddmm(b)}`; };
+function prepare(ds){
+  const seen = new Set();
+  [...ds.rows].sort((a,b)=>a.linha-b.linha).forEach(r => { r.w = weeknum2(r.y,r.m,r.d); const k=`${r.enc}|${r.y}-${r.m}-${r.d}`; r.dt = seen.has(k)?0:1; seen.add(k); });
+}
+let W = {sem: LS.get("gmd.sem")};
+function initWeek(reset){
+  const {lista, semDados} = obrasDisponiveis();
+  opts($("wObra"), lista.map(o=>[o,o]).concat(semDados.map(o=>[o,o+"  (sem lançamentos)"])), F.obra);
+  opts($("wAno"), [...new Set(DS.rows.map(r=>r.y))].sort().map(a=>[a,a]), F.ano);
+  const sems = [...new Set(DS.rows.filter(r=>r.obra===F.obra&&r.y===F.ano).map(r=>r.w))].sort((a,b)=>a-b);
+  if(reset || !W.sem) W.sem = sems.length ? sems[sems.length-1] : 1;
+  const opt=[]; for(let w=1;w<=53;w++) opt.push([w, `${w} · ${periodo(F.ano,w)}${sems.includes(w)?"":"  (sem dados)"}`]);
+  opts($("wSem"), opt, W.sem);
+}
+["wObra","wAno","wSem"].forEach(id => $(id).addEventListener("change", e => {
+  const v=e.target.value;
+  if(id==="wObra"){ F.obra=v; refreshMonthAndEnc(true); $("fObra").value=v; initWeek(true); }
+  if(id==="wAno"){ F.ano=+v; refreshMonthAndEnc(true); $("fAno").value=v; initWeek(true); initRel(true); }
+  if(id==="wSem") W.sem=+v;
+  renderWeek(); render();
+}));
+$("wPrev").addEventListener("click", () => { if(W.sem>1){ W.sem--; $("wSem").value=W.sem; renderWeek(); } });
+$("wNext").addEventListener("click", () => { if(W.sem<53){ W.sem++; $("wSem").value=W.sem; renderWeek(); } });
+
+function renderWeek(){
+  LS.set("gmd.sem", W.sem);
+  const S=W.sem, Y=F.ano, O=F.obra;
+  const ob = DS.rows.filter(r=>r.obra===O && r.y===Y);
+  const sw = w => ob.filter(r=>r.w===w);
+  const sum = (rs,k) => rs.reduce((t,r)=>t+r[k],0);
+  const semRows = sw(S);
+  // encarregados: lista de Parâmetros (ordem da lista) + nomes fora da lista
+  const ordem = DS.encLista.concat([...new Set(ob.map(r=>r.enc))].filter(e=>!DS.encLista.includes(e)).sort((a,b)=>a.localeCompare(b,"pt-BR")));
+  const ativos=[], hist=[];
+  for(const e of ordem){
+    const rsW = semRows.filter(r=>r.enc===e), rsAc = ob.filter(r=>r.enc===e && r.w<=S);
+    if(!rsAc.length) continue;
+    const it = {e, ativo:rsW.length>0, prod:sum(rsW,"pTot"), rede:sum(rsW,"pRede"), rec:sum(rsW,"pRec"), dias:sum(rsW,"dt"),
+      til:sum(rsW,"til"), pv:sum(rsW,"pv"), acum:sum(rsAc,"pTot")};
+    it.pdia = it.dias ? it.prod/it.dias : 0;
+    (it.ativo?ativos:hist).push(it);
+  }
+  const lst = ativos.concat(hist);
+  const totW = sum(semRows,"pTot"), prevRows = sw(S-1), totP = sum(prevRows,"pTot");
+  const varAbs = totW - totP, varPct = totP===0 ? (totW===0?0:1) : totW/totP-1;
+  const acum = sum(ob.filter(r=>r.w<=S),"pTot");
+  const somaEnc = lst.reduce((t,x)=>t+x.prod,0), diasTot = lst.reduce((t,x)=>t+x.dias,0);
+
+  $("wTitle").textContent = `Relatório semanal da obra — ${O}`;
+  const ck=$("wCheck");
+  if(Math.abs(somaEnc-totW)<0.01){ ck.className="check ok"; ck.textContent="✔ Soma dos encarregados = total da obra na semana"; }
+  else { ck.className="check bad"; ck.textContent=`⚠ Diferença de ${nf1.format(totW-somaEnc)} m: encarregados da semana fora da tabela`; }
+  $("wTabT").textContent = `Produção por encarregado — semana ${S} (${periodo(Y,S)}) e acumulado na obra`;
+  const mxP = Math.max(1,...lst.map(x=>x.prod)), mxA = Math.max(1,...lst.map(x=>x.acum));
+  let h = `<thead><tr><th>Encarregado</th><th style="text-align:center">Status</th><th>Produção semana</th><th>Rede</th><th>Recomp.</th><th>Dias trab.</th><th>Prod/dia média</th><th>Ramal/ TIL</th><th>PV</th><th>Acumulado até a sem.</th></tr></thead><tbody>`;
+  if(!lst.length) h += `<tr><td colspan="10" style="text-align:left;color:var(--muted)">Nenhum lançamento desta obra até a semana ${S}/${Y}.</td></tr>`;
+  for(const x of lst){
+    h += `<tr class="${x.ativo?"":"inativo"}"><td><b>${esc(x.e)}</b>${DS.encLista.includes(x.e)?"":'<span class="tag">fora da lista</span>'}</td><td class="c">${x.ativo?'<span class="pill p-ok">Ativo</span>':'<span class="pill p-neu">Sem lançamento</span>'}</td>`+
+      `<td class="bar blue"><i style="width:${x.prod/mxP*100}%"></i><span><b>${nf1.format(x.prod)} m</b></span></td><td>${nf1.format(x.rede)}</td><td>${nf1.format(x.rec)}</td><td class="c">${x.dias}</td><td>${nf1.format(x.pdia)} m</td><td class="c">${fi(x.til)}</td><td class="c">${fi(x.pv)}</td>`+
+      `<td class="bar green"><i style="width:${x.acum/mxA*100}%"></i><span><b>${fi(x.acum)} m</b></span></td></tr>`;
+  }
+  h += `<tr class="tot"><td>Total da obra na semana</td><td></td><td>${nf1.format(totW)} m</td><td>${nf1.format(sum(semRows,"pRede"))}</td><td>${nf1.format(sum(semRows,"pRec"))}</td><td class="c">${diasTot}</td><td>${nf1.format(diasTot?totW/diasTot:0)} m</td><td class="c">${fi(sum(semRows,"til"))}</td><td class="c">${fi(sum(semRows,"pv"))}</td><td>${fi(acum)} m</td></tr></tbody>`;
+  $("wTab").innerHTML = h;
+
+  // evolução 6 semanas
+  const ev=[]; for(let w=S-5; w<=S; w++){ if(w<1) continue; const p=sum(sw(w),"pTot"), pp=sum(sw(w-1),"pTot"); ev.push({w,p,d: pp===0?(p===0?0:1):p/pp-1}); }
+  const mxE = Math.max(1,...ev.map(x=>x.p));
+  const nAtivos = ativos.length;
+  const vcls = varAbs>0?"ok":varAbs<0?"bad":"";
+  $("wRes").innerHTML = `
+    <div class="box"><div class="bh">Resumo da obra</div>
+      <div class="pair"><div><div class="bh g">Período – semana ${S}</div><div class="bv" style="font-size:22px">${periodo(Y,S)}</div></div>
+      <div><div class="bh g">Produção total da semana</div><div class="bv">${nf1.format(totW)} m</div></div></div>
+      <div class="pair" style="border-top:1px solid var(--line)"><div><div class="bh g">Variação vs semana anterior</div><div class="bv ${vcls}">${(varAbs>0?"+":varAbs<0?"−":"")+nf1.format(Math.abs(varAbs))} m<small>${fpS(varPct)}</small></div></div>
+      <div><div class="bh g">Acumulado até a semana ${S}</div><div class="bv">${nf1.format(acum)} m</div></div></div>
+      <div class="q4" style="border-top:1px solid var(--line)"><div><span>Rede (m)</span><b>${nf1.format(sum(semRows,"pRede"))}</b></div><div><span>Recomp. (m)</span><b>${nf1.format(sum(semRows,"pRec"))}</b></div><div><span>Ramal/TIL</span><b>${fi(sum(semRows,"til"))}</b></div><div><span>PV</span><b>${fi(sum(semRows,"pv"))}</b></div></div>
+      <div class="pair" style="border-top:1px solid var(--line)"><div><div class="bh g">Encarregados ativos na semana</div><div class="bv">${nAtivos}</div></div>
+      <div><div class="bh g">Prod. média por dia-equipe</div><div class="bv">${nf1.format(diasTot?totW/diasTot:0)}<small>m/dia</small></div></div></div>
+    </div>
+    <div class="box"><div class="bh">Evolução – últimas 6 semanas</div>
+      <table class="small"><thead><tr><th>Semana</th><th style="text-align:left">Período</th><th>Produção</th><th>Δ % sem. ant.</th></tr></thead><tbody>
+      ${ev.map(x=>`<tr class="click${x.w===S?" hlA":""}" data-w="${x.w}"><td>Sem ${x.w}</td><td style="text-align:left">${periodo(Y,x.w)}</td><td class="bar green"><i style="width:${x.p/mxE*100}%"></i><span>${nf1.format(x.p)} m</span></td><td class="${x.d>0?"t-ok":x.d<0?"t-bad":""}">${fpS(x.d)}</td></tr>`).join("")}
+      </tbody></table></div>
+    <div class="box"><div class="bh">Observações</div><textarea id="obs" placeholder="Anote aqui interferências, chuvas, falta de material… (fica salvo neste navegador para esta obra e semana)"></textarea></div>`;
+  $("wRes").querySelectorAll("tr[data-w]").forEach(tr => tr.addEventListener("click", () => { W.sem=+tr.dataset.w; $("wSem").value=W.sem; renderWeek(); }));
+  const ok = `gmd.obs|${O}|${Y}|${S}`; const ta=$("obs"); ta.value = LS.get(ok) || "";
+  ta.addEventListener("input", () => LS.set(ok, ta.value));
+}
+
+/* ---------- relatório automático (todas as obras) ---------- */
+let R = {sem: LS.get("gmd.rsem")};
+function initRel(reset){
+  opts($("rAno"), [...new Set(DS.rows.map(r=>r.y))].sort().map(a=>[a,a]), F.ano);
+  const sems = [...new Set(DS.rows.filter(r=>r.y===F.ano).map(r=>r.w))].sort((a,b)=>a-b);
+  if(reset || !R.sem) R.sem = sems.length ? sems[sems.length-1] : 1;
+  const o=[]; for(let w=1;w<=53;w++) o.push([w, `${w} · ${periodo(F.ano,w)}${sems.includes(w)?"":"  (sem dados)"}`]);
+  opts($("rSem"), o, R.sem);
+}
+$("rAno").addEventListener("change", e => { F.ano=+e.target.value; refreshMonthAndEnc(true); $("fAno").value=F.ano; initWeek(true); initRel(true); renderRel(); });
+$("rSem").addEventListener("change", e => { R.sem=+e.target.value; renderRel(); });
+$("rPrev").addEventListener("click", () => { if(R.sem>1){ R.sem--; $("rSem").value=R.sem; renderRel(); } });
+$("rNext").addEventListener("click", () => { if(R.sem<53){ R.sem++; $("rSem").value=R.sem; renderRel(); } });
+function renderRel(){
+  LS.set("gmd.rsem", R.sem);
+  const S=R.sem, Y=F.ano;
+  const ano = DS.rows.filter(r=>r.y===Y);
+  const semR = ano.filter(r=>r.w===S), prevR = ano.filter(r=>r.w===S-1);
+  const sum = (rs,k) => rs.reduce((t,r)=>t+r[k],0);
+  const obras = DS.obrasLista.concat([...new Set(semR.map(r=>r.obra))].filter(o=>!DS.obrasLista.includes(o)));
+  const encs = DS.encLista.concat([...new Set(semR.map(r=>r.enc))].filter(e=>!DS.encLista.includes(e)));
+  const curto = o => o;
+  // pares obra × encarregado com lançamento na semana
+  const pares=[];
+  for(const o of obras){ const ro=semR.filter(r=>r.obra===o); if(!ro.length) continue;
+    for(const e of encs){ const rs=ro.filter(r=>r.enc===e); if(!rs.length) continue;
+      const d=sum(rs,"dt"), p=sum(rs,"pTot"); pares.push({o,e,p,d,pd:d?p/d:0,til:sum(rs,"til"),pv:sum(rs,"pv"),fora:!DS.obrasLista.includes(o)||!DS.encLista.includes(e)}); } }
+  const tot=sum(semR,"pTot"), totP=sum(prevR,"pTot"), somaPar=pares.reduce((t,x)=>t+x.p,0);
+  const ck=$("rCheck");
+  if(Math.abs(somaPar-tot)<0.01){ ck.className="check ok"; ck.textContent="✔ Soma dos encarregados = total da semana"; }
+  else { ck.className="check bad"; ck.textContent=`⚠ Diferença de ${nf1.format(tot-somaPar)} m: lançamentos da semana fora da tabela`; }
+  $("rTabT").textContent = `Produção por encarregado — semana ${S} (${periodo(Y,S)})`;
+  const mx=Math.max(1,...pares.map(x=>x.p));
+  let h=`<thead><tr><th>Obra</th><th>Encarregado</th><th>Produção total</th><th>Dias trab.</th><th>Prod/dia média</th><th>Ramal/ TIL</th><th>PV</th></tr></thead><tbody>`;
+  if(!pares.length) h+=`<tr><td colspan="7" style="text-align:left;color:var(--muted)">Nenhum lançamento na semana ${S}/${Y}.</td></tr>`;
+  let ult=null;
+  for(const x of pares){ const novo=x.o!==ult; ult=x.o;
+    h+=`<tr class="${novo?"grp":""}"><td class="ob">${novo?esc(x.o):""}</td><td><b>${esc(x.e)}</b>${x.fora?'<span class="tag">fora da lista</span>':""}</td><td class="bar blue"><i style="width:${x.p/mx*100}%"></i><span><b>${nf1.format(x.p)} m</b></span></td><td class="c">${x.d}</td><td>${nf1.format(x.pd)} m</td><td class="c">${fi(x.til)}</td><td class="c">${fi(x.pv)}</td></tr>`; }
+  const dTot=pares.reduce((t,x)=>t+x.d,0);
+  h+=`<tr class="tot"><td>Total da semana</td><td>${pares.length} pares obra × encarregado</td><td>${nf1.format(tot)} m</td><td class="c">${dTot}</td><td>${nf1.format(dTot?tot/dTot:0)} m</td><td class="c">${fi(sum(semR,"til"))}</td><td class="c">${fi(sum(semR,"pv"))}</td></tr></tbody>`;
+  $("rTab").innerHTML=h;
+  // produção por obra
+  const lo=DS.obrasLista.map(o=>{ const j=sum(semR.filter(r=>r.obra===o),"pTot"), pp=sum(prevR.filter(r=>r.obra===o),"pTot"); const k=pp===0?(j===0?0:1):j/pp-1; return {o,j,k}; });
+  const mxo=Math.max(1,...lo.map(x=>x.j));
+  $("rObras").innerHTML=`<thead><tr><th>Obra</th><th>Produção (m)</th><th>Δ % vs sem. ant.</th><th style="text-align:center">Situação</th></tr></thead><tbody>`+
+    lo.map(x=>`<tr><td style="white-space:normal">${esc(x.o)}</td><td class="bar green"><i style="width:${x.j/mxo*100}%"></i><span>${nf1.format(x.j)}</span></td><td class="${x.k>0?"t-ok":x.k<0?"t-bad":""}">${fpS(x.k)}</td><td class="c">${x.k>0?'<span class="pill p-ok">▲ Alta</span>':x.k<0?'<span class="pill p-bad">▼ Queda</span>':'<span class="pill p-neu">= Estável</span>'}</td></tr>`).join("")+`</tbody>`;
+  // resumo
+  const varAbs=tot-totP, varPct=totP?tot/totP-1:0, acum=sum(ano.filter(r=>r.w<=S),"pTot");
+  const ativas=DS.obrasLista.filter(o=>semR.some(r=>r.obra===o)).length;
+  $("rRes").innerHTML=`<div class="box"><div class="bh">Resumo geral da semana</div>
+    <div class="pair"><div><div class="bh g">Período – semana ${S}</div><div class="bv" style="font-size:22px">${periodo(Y,S)}</div></div>
+    <div><div class="bh g">Produção total da semana</div><div class="bv">${nf1.format(tot)} m</div></div></div>
+    <div class="pair" style="border-top:1px solid var(--line)"><div><div class="bh g">Variação vs semana anterior</div><div class="bv ${varAbs>0?"ok":varAbs<0?"bad":""}">${(varAbs>0?"+":varAbs<0?"−":"")+nf1.format(Math.abs(varAbs))} m<small>${fpS(varPct)}</small></div></div>
+    <div><div class="bh g">Acumulado até a semana ${S}</div><div class="bv">${nf1.format(acum)} m</div></div></div>
+    <div class="q4" style="border-top:1px solid var(--line)"><div><span>Rede (m)</span><b>${nf1.format(sum(semR,"pRede"))}</b></div><div><span>Recomp. (m)</span><b>${nf1.format(sum(semR,"pRec"))}</b></div><div><span>Ramal/TIL</span><b>${fi(sum(semR,"til"))}</b></div><div><span>PV</span><b>${fi(sum(semR,"pv"))}</b></div></div>
+    <div class="pair" style="border-top:1px solid var(--line)"><div><div class="bh g">Obras ativas</div><div class="bv">${ativas} de ${DS.obrasLista.length}</div></div>
+    <div><div class="bh g">Encarregados ativos</div><div class="bv">${pares.length}</div></div></div></div>`;
+  const k=`gmd.robs|${Y}|${S}`, ta=$("robs"); ta.value=LS.get(k)||""; ta.oninput=()=>LS.set(k,ta.value);
+}
+
+/* ---------- abas ---------- */
+const VIEWS = {mensal:["vMensal","tabMensal"], semanal:["vSemanal","tabSemanal"], relatorio:["vRelatorio","tabRelatorio"]};
+function showView(v){
+  if(!VIEWS[v]) v="mensal";
+  for(const [k,[div,tab]] of Object.entries(VIEWS)){ $(div).hidden = k!==v; $(tab).setAttribute("aria-selected", String(k===v)); }
+  if(v==="semanal") renderWeek(); else if(v==="relatorio") renderRel(); else render();
+}
+document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => { location.hash = b.dataset.view; showView(b.dataset.view); }));
+addEventListener("hashchange", () => showView(location.hash.slice(1)));
+
+/* ---------- inicialização ---------- */
+function boot(){
+  $("srcChip").innerHTML = `${DS.embutida?"Base original":"Planilha carregada"}: <b>${esc(DS.fonte)}</b> · último lançamento ${DS.ultimo.split("-").reverse().join("/")}`;
+  $("btnReset").hidden = DS.embutida;
+  $("foot").textContent = `Fonte: aba Base de Dados (tblBase) de ${DS.fonte}${DS.embutida?`, extraída em ${DS.carregadoEm}`:`, carregada neste navegador em ${DS.carregadoEm}`}. Todos os cálculos são feitos na própria página a partir dos lançamentos diários.`;
+  prepare(DS); initFilters(); initWeek(false); initRel(false); renderPrem(); render(); renderWeek(); renderRel();
+  showView(location.hash.slice(1));
+}
+(function(){
+  const saved = LS.get("gmd.dataset");
+  if(saved && saved.rows && saved.rows.length){ DS = fromEmbedded(saved); DS.embutida = false; DS.carregadoEm = saved.extraido; }
+  else DS = fromEmbedded(EMB);
+  boot();
+})();
+</script>
+
+
+<style id="tema-executivo">
+:root:not([data-theme="dark"]){--bg:#F4F6F9;--surface-2:#F1F4F8;--ink:#0F1B2D;--muted:#5B6B7F;--line:#E2E7EE;
+  --navy:#0F2A47;--navy-2:#2563A8;--orange:#3E7CB1;--orange-soft:#E6EEF8;--input:#EEF3FA;--input-ink:#0F2A47;
+  --metaB-bar:#C9D7E8;--hl-b:#E6EEF8;--r:10px}
+:root{--f-display:"Inter",system-ui,Arial,sans-serif;--f-body:"Inter",system-ui,Arial,sans-serif;--f-mono:"Inter",system-ui,Arial,sans-serif}
+body{-webkit-font-smoothing:antialiased}
+.wrap{padding-block:0 56px}
+.top{padding-block:28px 18px;border-bottom:3px solid #2563A8}
+.top h1{font-size:26px;letter-spacing:-.015em;font-weight:700}
+.tabs{border-left:0;border-radius:12px;padding:6px;gap:6px;margin-top:18px;box-shadow:0 1px 2px rgba(15,27,45,.04)}
+.tab{border:0;background:transparent;color:var(--muted);font-size:14.5px;font-weight:600;padding:10px 18px;border-radius:8px}
+.tab::before{display:none}
+.tab:hover{background:#F1F4F8;color:var(--ink)}
+.tab[aria-selected="true"]{background:#0F2A47;color:#fff;box-shadow:none}
+section{margin-top:28px}
+.cards{gap:14px}
+.card,.tbox,.chart,.panel,.box{border-radius:12px;box-shadow:0 1px 2px rgba(15,27,45,.04),0 4px 16px rgba(15,27,45,.04)}
+.card .ct,.bh{letter-spacing:.06em;font-weight:600;font-size:11.5px;padding:9px 14px}
+.card .cv{font-weight:700;font-size:28px;letter-spacing:-.01em;padding:14px 14px 6px}
+.card .cs{padding:0 14px 14px}
+.diag{padding:14px}
+.charts{gap:18px}.chart{padding:18px 18px 12px}
+th{border-bottom:2px solid #0F2A47;letter-spacing:.05em;font-weight:600;padding:10px}
+td{padding:8px 10px}
+.wband{font-size:19px;letter-spacing:.01em;border-radius:10px;padding:14px 18px;text-transform:none}
+.btn{border-radius:8px}
+.btn.primary{background:#2563A8;border-color:#2563A8}
+.f select{border-radius:8px;font-weight:600}
+.sh h2{font-size:18px;letter-spacing:-.01em}
+</style><a id="voltar-paineis" href="index.html" data-html2canvas-ignore="true" title="Voltar ao menu de painéis" style="position:fixed;left:16px;bottom:16px;z-index:2147483000;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;background:#0f2a47;color:#fff;font:600 13px/1 Inter,'Segoe UI',Arial,sans-serif;text-decoration:none;box-shadow:0 6px 18px rgba(15,42,71,.28)">&larr; Painéis</a><style>@media print{#voltar-paineis{display:none!important}}.exporting #voltar-paineis{display:none!important}</style></body></html>
