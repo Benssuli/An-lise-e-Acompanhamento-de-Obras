@@ -3,72 +3,99 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Painéis de Planejamento e Controle · demonstração</title>
+<title>Gestão de Obras · Painel Executivo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
-:root{--bg:#F4F6F9;--card:#fff;--line:#E2E7EE;--ink:#0F1B2D;--muted:#5B6B7F;--navy:#0F2A47;--accent:#2563A8}
+:root{--bg:#F4F6F9;--card:#fff;--line:#E2E7EE;--ink:#0F1B2D;--muted:#5B6B7F;--navy:#0F2A47;--accent:#2563A8;--pos:#15803D;--neg:#B42318;--amb:#B45309}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,'Segoe UI',Arial,sans-serif;-webkit-font-smoothing:antialiased}
-header{background:linear-gradient(135deg,#0B1F36 0%,#0F2A47 55%,#1C3D63 100%);color:#fff}
-.in{max-width:1160px;margin:0 auto;padding:44px 28px 40px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,'Segoe UI',Arial,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.in{max-width:1200px;margin:0 auto;padding:0 28px}
+header{background:linear-gradient(135deg,#0B1F36 0%,#0F2A47 55%,#1C3D63 100%);color:#fff;padding:40px 0 34px}
 .eyebrow{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#A9BCD3}
-h1{margin:10px 0 10px;font-size:30px;font-weight:700;letter-spacing:-.02em}
-header p{margin:0;color:#C9D6E6;max-width:720px;font-size:15px}
-main .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;padding-top:32px;padding-bottom:12px}
-@media (max-width:760px){main .in{grid-template-columns:1fr}.in{padding-left:18px;padding-right:18px}h1{font-size:24px}}
-a.card{position:relative;display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 28px;color:inherit;text-decoration:none;box-shadow:0 1px 2px rgba(15,27,45,.04),0 6px 20px rgba(15,27,45,.05);transition:transform .15s,box-shadow .15s,border-color .15s}
-a.card::before{content:"";position:absolute;left:0;top:22px;bottom:22px;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}
+h1{margin:8px 0 6px;font-size:30px;font-weight:800;letter-spacing:-.02em}
+header p{margin:0;color:#C9D6E6;font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:-1px;padding-top:26px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:0 1px 2px rgba(15,27,45,.04)}
+.kl{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.kv{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
+.ks{font-size:12.5px;color:var(--muted)}
+.pos{color:var(--pos)} .neg{color:var(--neg)}
+section{margin-top:22px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px;box-shadow:0 1px 2px rgba(15,27,45,.04)}
+h2{margin:0 0 4px;font-size:17px;font-weight:700;letter-spacing:-.01em}
+.sub{margin:0 0 14px;color:var(--muted);font-size:13px}
+ul.lei{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+ul.lei li{position:relative;padding-left:20px;font-size:14.5px}
+ul.lei li::before{content:"";position:absolute;left:2px;top:9px;width:7px;height:7px;border-radius:2px;background:var(--accent)}
+.two{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:20px}
+.two .box{overflow-x:auto}
+td b,td span{white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{white-space:nowrap;font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);background:#F7F9FC}
+td{padding:10px 6px;border-bottom:1px solid #EEF1F5;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td span{display:block;font-size:12px;color:var(--muted)}
+.r{text-align:right;white-space:nowrap} th.r{text-align:right}
+.num{color:var(--muted);font-weight:600;width:22px}
+.pill{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:999px}
+.pill.alta{background:#FDECEA;color:var(--neg)} .pill.media{background:#FEF3E2;color:var(--amb)} .pill.baixa{background:#E7F5EC;color:var(--pos)}
+.more{display:inline-block;margin-top:12px;font-size:13.5px;font-weight:600;color:var(--accent);text-decoration:none}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+a.card{position:relative;display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;color:inherit;text-decoration:none;box-shadow:0 1px 2px rgba(15,27,45,.04);transition:transform .15s,box-shadow .15s,border-color .15s}
 a.card:hover{transform:translateY(-2px);border-color:#C7D4E4;box-shadow:0 10px 28px rgba(15,27,45,.10)}
 a.card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.tag{align-self:flex-start;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;background:#EAF0F7;color:#1D4F8A;padding:4px 10px;border-radius:999px}
-.card h2{margin:2px 0 0;font-size:19px;font-weight:700;letter-spacing:-.01em}
-.card p{margin:0;color:var(--muted);font-size:14px}
-.card .go{margin-top:auto;padding-top:6px;font-weight:600;font-size:14px;color:var(--accent)}
-.card .alt{font-size:13px;color:var(--muted)}
-.card .alt .lnk{color:var(--navy);font-weight:600;text-decoration:underline;cursor:pointer}
-footer .in{padding-top:12px;padding-bottom:36px;font-size:12.5px;color:var(--muted)}
+.tag{align-self:flex-start;font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;background:#EAF0F7;color:#1D4F8A;padding:3px 9px;border-radius:999px}
+.card h3{margin:2px 0 0;font-size:17px;font-weight:700}
+.card p{margin:0;color:var(--muted);font-size:13.5px}
+.card .go{margin-top:auto;padding-top:4px;font-weight:600;font-size:13.5px;color:var(--accent)}
+footer{padding:22px 0 36px;font-size:12.5px;color:var(--muted)}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
+@media (max-width:640px){.in{padding:0 16px}h1{font-size:24px}.kpis,.cards{grid-template-columns:1fr}.kv{font-size:23px}.box{padding:18px}table{font-size:12.5px}.hide-m{display:none}}
 </style>
 </head>
 <body>
 <header><div class="in">
-  <div class="eyebrow">Engenharia · Planejamento e Controle</div>
-  <h1>Painéis de acompanhamento de obras</h1>
-  <p>Versão de demonstração. Obras identificadas como <b>Obra 01</b>, <b>Obra 02</b>…, pessoas com nomes fictícios e sem marca da empresa.</p>
+  <div class="eyebrow">Gestão de Obras · Painel Executivo</div>
+  <h1>Portfólio de obras · fechamento de outubro/2026</h1>
+  <p>25 obras em acompanhamento · financeiro (DRE) de out/26 · avanço físico na posição de 01/11/2026</p>
 </div></header>
-<main><div class="in">
-  <a class="card" href="af-demo.html">
-    <span class="tag">Sistema web</span>
-    <h2>Avanço Físico das Obras</h2>
-    <p>Envio quinzenal/semanal do avanço físico por obra, painel de ranking, curva S, projeção, mapa da rede e controle de envios.</p>
-    <span class="go">Abrir demonstração →</span>
-    <span class="alt">Versão com banco de dados (login): <span class="lnk" role="link" tabindex="0" onclick="event.preventDefault();location.href='af.html'">abrir</span></span>
-  </a>
-  <a class="card" href="previsto-realizado.html">
-    <span class="tag">Painel</span>
-    <h2>Previsto x Realizado</h2>
-    <p>Histograma de recursos por obra: equipamentos, mão de obra direta, despesas indiretas, veículos e imóveis e cronograma financeiro.</p>
-    <span class="go">Abrir painel →</span>
-  </a>
-  <a class="card" href="resultado.html">
-    <span class="tag">Análise financeira</span>
-    <h2>Resultado de Obras (DRE)</h2>
-    <p>Resultado do mês, do ano e acumulado de cada obra, faturamento × cronograma, avanço físico, ranking de obras críticas e plano de ação.</p>
-    <span class="go">Abrir painel →</span>
-  </a>
-  <a class="card" href="gestao.html">
-    <span class="tag">Produção</span>
-    <h2>Gestão de Produção por Obra</h2>
-    <p>Metas × realizado mensais, eficiência por encarregado, relatório semanal por obra e consolidado de todas as obras.</p>
-    <span class="go">Abrir painel →</span>
-  </a>
-  <a class="card" href="rotinas.html">
-    <span class="tag">Gestão da equipe</span>
-    <h2>Rotinas Administrativas</h2>
-    <p>Cronograma das rotinas do setor (faturamento, produtividade, contratos, folha, OPR), cumprimento de prazos e desempenho.</p>
-    <span class="go">Abrir painel →</span>
-  </a>
-</div></main>
-<footer><div class="in">Dados de demonstração. Nomes de obras, pessoas, clientes e locais foram substituídos.</div></footer>
+<main class="in">
+  <div class="kpis"><div class="kpi"><div class="kl">Resultado de out/26</div><div class="kv pos">+R$ 1,94 mi</div><div class="ks">7,0% da receita bruta de R$ 27,7 mi</div></div><div class="kpi"><div class="kl">Resultado 2026 · jan–out</div><div class="kv neg">−R$ 1,86 mi</div><div class="ks">Acumulado das obras: +R$ 3,11 mi</div></div><div class="kpi"><div class="kl">Faturado × cronograma</div><div class="kv neg">70%</div><div class="ks">−R$ 98,3 mi até out/26 · 17 obras</div></div><div class="kpi"><div class="kl">Avanço físico</div><div class="kv neg">−16,0 p.p.</div><div class="ks">Desvio médio · 7 de 8 obras abaixo de −5 p.p.</div></div><div class="kpi"><div class="kl">Criticidade</div><div class="kv neg">11 alta</div><div class="ks">8 média · 6 baixa · 25 obras</div></div></div>
+  <section class="box"><h2>Leitura executiva</h2><p class="sub">O que os números do mês dizem, em ordem de prioridade.</p><ul class="lei"><li><b>Outubro fechou positivo</b>: +R$ 1,94 mi sobre receita bruta de R$ 27,7 mi (7,0%). O ano segue negativo em −R$ 1,86 mi, ainda que o acumulado das obras esteja em +R$ 3,11 mi.</li><li><b>Faturamento é o principal risco</b>: nas 17 obras com cronograma, o faturado acumulado é 70% do previsto até out/26 (R$ 234,7 mi contra R$ 333,0 mi), uma diferença de −R$ 98,3 mi.</li><li><b>Perda concentrada</b>: as 5 obras mais negativas somam −R$ 22,2 mi no acumulado. Obra 22 e Obra 04 respondem por −R$ 11,2 mi.</li><li><b>Execução física atrasada</b>: 7 de 8 obras medidas estão mais de 5 p.p. abaixo do previsto (desvio médio −16,0 p.p.). Piores: Obra 12 (−39,2 p.p.) e Obra 04 (−32,4 p.p.).</li><li><b>Governança</b>: 2 obras sem gestor definido (Obra 24 e Obra 25), ambas com criticidade alta.</li></ul></section>
+  <section class="two">
+    <div class="box"><h2>Obras críticas</h2><p class="sub">5 maiores perdas acumuladas desde o início de cada obra (após taxa de administração e custo de capital).</p>
+      <table><thead><tr><th></th><th>Obra</th><th class="r">Out/26</th><th class="r">2026</th><th class="r">Acumulado</th><th>Criticidade</th></tr></thead><tbody><tr><td class="num">1</td><td><b>Obra 22</b><span>Lucas Andrade</span></td>
+<td class="r pos">+R$ 2.589.979</td><td class="r neg">−R$ 714.434</td>
+<td class="r neg"><b>−R$ 5.853.391</b></td><td><i class="pill alta">Alta</i></td></tr><tr><td class="num">2</td><td><b>Obra 04</b><span>Bruno Tavares</span></td>
+<td class="r neg">−R$ 476.047</td><td class="r neg">−R$ 3.946.880</td>
+<td class="r neg"><b>−R$ 5.318.137</b></td><td><i class="pill alta">Alta</i></td></tr><tr><td class="num">3</td><td><b>Obra 25</b><span>Gestor a definir</span></td>
+<td class="r pos">+R$ 907.988</td><td class="r neg">−R$ 4.347.158</td>
+<td class="r neg"><b>−R$ 4.347.158</b></td><td><i class="pill alta">Alta</i></td></tr><tr><td class="num">4</td><td><b>Obra 19</b><span>Lucas Andrade</span></td>
+<td class="r pos">+R$ 915.334</td><td class="r neg">−R$ 2.325.376</td>
+<td class="r neg"><b>−R$ 3.641.235</b></td><td><i class="pill alta">Alta</i></td></tr><tr><td class="num">5</td><td><b>Obra 07</b><span>Felipe Moraes</span></td>
+<td class="r neg">−R$ 632.663</td><td class="r neg">−R$ 3.012.591</td>
+<td class="r neg"><b>−R$ 3.012.591</b></td><td><i class="pill alta">Alta</i></td></tr></tbody></table>
+      <a class="more" href="resultado.html">Ver ranking e plano de ação →</a></div>
+    <div class="box"><h2>Resultado por gestor</h2><p class="sub">Carteira de cada gestor, ordenada pelo acumulado.</p>
+      <table><thead><tr><th>Gestor</th><th class="r">Obras</th><th class="r">Out/26</th><th class="r">Acumulado</th><th class="r">Alta</th></tr></thead><tbody><tr><td><b>Lucas Andrade</b></td><td class="r">5</td>
+<td class="r pos">+R$ 2.042.433</td><td class="r neg"><b>−R$ 6.739.468</b></td>
+<td class="r">4</td></tr><tr><td><b>Gestor a definir</b></td><td class="r">2</td>
+<td class="r pos">+R$ 578.432</td><td class="r neg"><b>−R$ 6.191.446</b></td>
+<td class="r">2</td></tr><tr><td><b>Bruno Tavares</b></td><td class="r">5</td>
+<td class="r neg">−R$ 392.674</td><td class="r neg"><b>−R$ 3.035.013</b></td>
+<td class="r">2</td></tr><tr><td><b>Felipe Moraes</b></td><td class="r">3</td>
+<td class="r neg">−R$ 1.275.938</td><td class="r pos"><b>+R$ 315.952</b></td>
+<td class="r">2</td></tr><tr><td><b>Renato Paiva</b></td><td class="r">1</td>
+<td class="r pos">+R$ 22.833</td><td class="r pos"><b>+R$ 1.541.899</b></td>
+<td class="r">–</td></tr><tr><td><b>Camila Duarte</b></td><td class="r">5</td>
+<td class="r pos">+R$ 1.207.176</td><td class="r pos"><b>+R$ 8.600.870</b></td>
+<td class="r">–</td></tr><tr><td><b>Diego Fontes</b></td><td class="r">4</td>
+<td class="r neg">−R$ 239.835</td><td class="r pos"><b>+R$ 8.617.222</b></td>
+<td class="r">1</td></tr></tbody></table></div>
+  </section>
+  <section><h2 style="margin:6px 0 12px">Painéis</h2><div class="cards"><a class="card" href="resultado.html"><span class="tag">Financeiro</span><h3>Resultado de Obras</h3><p>Quanto cada obra ganha ou perde no mês, no ano e no acumulado; faturamento × cronograma; ranking de obras críticas com plano de ação.</p><span class="go">Abrir painel →</span></a><a class="card" href="af-demo.html"><span class="tag">Execução</span><h3>Avanço Físico das Obras</h3><p>Executado × previsto por obra, desvio e IDP, curva S, projeção de término e controle de envio dos avanços.</p><span class="go">Abrir painel →</span></a><a class="card" href="previsto-realizado.html"><span class="tag">Custos</span><h3>Previsto × Realizado</h3><p>Recursos da viabilidade × gasto real: equipamentos, mão de obra direta, despesas indiretas, veículos e imóveis.</p><span class="go">Abrir painel →</span></a><a class="card" href="gestao.html"><span class="tag">Produção</span><h3>Gestão de Produção por Obra</h3><p>Metas × realizado mensais, ritmo e eficiência por encarregado e projeção de fechamento do mês.</p><span class="go">Abrir painel →</span></a><a class="card" href="rotinas.html"><span class="tag">Governança</span><h3>Rotinas Administrativas</h3><p>Cumprimento das rotinas da equipe: faturamento, produtividade, folha, avanço físico e contratos para análise.</p><span class="go">Abrir painel →</span></a></div></section>
+</main>
+<footer><div class="in">Dados de demonstração: valores reais de operação com obras, pessoas e locais substituídos por identificações fictícias.</div></footer>
 </body>
 </html>
