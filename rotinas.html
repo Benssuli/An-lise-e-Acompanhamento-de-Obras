@@ -1,0 +1,1429 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Rotinas Administrativas · demonstração</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: faixa de comando escura no topo + cards de indicadores + grade 2 colunas (lista | calendário/Contratos para Análise) */
+:root{
+  --bg:#f3f5f8; --panel:#ffffff; --panel2:#eef2f6; --ink:#2b2b2b; --muted:#6b6b6b; --line:#dfe5ec;
+  --accent:#2f6fb0; --accent-soft:#e3edf8; --on-accent:#ffffff; --accent-txt:#1f4f82;
+  --band:#0f2a47; --band-ink:#ffffff; --band-muted:#9fc1e6; --band-line:#23466e;
+  --ok:#15803d; --ok-bg:#dcfce7; --pend:#a16207; --pend-bg:#fef9c3; --alert:#c2410c; --alert-bg:#ffedd5; --late:#b91c1c; --late-bg:#fee2e2;
+  --f-disp:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif; --f-body:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif; --f-mono:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:12px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1622; --panel:#152132; --panel2:#1b2a3e; --ink:#f2f0ec; --muted:#a3b1c2; --line:#26384f; --accent:#5b9be0; --accent-soft:#1a2c45; --on-accent:#0a1626; --accent-txt:#8fbceb;
+  --band:#0a1626; --band-ink:#ffffff; --band-muted:#8fbceb; --band-line:#23466e;
+  --ok:#3cc57a; --ok-bg:#16301f; --pend:#e8c33b; --pend-bg:#352c0c; --alert:#f08a3e; --alert-bg:#3a2210; --late:#f0605c; --late-bg:#3b1718; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1622; --panel:#152132; --panel2:#1b2a3e; --ink:#f2f0ec; --muted:#a3b1c2; --line:#26384f; --accent:#5b9be0; --accent-soft:#1a2c45; --on-accent:#0a1626; --accent-txt:#8fbceb;
+  --band:#0a1626; --band-ink:#ffffff; --band-muted:#8fbceb; --band-line:#23466e;
+  --ok:#3cc57a; --ok-bg:#16301f; --pend:#e8c33b; --pend-bg:#352c0c; --alert:#f08a3e; --alert-bg:#3a2210; --late:#f0605c; --late-bg:#3b1718; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.band{background:var(--band);color:var(--band-ink);padding-block:18px;padding-inline:16px;border-top:3px solid var(--accent)}
+.wrap{max-width:2200px;margin:0 auto}
+.band .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.brand{display:flex;flex-direction:column}
+.brand .eyebrow{font-family:var(--f-disp);letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:var(--band-muted)}
+.brand h1{margin:0;font-family:var(--f-disp);font-weight:700;font-size:26px;letter-spacing:.02em;text-transform:uppercase;line-height:1.1}
+.clock{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.clock .d{font-family:var(--f-mono);font-size:13px;color:var(--band-muted)}
+.clock .t{font-family:var(--f-mono);font-size:22px;font-weight:500}
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tabs button{background:transparent;border:1px solid var(--band-line);color:var(--band-muted);padding:6px 12px;font-family:var(--f-disp);font-size:14px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;border-radius:4px}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+main{padding-inline:16px;padding-block:16px 40px}
+.kpis{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:12px}
+.kgroup{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;min-width:0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.kgroup h2,.sec h2{margin:0 0 10px;font-family:var(--f-disp);font-size:17px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink);flex-wrap:wrap;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.kgroup h2 small,.sec h2 small{font-family:var(--f-body);letter-spacing:0;text-transform:none;font-weight:500;font-size:12px;color:var(--muted)}
+.krow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.krow.k3{grid-template-columns:repeat(3,1fr)}
+.kpi{border-left:3px solid var(--line);padding:2px 0 2px 8px;min-width:0}
+.kpi b{display:block;font-family:var(--f-disp);font-weight:700;font-size:34px;line-height:1}
+.kpi span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-family:var(--f-disp)}
+.kpi.ok{border-color:var(--ok)} .kpi.ok b{color:var(--ok)}
+.kpi.pend{border-color:var(--pend)} .kpi.pend b{color:var(--pend)}
+.kpi.alert{border-color:var(--alert)} .kpi.alert b{color:var(--alert)}
+.kpi.late{border-color:var(--late)} .kpi.late b{color:var(--late)}
+.kpi.acc{border-color:var(--accent)}
+.bar{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden;display:flex;margin-top:10px;border:1px solid var(--line)}
+.bar i{display:block;height:100%}
+.bar .ok{background:var(--ok)} .bar .pend{background:var(--pend)} .bar .alert{background:var(--alert)} .bar .late{background:var(--late)}
+.banner{margin-top:12px;border-radius:var(--r);padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid}
+.banner.late{background:var(--late-bg);border-color:var(--late);color:var(--ink)}
+.banner.week{background:var(--accent-soft);border-color:var(--accent)}
+.banner.info{background:var(--panel);border-color:var(--line)}
+.banner strong{font-family:var(--f-disp);letter-spacing:.08em;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;margin-top:16px;align-items:start}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.side{display:flex;flex-direction:column;gap:16px;min-width:0}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{border:1px solid var(--line);background:var(--panel2);padding:5px 10px;border-radius:999px;cursor:pointer;font-size:13px;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.sel{border:1px solid var(--line);background:var(--panel);border-radius:4px;padding:5px 8px;font-size:13px;max-width:100%}
+.list{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:34px minmax(0,2.3fr) 1fr 1fr 1fr 118px;gap:10px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--line);cursor:pointer;position:relative}
+.row:hover{background:var(--panel2)}
+.row.head{cursor:default;font-family:var(--f-disp);text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:var(--muted);padding-block:6px}
+.row.head:hover{background:none}
+.row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent}
+.row.late::before{background:var(--late)} .row.alert::before{background:var(--alert)}
+.row .nm{font-weight:600;min-width:0}
+.row .nm small{display:block;font-weight:400;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .obs{color:var(--muted);font-size:12px;font-style:italic}
+.cell-l{display:none;font-size:11px;color:var(--muted);font-family:var(--f-disp);text-transform:uppercase;letter-spacing:.06em}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:3px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);margin-left:6px;font-weight:500;vertical-align:1px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-disp);font-weight:700;letter-spacing:.08em;font-size:13px;padding:3px 9px;border-radius:4px;white-space:nowrap}
+.pill::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.pend{background:var(--pend-bg);color:var(--pend)}
+.pill.alert{background:var(--alert-bg);color:var(--alert)} .pill.late{background:var(--late-bg);color:var(--late)}
+.sub{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.ck{width:22px;height:22px;border:2px solid var(--muted);border-radius:4px;background:var(--panel);display:grid;place-items:center;cursor:pointer;padding:0}
+.ck.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.ck.auto{border-style:dashed}
+.ck svg{width:14px;height:14px}
+.ck:focus-visible,.chip:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent-txt);outline-offset:2px}
+.empty{padding:28px 10px;text-align:center;color:var(--muted)}
+/* Calendário */
+.calhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.calhead b{font-family:var(--f-disp);font-size:17px;text-transform:uppercase;letter-spacing:.06em}
+.nav{border:1px solid var(--line);background:var(--panel2);width:28px;height:28px;border-radius:4px;cursor:pointer}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal .dw{font-family:var(--f-disp);font-size:11px;color:var(--muted);text-align:center;text-transform:uppercase;letter-spacing:.06em}
+.day{min-height:52px;border:1px solid var(--line);border-radius:4px;padding:3px;background:var(--panel);cursor:pointer;display:flex;flex-direction:column;gap:2px;text-align:left}
+.day.out{opacity:.35}
+.day.we{background:var(--panel2)}
+.day.today{border:2px solid var(--accent)}
+.day.selected{box-shadow:inset 0 0 0 2px var(--ink)}
+.day .n{font-family:var(--f-mono);font-size:11px}
+.dots{display:flex;flex-wrap:wrap;gap:2px}
+.dots i{font-style:normal;font-family:var(--f-mono);font-size:10px;line-height:14px;min-width:14px;padding:0 2px;border-radius:2px;text-align:center;color:#fff}
+.dots .ok{background:var(--ok)} .dots .pend{background:var(--pend);color:#1b1b1b} .dots .alert{background:var(--alert)} .dots .late{background:var(--late)}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:12px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;background:var(--c)}
+/* Contratos para Análise */
+.nx-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}
+.nx-flow div{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:6px;text-align:center;min-width:0}
+.nx-flow b{display:block;font-family:var(--f-disp);font-size:28px;line-height:1.05}
+.nx-flow span{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-family:var(--f-disp)}
+.nx-flow .rest b{color:var(--late)} .nx-flow .rest.zero b{color:var(--ok)}
+.nx-msg{margin-top:10px;padding:10px;border-radius:4px;font-family:var(--f-disp);font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-align:center;font-size:17px}
+.nx-msg.ok{background:var(--ok-bg);color:var(--ok)} .nx-msg.bad{background:var(--late-bg);color:var(--late)} .nx-msg.neutral{background:var(--panel2);color:var(--muted)}
+.nx-form{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fld label{font-size:11px;color:var(--muted);font-family:var(--f-disp);text-transform:uppercase;letter-spacing:.06em}
+.fld input,.fld select,.fld textarea{border:1px solid var(--line);background:var(--panel);border-radius:4px;padding:6px 8px;width:100%;min-width:0}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:4px;padding:7px 14px;cursor:pointer;font-family:var(--f-disp);letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.btn.ghost{background:transparent;color:var(--accent-txt)}
+.btn:disabled{opacity:.5;cursor:default}
+.spark{display:flex;align-items:flex-end;gap:3px;height:54px;margin-top:10px;border-bottom:1px solid var(--line)}
+.spark div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}
+.spark i{display:block;width:100%;border-radius:2px 2px 0 0;min-height:2px}
+.spark .z{background:var(--ok)} .spark .p{background:var(--late)} .spark .n{background:var(--line)}
+.spark-l{display:flex;gap:3px;font-family:var(--f-mono);font-size:9.5px;color:var(--muted)}
+.spark-l span{flex:1;text-align:center;min-width:0;overflow:hidden}
+/* Tabelas */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font-family:var(--f-disp);text-transform:uppercase;letter-spacing:.06em;font-size:12px;color:var(--muted);text-align:left;background:var(--panel2);font-weight:600}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+td.wrapc{white-space:normal;min-width:160px}
+td input,td select{border:1px solid var(--line);background:var(--panel);border-radius:4px;padding:4px 6px;min-width:0}
+.hbar{display:flex;align-items:center;gap:8px}
+.hbar .bar{flex:1;margin:0;min-width:80px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.formrow{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr auto;gap:8px;align-items:end;margin-bottom:10px}
+.muted{color:var(--muted)}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+.grp{margin-top:10px}
+.grp h3{margin:10px 0 4px;font-family:var(--f-disp);font-size:15px;letter-spacing:.04em;text-transform:uppercase}
+/* Painel lateral de edição */
+.sheet-bg{position:fixed;inset:0;background:rgba(10,15,20,.45);z-index:20}
+.sheet{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--panel);border-left:1px solid var(--line);z-index:21;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));padding-top:calc(18px + env(safe-area-inset-top,0px));overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.sheet h3{margin:0;font-family:var(--f-disp);font-size:22px;text-transform:uppercase;letter-spacing:.03em}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.seg button{border:0;background:var(--panel2);padding:8px 4px;cursor:pointer;font-family:var(--f-disp);text-transform:uppercase;letter-spacing:.05em;font-size:13px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--panel);padding:8px 14px;border-radius:4px;z-index:30;font-size:13px;max-width:calc(100% - 32px)}
+@media (max-width:1100px){.grid{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:1fr 1fr}.kpis .kgroup:first-child{grid-column:1/-1}}
+@media (max-width:760px){
+  .kpis{grid-template-columns:1fr}
+  .krow{grid-template-columns:repeat(3,1fr)}
+  .row{grid-template-columns:30px minmax(0,1fr) auto;row-gap:4px}
+  .row.head{display:none}
+  .row .c-per,.row .c-prazo,.row .c-resp{grid-column:2/4;display:flex;gap:6px;font-size:12.5px}
+  .cell-l{display:inline}
+  .row .c-st{grid-column:3;grid-row:1}
+  .two{grid-template-columns:1fr}
+  .formrow{grid-template-columns:1fr 1fr}
+  .brand h1{font-size:21px}
+}
+[hidden]{display:none!important}
+/* Contratos para Análise automático */
+.nx-list{margin-top:8px;border:1px solid var(--line);border-radius:4px;max-height:260px;overflow-y:auto}
+.nx-doc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:7px 10px;border-bottom:1px solid var(--line);font-size:13px}
+.nx-doc:last-child{border-bottom:0}
+.nx-doc a{grid-column:1;min-width:0;overflow-wrap:anywhere}
+.nx-doc .muted{grid-column:1;font-size:12px}
+.nx-doc .age{grid-column:2;grid-row:1/3;align-self:center;font-family:var(--f-mono);font-size:12px;padding:2px 6px;border-radius:3px;background:var(--panel2);color:var(--muted)}
+.nx-doc .age.alert{background:var(--alert-bg);color:var(--alert)} .nx-doc .age.late{background:var(--late-bg);color:var(--late)}
+/* Desempenho */
+.kpis.k1{grid-template-columns:1fr}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:16px}
+@media (min-width:1600px){.mgrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.mcard{display:flex;flex-direction:column;gap:10px;border-top:4px solid var(--line)}
+.mcard.ok{border-top-color:var(--ok)} .mcard.alert{border-top-color:var(--alert)} .mcard.late{border-top-color:var(--late)}
+.mhead{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.mhead h3{margin:0;font-family:var(--f-disp);font-size:17px;letter-spacing:.03em;text-transform:uppercase;line-height:1.2}
+.mbody{display:flex;align-items:flex-end;gap:16px}
+.mpct{font-family:var(--f-disp);font-weight:700;font-size:56px;line-height:.9;color:var(--muted)}
+.mpct.ok{color:var(--ok)} .mpct.alert{color:var(--alert)} .mpct.late{color:var(--late)}
+.mmeta{font-size:13px;padding-bottom:4px}
+.mbar{position:relative;height:12px;overflow:visible}
+.mbar i.late{background:var(--late)} .mbar i.alert{background:var(--alert)}
+.mtick{position:absolute;top:-4px;width:2px;height:20px;background:var(--ink);transform:translateX(-1px)}
+.mchips{display:flex;flex-wrap:wrap;gap:4px}
+.mchip{font-family:var(--f-mono);font-size:11.5px;padding:3px 7px;border-radius:3px;border:1px solid var(--line);background:var(--panel)}
+.mchip.noprazo{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.mchip.tarde{background:var(--alert-bg);color:var(--alert);border-color:var(--alert)}
+.mchip.falhou{background:var(--late-bg);color:var(--late);border-color:var(--late)}
+.mchip.andamento{background:var(--pend-bg);color:var(--pend);border-color:var(--pend)}
+.mchip.futuro{color:var(--muted)}
+.mlist{font-size:12.5px;display:flex;flex-direction:column;gap:3px}
+/* Layout para tela grande (TV / projetor) */
+.board{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;margin-top:16px;align-items:start}
+.board .side{position:sticky;top:12px}
+@media (max-width:1280px){.board{grid-template-columns:minmax(0,1fr)}.board .side{position:static}}
+.cron-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.cron-head h2{margin:0;font-size:18px;color:var(--ink)}
+.cron-period{font-family:var(--f-disp);font-weight:600;font-size:15px;letter-spacing:0;color:var(--muted)}
+.fsep{flex:1}
+.gt{font-size:14px}
+.gt thead th{padding:8px 2px}
+.gt thead th b{font-size:13px}
+.gt thead th span{font-size:11.5px}
+.gt .an{min-width:260px;max-width:320px;padding:10px 14px}
+.gt tbody .an b{font-size:15.5px}
+.gt tbody .an small{font-size:12.5px}
+.gt tbody tr:nth-child(even) .an{background:var(--panel2)}
+.gt.wk .gc{min-width:120px;height:72px}
+.gt.wk .gc .ck{width:26px;height:26px}
+.gt.wk .gc .ck svg{width:17px;height:17px}
+.gt.wk .gc .gl{font-size:10px;margin-top:5px}
+.gt.wk .gc .nxv{font-size:21px}
+.gt.mo .gc{height:58px}
+.gt thead th.tdc{box-shadow:inset 0 -3px 0 var(--band)}
+.gsum,.gsh{min-width:130px}
+.side .nx-msg{font-size:15px}
+.side .nx-flow span{font-size:10px}
+@media (min-width:1800px){body{zoom:1.12}}
+@media (min-width:2400px){body{zoom:1.35}}
+/* OPR: início do envio */
+.gflag{display:block;font-family:var(--f-disp);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--accent-txt);margin-bottom:3px}
+.gflag.end{color:var(--late)}
+.gflag.sm{font-size:9px;margin-bottom:1px}
+.gc.gini{box-shadow:inset 0 3px 0 var(--accent)}
+/* OPR */
+.ochk{display:flex;flex-direction:column;gap:2px;font-size:12.5px}
+.ochk label{display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.ochk label.on{color:var(--ok);font-weight:600}
+.ochk label.dis{color:var(--muted);cursor:not-allowed}
+.osel.set{background:var(--accent-soft);color:var(--ink);border-color:var(--accent)}
+.osel{border:1px solid var(--line);border-radius:4px;padding:4px 6px;font-weight:600}
+.osel.nao_iniciado{background:var(--panel);color:var(--muted)}
+.osel.andamento{background:var(--pend-bg);color:var(--pend);border-color:var(--pend)}
+.osel.pendente{background:var(--alert-bg);color:var(--alert);border-color:var(--alert)}
+.osel.concluido{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.orow td:first-child{box-shadow:inset 3px 0 0 transparent}
+.orow.late td:first-child{box-shadow:inset 3px 0 0 var(--late)} .orow.alert td:first-child{box-shadow:inset 3px 0 0 var(--alert)} .orow.ok td:first-child{box-shadow:inset 3px 0 0 var(--ok)}
+/* Trello */
+.krow.k6{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:760px){.krow.k6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.stack{display:flex;flex-direction:column;gap:16px}
+.syncline{font-size:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+.sync{font-weight:600;color:var(--muted)} .sync.ok{color:var(--ok)} .sync.bad{color:var(--alert)}
+.tl{display:inline-flex;align-items:center;gap:5px;font-size:12px;border:1px solid var(--line);border-radius:3px;padding:1px 6px;margin:1px 0;white-space:nowrap}
+.tl::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--lc)}
+.olink{color:var(--accent-txt);text-decoration-color:var(--accent);font-weight:600;text-decoration:none} .olink:hover{text-decoration:underline}
+.pill.na{background:var(--panel2);color:var(--muted)}
+.kpi:not(.ok):not(.pend):not(.alert):not(.late):not(.acc) b{color:var(--muted)}
+/* Grade atividades × dias */
+.gwrap{overflow-x:auto;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+table.gt{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+.gt th,.gt td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0;white-space:nowrap;background-clip:padding-box}
+.gt tr:last-child>*{border-bottom:0}
+.gt thead th{background:var(--panel2);font-family:var(--f-disp);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:6px 2px;text-align:center;font-weight:600}
+.gt thead th span{display:block}
+.gt thead th b{display:block;font-size:12px;color:var(--ink);font-weight:500}
+.gt thead th.tdc{background:var(--accent);color:var(--on-accent)}
+.gt thead th.tdc b{color:var(--on-accent)}
+.gt .an{position:sticky;left:0;z-index:2;background:var(--panel);min-width:240px;max-width:280px;padding:8px 12px;text-align:left;white-space:normal;border-right:2px solid var(--line)}
+.gt thead th.an{background:var(--panel2);z-index:3;text-align:left;padding-left:12px}
+.gt tbody .an{font-family:var(--f-body);text-transform:none;letter-spacing:0;color:var(--ink)}
+.gt tbody .an b{display:block;font-weight:600;font-size:14px;line-height:1.25}
+.gt tbody .an small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+.gt td.we{background:var(--panel2)}
+.gc{height:52px;text-align:center;vertical-align:middle;min-width:34px}
+.gt.wk .gc{min-width:108px;height:62px}
+.gc[data-row]{cursor:pointer}
+.gc[data-row]:hover{filter:brightness(.97)}
+.gc.m.ok{background:var(--ok-bg)} .gc.m.pend{background:var(--pend-bg)} .gc.m.alert{background:var(--alert-bg)} .gc.m.late{background:var(--late-bg)}
+.gc.m.ok .ck{border-color:var(--ok)} .gc.m.pend .ck{border-color:var(--pend)} .gc.m.alert .ck{border-color:var(--alert)} .gc.m.late .ck{border-color:var(--late)}
+.gc.m .ck{margin:0 auto}
+.gc.band .ck{margin:0 auto;opacity:.85}
+.gc.band .ck.sm{width:18px;height:18px}
+.gc.band.ok .ck{border-color:var(--ok)} .gc.band.pend .ck{border-color:var(--pend)} .gc.band.alert .ck{border-color:var(--alert)} .gc.band.late .ck{border-color:var(--late)} .gc.band.nao .ck{border-color:var(--line)}
+.gc .gl{display:block;font-family:var(--f-disp);font-size:9.5px;letter-spacing:.04em;font-weight:600;margin-top:4px}
+.gc.ok .gl,.gc.ok .nxv{color:var(--ok)} .gc.pend .gl,.gc.pend .nxv{color:var(--pend)} .gc.alert .gl,.gc.alert .nxv{color:var(--alert)} .gc.late .gl,.gc.late .nxv{color:var(--late)}
+.gc .nxv{font-family:var(--f-mono);font-weight:600;font-size:17px;display:block}
+.gc.band.ok{background:linear-gradient(transparent 38%,var(--ok-bg) 38%,var(--ok-bg) 62%,transparent 62%)}
+.gc.band.pend{background:linear-gradient(transparent 38%,var(--pend-bg) 38%,var(--pend-bg) 62%,transparent 62%)}
+.gc.band.alert{background:linear-gradient(transparent 38%,var(--alert-bg) 38%,var(--alert-bg) 62%,transparent 62%)}
+.gc.band.late{background:linear-gradient(transparent 38%,var(--late-bg) 38%,var(--late-bg) 62%,transparent 62%)}
+.gc.dim{opacity:.25}
+.gc.m.nao{background:var(--panel)} .gc.m.nao .ck{border-color:var(--line)} .gc.nao .gl,.gc.nao .nxv{color:var(--muted)}
+.gc.band.nao{background:linear-gradient(transparent 47%,var(--line) 47%,var(--line) 53%,transparent 53%)}
+.pill.nao{background:var(--panel);color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
+.pill.nao::before{background:transparent;box-shadow:inset 0 0 0 1.5px currentColor}
+.dots .nao{background:var(--panel);color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
+.legend .nao::before{box-shadow:inset 0 0 0 1px var(--muted)}
+.gc.dem{text-align:left;padding:0 12px;cursor:pointer}
+.gsum,.gsh{min-width:120px;padding:6px 12px!important;text-align:left}
+.gsum .bar{margin-top:4px}
+@media (max-width:760px){.gt .an{min-width:150px;max-width:170px;padding:6px 8px}.gt tbody .an b{font-size:13px}}
+@media (prefers-reduced-motion:no-preference){.row,.chip,.day{transition:background-color .15s}}
+
+/* Topo: Atividades do dia | Contratos para Análise lado a lado, mesmo tamanho */
+.top2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+.tcard{display:flex;flex-direction:column;margin:0;padding:12px 16px}
+.tcard h2{margin-bottom:8px;font-size:15px}
+.tcard .krow,.tcard .nx-flow{display:grid;gap:8px;margin:0;flex:1}
+.tcard .krow{grid-template-columns:repeat(5,minmax(0,1fr))}
+.tcard .nx-flow{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tcard .kpi,.tcard .nx-flow div{background:var(--panel2);border:0;border-top:3px solid var(--line);border-radius:8px;padding:7px 6px 6px;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-width:0}
+.tcard .kpi b,.tcard .nx-flow b{font-family:var(--f-disp);font-weight:700;font-size:26px;line-height:1}
+.tcard .kpi span,.tcard .nx-flow span{font-family:var(--f-disp);font-size:9.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);line-height:1.2}
+.tcard .kpi.acc{border-top-color:var(--accent)} .tcard .kpi.ok{border-top-color:var(--ok)} .tcard .kpi.pend{border-top-color:var(--pend)} .tcard .kpi.late{border-top-color:var(--late)} .tcard .kpi.alert{border-top-color:var(--alert)}
+.tcard .nx-flow div{border-top-color:var(--ink)}
+.tcard .nx-flow .rest{border-top-color:var(--late)} .tcard .nx-flow .rest.zero{border-top-color:var(--ok)}
+.tcard .bar,.tcard .nx-msg{margin-top:8px}
+.tcard .bar{height:8px;border-radius:5px;border:0;margin-top:19px;margin-bottom:9px}
+.tcard .nx-msg{padding:0 10px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:11.5px;letter-spacing:.05em}
+.board1{margin-top:16px}
+@media (max-width:1100px){.top2{grid-template-columns:1fr}}
+@media (max-width:760px){.tcard .krow{grid-template-columns:repeat(3,minmax(0,1fr))}.tcard .nx-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.tcard .kpi b,.tcard .nx-flow b{font-size:22px}}
+.thsub{display:block;font-size:9.5px;font-weight:500;letter-spacing:.04em;color:var(--muted);text-transform:none;margin-top:1px}
+.thmg{text-align:right;width:1%;white-space:nowrap;line-height:1.2}
+.tdmg{width:1%;font-size:13px}
+/* Viabilidades em andamento (azul) */
+:root{--info:#1d4ed8;--info-bg:#dbeafe}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--info:#7aa2ff;--info-bg:#16233f}}
+:root[data-theme="dark"]{--info:#7aa2ff;--info-bg:#16233f}
+.gc.prog{background:var(--info-bg)}
+.gc.prog .ck{border-color:var(--info);box-shadow:0 0 0 2px color-mix(in srgb,var(--info) 25%,transparent)}
+.gc.prog .ck.on{background:var(--info);border-color:var(--info);color:#fff}
+.gc.prog .gl{color:var(--info);font-size:9px;letter-spacing:.04em;text-transform:uppercase;font-weight:600}
+</style>
+
+<header class="band">
+  <div class="wrap">
+    <div class="brand"><span class="eyebrow">Engenharia, Planejamento e Controle</span><h1>ROTINAS ADMINISTRATIVAS</h1></div>
+    <div class="clock"><span class="d" id="clk-d"></span><span class="t" id="clk-t"></span></div>
+    <nav class="tabs" role="tablist" id="tabs">
+      <button role="tab" data-tab="painel" aria-selected="true">Painel</button>
+      <button role="tab" data-tab="desempenho" aria-selected="false">Desempenho</button>
+      <button role="tab" data-tab="historico" aria-selected="false">Histórico</button>
+      <button role="tab" data-tab="obras" aria-selected="false">Viabilidades</button>
+      <button role="tab" data-tab="config" aria-selected="false">Configuração</button>
+    </nav>
+  </div>
+</header>
+<main><div class="wrap" id="view"><div class="empty">Carregando rotinas…</div></div></main>
+<div id="sheet-root"></div>
+
+<script>window.ROTINAS_SEED={"atividades/faturamento-diario": {"nome": "Faturamento diário", "periodicidade": "diaria", "tipo": "Faturamento", "responsavel": "Larissa Nogueira", "ordem": 1, "ativo": true, "config": {"alertaDias": 0}}, "atividades/previsao-faturamento": {"nome": "Previsão de Faturamento", "periodicidade": "semanal", "tipo": "Faturamento", "responsavel": "Larissa Nogueira", "ordem": 2, "ativo": true, "config": {"diaSemana": 5}}, "atividades/sanagement": {"nome": "Relatório de Produtividade Sanagement", "periodicidade": "semanal", "tipo": "Produção", "responsavel": "Vinícius Prado", "ordem": 3, "ativo": true, "config": {"diaSemana": 1}}, "atividades/netlex": {"nome": "Contratos para Análise", "periodicidade": "netlex", "tipo": "Contratos", "responsavel": "Thiago Rezende", "ordem": 4, "ativo": true, "config": {"meta": 3}}, "atividades/folha-analitica": {"nome": "Levantamento de Mão de Obra (Folha Analítica)", "periodicidade": "mensal_du", "tipo": "Recursos humanos", "responsavel": "Juliana Teixeira", "ordem": 5, "ativo": true, "config": {"diaUtil": 5}}, "atividades/previsto-realizado": {"nome": "Previsto x Realizado", "periodicidade": "mensal_janela", "tipo": "Custos", "responsavel": "Juliana Teixeira", "ordem": 6, "ativo": true, "config": {"janelaIni": 1, "janelaFim": 10, "alertaDias": 2}}, "atividades/viabilidades": {"nome": "Viabilidades", "periodicidade": "mensal_dia", "tipo": "Custos", "responsavel": "Beatriz Campos", "ordem": 7, "ativo": true, "config": {"diaVenc": 5, "alertaDias": 3}}, "atividades/opr": {"nome": "OPR / Avanço Físico", "periodicidade": "mensal_dia", "tipo": "Planejamento", "responsavel": "Thiago Rezende", "ordem": 8, "ativo": true, "config": {"diaVenc": 20, "alertaDias": 3}}, "atividades/alerta-criticidade": {"nome": "Alerta de Criticidade", "periodicidade": "mensal_dia", "tipo": "Planejamento", "responsavel": "Vinícius Prado", "ordem": 9, "ativo": true, "config": {"diaVenc": 20, "alertaDias": 3}}, "atividades/painel-dre": {"nome": "Painel de Resultado das Obras (DRE)", "periodicidade": "mensal_janela", "tipo": "Resultado", "responsavel": "Thiago Rezende", "ordem": 10, "ativo": true, "config": {"janelaIni": 10, "janelaFim": 20, "alertaDias": 2}}, "config/geral": {"inicio": "2026-09-01", "fimDeSemana": false, "horaAlerta": "16:00", "feriados": ["2026-09-07", "2026-10-12", "2026-11-02", "2026-11-15", "2026-11-20", "2026-12-25", "2027-01-01"]}, "config/obras": {"lista": [{"id": "obra-01", "nome": "Obra 01", "gestor": "Bruno Tavares", "margem": 9.24}, {"id": "obra-02", "nome": "Obra 02", "gestor": "Bruno Tavares", "margem": 7.51}, {"id": "obra-03", "nome": "Obra 03", "gestor": "Bruno Tavares", "margem": 12.51}, {"id": "obra-04", "nome": "Obra 04", "gestor": "Bruno Tavares", "margem": 6.72}, {"id": "obra-05", "nome": "Obra 05", "gestor": "Bruno Tavares", "margem": 11.36}, {"id": "obra-06", "nome": "Obra 06", "gestor": "Felipe Moraes", "margem": 9.66}, {"id": "obra-07", "nome": "Obra 07", "gestor": "Felipe Moraes", "margem": 6.58}, {"id": "obra-08", "nome": "Obra 08", "gestor": "Felipe Moraes", "margem": 11.07}, {"id": "obra-09", "nome": "Obra 09", "gestor": "Camila Duarte", "margem": 6.37}, {"id": "obra-10", "nome": "Obra 10", "gestor": "Camila Duarte", "margem": 10.34}, {"id": "obra-11", "nome": "Obra 11", "gestor": "Camila Duarte", "margem": 6.7}, {"id": "obra-12", "nome": "Obra 12", "gestor": "Camila Duarte", "margem": 6.91}, {"id": "obra-13", "nome": "Obra 13", "gestor": "Camila Duarte", "margem": 10.25}, {"id": "obra-14", "nome": "Obra 14", "gestor": "Diego Fontes", "margem": 14.27}, {"id": "obra-15", "nome": "Obra 15", "gestor": "Diego Fontes", "margem": 7.24}, {"id": "obra-16", "nome": "Obra 16", "gestor": "Diego Fontes", "margem": 8.23}, {"id": "obra-17", "nome": "Obra 17", "gestor": "Diego Fontes", "margem": 12.27}, {"id": "obra-18", "nome": "Obra 18", "gestor": "Lucas Andrade", "margem": 15.48}, {"id": "obra-19", "nome": "Obra 19", "gestor": "Lucas Andrade", "margem": 11.77}, {"id": "obra-20", "nome": "Obra 20", "gestor": "Lucas Andrade", "margem": 9.97}, {"id": "obra-21", "nome": "Obra 21", "gestor": "Lucas Andrade", "margem": 15.76}, {"id": "obra-22", "nome": "Obra 22", "gestor": "Lucas Andrade", "margem": 6.47}, {"id": "obra-23", "nome": "Obra 23", "gestor": "Renato Paiva", "margem": 14.58}, {"id": "obra-24", "nome": "Obra 24", "gestor": "", "margem": 8.9}, {"id": "obra-25", "nome": "Obra 25", "gestor": "", "margem": 7.44}], "atualizadoEm": "2026-11-03T12:00:00Z"}, "meses/2026-09/exec/faturamento-diario__2026-09-01": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-09-01", "prazo": "2026-09-01", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-09-01", "atualizadoEm": "2026-11-27T17:26:53.072Z"}, "meses/2026-09/exec/faturamento-diario__2026-09-02": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-09-02", "prazo": "2026-09-02", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-09-02", "atualizadoEm": "2026-11-27T17:26:53.079Z"}, "meses/2026-09/exec/faturamento-diario__2026-09-03": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-09-03", "prazo": "2026-09-03", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-09-03", "atualizadoEm": "2026-11-27T17:26:53.082Z"}, "meses/2026-09/exec/faturamento-diario__2026-09-04": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-09-04", "prazo": "2026-09-04", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-09-04", "atualizadoEm": "2026-11-27T17:26:53.085Z"}, "meses/2026-09/exec/faturamento-diario__2026-09-08": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-09-08", "prazo": "2026-09-08", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-09-08", "atualizadoEm": "2026-11-27T17:26:53.087Z"}, "meses/2026-09/exec/faturamento-diario__2026-09-09": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-09-09", "prazo": "2026-09-09", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-09-09", "atualizadoEm": "2026-11-27T17:26:53.090Z"}, "meses/2026-09/exec/faturamento-diario__2026-09-10": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-09-10", "prazo": "2026-09-10", "resp": "Larissa Nogueira", "estado": "andamento", "concluidoEm": null, "atualizadoEm": "2026-11-27T17:26:53.092Z"}, "meses/2026-09/exec/faturamento-diario__2026-09-11": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-09-11", "prazo": "2026-09-11", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-09-11", "atualizadoEm": "2026-11-27T17:26:53.095Z"}, "meses/2026-09/exec/faturamento-diario__2026-09-14": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-09-14", "prazo": "2026-09-14", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-09-14", "atualizadoEm": "2026-11-27T17:26:53.097Z"}, "meses/2026-09/exec/faturamento-diario__2026-09-15": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-09-15", "prazo": "2026-09-15", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-09-15", "atualizadoEm": "2026-11-27T17:26:53.100Z"}, "meses/2026-09/exec/faturamento-diario__2026-09-16": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-09-16", "prazo": "2026-09-16", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-09-16", "atualizadoEm": "2026-11-27T17:26:53.102Z"}, "meses/2026-09/exec/faturamento-diario__2026-09-17": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-09-17", "prazo": "2026-09-17", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-09-17", "atualizadoEm": "2026-11-27T17:26:53.105Z"}, "meses/2026-09/exec/faturamento-diario__2026-09-18": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-09-18", "prazo": "2026-09-18", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-09-18", "atualizadoEm": "2026-11-27T17:26:53.108Z"}, "meses/2026-09/exec/faturamento-diario__2026-09-21": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-09-21", "prazo": "2026-09-21", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-09-21", "atualizadoEm": "2026-11-27T17:26:53.111Z"}, "meses/2026-09/exec/faturamento-diario__2026-09-22": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-09-22", "prazo": "2026-09-22", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-09-22", "atualizadoEm": "2026-11-27T17:26:53.112Z"}, "meses/2026-09/exec/faturamento-diario__2026-09-23": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-09-23", "prazo": "2026-09-23", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-09-23", "atualizadoEm": "2026-11-27T17:26:53.115Z"}, "meses/2026-09/exec/faturamento-diario__2026-09-24": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-09-24", "prazo": "2026-09-24", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-09-24", "atualizadoEm": "2026-11-27T17:26:53.117Z"}, "meses/2026-09/exec/faturamento-diario__2026-09-25": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-09-25", "prazo": "2026-09-25", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-09-25", "atualizadoEm": "2026-11-27T17:26:53.119Z"}, "meses/2026-09/exec/faturamento-diario__2026-09-28": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-09-28", "prazo": "2026-09-28", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-09-28", "atualizadoEm": "2026-11-27T17:26:53.121Z"}, "meses/2026-09/exec/faturamento-diario__2026-09-29": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-09-29", "prazo": "2026-09-29", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-09-29", "atualizadoEm": "2026-11-27T17:26:53.123Z"}, "meses/2026-09/exec/faturamento-diario__2026-09-30": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-09-30", "prazo": "2026-09-30", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-09-30", "atualizadoEm": "2026-11-27T17:26:53.125Z"}, "meses/2026-10/exec/faturamento-diario__2026-10-01": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-10-01", "prazo": "2026-10-01", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-10-01", "atualizadoEm": "2026-11-27T17:26:53.127Z"}, "meses/2026-10/exec/faturamento-diario__2026-10-02": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-10-02", "prazo": "2026-10-02", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-10-02", "atualizadoEm": "2026-11-27T17:26:53.129Z"}, "meses/2026-10/exec/faturamento-diario__2026-10-05": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-10-05", "prazo": "2026-10-05", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-10-05", "atualizadoEm": "2026-11-27T17:26:53.131Z"}, "meses/2026-10/exec/faturamento-diario__2026-10-06": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-10-06", "prazo": "2026-10-06", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-10-06", "atualizadoEm": "2026-11-27T17:26:53.133Z"}, "meses/2026-10/exec/faturamento-diario__2026-10-07": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-10-07", "prazo": "2026-10-07", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-10-07", "atualizadoEm": "2026-11-27T17:26:53.134Z"}, "meses/2026-10/exec/faturamento-diario__2026-10-08": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-10-08", "prazo": "2026-10-08", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-10-08", "atualizadoEm": "2026-11-27T17:26:53.136Z"}, "meses/2026-10/exec/faturamento-diario__2026-10-09": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-10-09", "prazo": "2026-10-09", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-10-09", "atualizadoEm": "2026-11-27T17:26:53.138Z"}, "meses/2026-10/exec/faturamento-diario__2026-10-13": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-10-13", "prazo": "2026-10-13", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-10-13", "atualizadoEm": "2026-11-27T17:26:53.140Z"}, "meses/2026-10/exec/faturamento-diario__2026-10-14": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-10-14", "prazo": "2026-10-14", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-10-14", "atualizadoEm": "2026-11-27T17:26:53.141Z"}, "meses/2026-10/exec/faturamento-diario__2026-10-15": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-10-15", "prazo": "2026-10-15", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-10-15", "atualizadoEm": "2026-11-27T17:26:53.143Z"}, "meses/2026-10/exec/faturamento-diario__2026-10-16": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-10-16", "prazo": "2026-10-16", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-10-16", "atualizadoEm": "2026-11-27T17:26:53.145Z"}, "meses/2026-10/exec/faturamento-diario__2026-10-19": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-10-19", "prazo": "2026-10-19", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-10-19", "atualizadoEm": "2026-11-27T17:26:53.146Z"}, "meses/2026-10/exec/faturamento-diario__2026-10-20": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-10-20", "prazo": "2026-10-20", "resp": "Larissa Nogueira", "estado": "andamento", "concluidoEm": null, "atualizadoEm": "2026-11-27T17:26:53.148Z"}, "meses/2026-10/exec/faturamento-diario__2026-10-21": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-10-21", "prazo": "2026-10-21", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-10-21", "atualizadoEm": "2026-11-27T17:26:53.150Z"}, "meses/2026-10/exec/faturamento-diario__2026-10-22": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-10-22", "prazo": "2026-10-22", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-10-22", "atualizadoEm": "2026-11-27T17:26:53.152Z"}, "meses/2026-10/exec/faturamento-diario__2026-10-23": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-10-23", "prazo": "2026-10-23", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-10-23", "atualizadoEm": "2026-11-27T17:26:53.154Z"}, "meses/2026-10/exec/faturamento-diario__2026-10-26": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-10-26", "prazo": "2026-10-26", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-10-26", "atualizadoEm": "2026-11-27T17:26:53.155Z"}, "meses/2026-10/exec/faturamento-diario__2026-10-27": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-10-27", "prazo": "2026-10-27", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-10-27", "atualizadoEm": "2026-11-27T17:26:53.158Z"}, "meses/2026-10/exec/faturamento-diario__2026-10-28": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-10-28", "prazo": "2026-10-28", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-10-28", "atualizadoEm": "2026-11-27T17:26:53.159Z"}, "meses/2026-10/exec/faturamento-diario__2026-10-29": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-10-29", "prazo": "2026-10-29", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-10-29", "atualizadoEm": "2026-11-27T17:26:53.161Z"}, "meses/2026-10/exec/faturamento-diario__2026-10-30": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-10-30", "prazo": "2026-10-30", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-10-30", "atualizadoEm": "2026-11-27T17:26:53.163Z"}, "meses/2026-11/exec/faturamento-diario__2026-11-03": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-11-03", "prazo": "2026-11-03", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-11-03", "atualizadoEm": "2026-11-27T17:26:53.165Z"}, "meses/2026-11/exec/faturamento-diario__2026-11-04": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-11-04", "prazo": "2026-11-04", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-11-04", "atualizadoEm": "2026-11-27T17:26:53.167Z"}, "meses/2026-11/exec/faturamento-diario__2026-11-05": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-11-05", "prazo": "2026-11-05", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-11-05", "atualizadoEm": "2026-11-27T17:26:53.169Z"}, "meses/2026-11/exec/faturamento-diario__2026-11-06": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-11-06", "prazo": "2026-11-06", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-11-06", "atualizadoEm": "2026-11-27T17:26:53.171Z"}, "meses/2026-11/exec/faturamento-diario__2026-11-09": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-11-09", "prazo": "2026-11-09", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-11-09", "atualizadoEm": "2026-11-27T17:26:53.173Z"}, "meses/2026-11/exec/faturamento-diario__2026-11-10": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-11-10", "prazo": "2026-11-10", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-11-10", "atualizadoEm": "2026-11-27T17:26:53.174Z"}, "meses/2026-11/exec/faturamento-diario__2026-11-11": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-11-11", "prazo": "2026-11-11", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-11-11", "atualizadoEm": "2026-11-27T17:26:53.176Z"}, "meses/2026-11/exec/faturamento-diario__2026-11-12": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-11-12", "prazo": "2026-11-12", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-11-12", "atualizadoEm": "2026-11-27T17:26:53.178Z"}, "meses/2026-11/exec/faturamento-diario__2026-11-13": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-11-13", "prazo": "2026-11-13", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-11-13", "atualizadoEm": "2026-11-27T17:26:53.179Z"}, "meses/2026-11/exec/faturamento-diario__2026-11-16": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-11-16", "prazo": "2026-11-16", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-11-16", "atualizadoEm": "2026-11-27T17:26:53.181Z"}, "meses/2026-11/exec/faturamento-diario__2026-11-17": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-11-17", "prazo": "2026-11-17", "resp": "Larissa Nogueira", "estado": "andamento", "concluidoEm": null, "atualizadoEm": "2026-11-27T17:26:53.183Z"}, "meses/2026-11/exec/faturamento-diario__2026-11-18": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-11-18", "prazo": "2026-11-18", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-11-18", "atualizadoEm": "2026-11-27T17:26:53.184Z"}, "meses/2026-11/exec/faturamento-diario__2026-11-19": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-11-19", "prazo": "2026-11-19", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-11-19", "atualizadoEm": "2026-11-27T17:26:53.186Z"}, "meses/2026-11/exec/faturamento-diario__2026-11-23": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-11-23", "prazo": "2026-11-23", "resp": "Larissa Nogueira", "estado": "andamento", "concluidoEm": null, "atualizadoEm": "2026-11-27T17:26:53.188Z"}, "meses/2026-11/exec/faturamento-diario__2026-11-24": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-11-24", "prazo": "2026-11-24", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-11-24", "atualizadoEm": "2026-11-27T17:26:53.189Z"}, "meses/2026-11/exec/faturamento-diario__2026-11-25": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-11-25", "prazo": "2026-11-25", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-11-25", "atualizadoEm": "2026-11-27T17:26:53.193Z"}, "meses/2026-11/exec/faturamento-diario__2026-11-26": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-11-26", "prazo": "2026-11-26", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-11-26", "atualizadoEm": "2026-11-27T17:26:53.195Z"}, "meses/2026-11/exec/faturamento-diario__2026-11-27": {"atividadeId": "faturamento-diario", "atividade": "Faturamento diário", "ref": "2026-11-27", "prazo": "2026-11-27", "resp": "Larissa Nogueira", "estado": "andamento", "concluidoEm": null, "atualizadoEm": "2026-11-27T17:26:53.197Z"}, "meses/2026-09/exec/previsao-faturamento__2026-09-04": {"atividadeId": "previsao-faturamento", "atividade": "Previsão de Faturamento", "ref": "2026-09-04", "prazo": "2026-09-04", "resp": "Larissa Nogueira", "estado": "andamento", "concluidoEm": null, "atualizadoEm": "2026-11-27T17:26:53.198Z"}, "meses/2026-09/exec/previsao-faturamento__2026-09-11": {"atividadeId": "previsao-faturamento", "atividade": "Previsão de Faturamento", "ref": "2026-09-11", "prazo": "2026-09-11", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-09-11", "atualizadoEm": "2026-11-27T17:26:53.200Z"}, "meses/2026-09/exec/previsao-faturamento__2026-09-18": {"atividadeId": "previsao-faturamento", "atividade": "Previsão de Faturamento", "ref": "2026-09-18", "prazo": "2026-09-18", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-09-18", "atualizadoEm": "2026-11-27T17:26:53.201Z"}, "meses/2026-09/exec/previsao-faturamento__2026-09-25": {"atividadeId": "previsao-faturamento", "atividade": "Previsão de Faturamento", "ref": "2026-09-25", "prazo": "2026-09-25", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-09-25", "atualizadoEm": "2026-11-27T17:26:53.203Z"}, "meses/2026-10/exec/previsao-faturamento__2026-10-02": {"atividadeId": "previsao-faturamento", "atividade": "Previsão de Faturamento", "ref": "2026-10-02", "prazo": "2026-10-02", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-10-02", "atualizadoEm": "2026-11-27T17:26:53.204Z"}, "meses/2026-10/exec/previsao-faturamento__2026-10-09": {"atividadeId": "previsao-faturamento", "atividade": "Previsão de Faturamento", "ref": "2026-10-09", "prazo": "2026-10-09", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-10-09", "atualizadoEm": "2026-11-27T17:26:53.206Z"}, "meses/2026-10/exec/previsao-faturamento__2026-10-16": {"atividadeId": "previsao-faturamento", "atividade": "Previsão de Faturamento", "ref": "2026-10-16", "prazo": "2026-10-16", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-10-16", "atualizadoEm": "2026-11-27T17:26:53.208Z"}, "meses/2026-10/exec/previsao-faturamento__2026-10-23": {"atividadeId": "previsao-faturamento", "atividade": "Previsão de Faturamento", "ref": "2026-10-23", "prazo": "2026-10-23", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-10-23", "atualizadoEm": "2026-11-27T17:26:53.210Z"}, "meses/2026-10/exec/previsao-faturamento__2026-10-30": {"atividadeId": "previsao-faturamento", "atividade": "Previsão de Faturamento", "ref": "2026-10-30", "prazo": "2026-10-30", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-10-30", "atualizadoEm": "2026-11-27T17:26:53.211Z"}, "meses/2026-11/exec/previsao-faturamento__2026-11-06": {"atividadeId": "previsao-faturamento", "atividade": "Previsão de Faturamento", "ref": "2026-11-06", "prazo": "2026-11-06", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-11-06", "atualizadoEm": "2026-11-27T17:26:53.213Z"}, "meses/2026-11/exec/previsao-faturamento__2026-11-13": {"atividadeId": "previsao-faturamento", "atividade": "Previsão de Faturamento", "ref": "2026-11-13", "prazo": "2026-11-13", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-11-13", "atualizadoEm": "2026-11-27T17:26:53.215Z"}, "meses/2026-11/exec/previsao-faturamento__2026-11-20": {"atividadeId": "previsao-faturamento", "atividade": "Previsão de Faturamento", "ref": "2026-11-20", "prazo": "2026-11-23", "resp": "Larissa Nogueira", "estado": "ok", "concluidoEm": "2026-11-23", "atualizadoEm": "2026-11-27T17:26:53.216Z"}, "meses/2026-11/exec/previsao-faturamento__2026-11-27": {"atividadeId": "previsao-faturamento", "atividade": "Previsão de Faturamento", "ref": "2026-11-27", "prazo": "2026-11-27", "resp": "Larissa Nogueira", "estado": "andamento", "concluidoEm": null, "atualizadoEm": "2026-11-27T17:26:53.218Z"}, "meses/2026-09/exec/sanagement__2026-09-07": {"atividadeId": "sanagement", "atividade": "Relatório de Produtividade Sanagement", "ref": "2026-09-07", "prazo": "2026-09-08", "resp": "Vinícius Prado", "estado": "ok", "concluidoEm": "2026-09-08", "atualizadoEm": "2026-11-27T17:26:53.220Z"}, "meses/2026-09/exec/sanagement__2026-09-14": {"atividadeId": "sanagement", "atividade": "Relatório de Produtividade Sanagement", "ref": "2026-09-14", "prazo": "2026-09-14", "resp": "Vinícius Prado", "estado": "ok", "concluidoEm": "2026-09-14", "atualizadoEm": "2026-11-27T17:26:53.221Z"}, "meses/2026-09/exec/sanagement__2026-09-21": {"atividadeId": "sanagement", "atividade": "Relatório de Produtividade Sanagement", "ref": "2026-09-21", "prazo": "2026-09-21", "resp": "Vinícius Prado", "estado": "ok", "concluidoEm": "2026-09-21", "atualizadoEm": "2026-11-27T17:26:53.223Z"}, "meses/2026-09/exec/sanagement__2026-09-28": {"atividadeId": "sanagement", "atividade": "Relatório de Produtividade Sanagement", "ref": "2026-09-28", "prazo": "2026-09-28", "resp": "Vinícius Prado", "estado": "ok", "concluidoEm": "2026-09-28", "atualizadoEm": "2026-11-27T17:26:53.225Z"}, "meses/2026-10/exec/sanagement__2026-10-05": {"atividadeId": "sanagement", "atividade": "Relatório de Produtividade Sanagement", "ref": "2026-10-05", "prazo": "2026-10-05", "resp": "Vinícius Prado", "estado": "ok", "concluidoEm": "2026-10-05", "atualizadoEm": "2026-11-27T17:26:53.226Z"}, "meses/2026-10/exec/sanagement__2026-10-12": {"atividadeId": "sanagement", "atividade": "Relatório de Produtividade Sanagement", "ref": "2026-10-12", "prazo": "2026-10-13", "resp": "Vinícius Prado", "estado": "andamento", "concluidoEm": null, "atualizadoEm": "2026-11-27T17:26:53.228Z"}, "meses/2026-10/exec/sanagement__2026-10-19": {"atividadeId": "sanagement", "atividade": "Relatório de Produtividade Sanagement", "ref": "2026-10-19", "prazo": "2026-10-19", "resp": "Vinícius Prado", "estado": "ok", "concluidoEm": "2026-10-19", "atualizadoEm": "2026-11-27T17:26:53.229Z"}, "meses/2026-10/exec/sanagement__2026-10-26": {"atividadeId": "sanagement", "atividade": "Relatório de Produtividade Sanagement", "ref": "2026-10-26", "prazo": "2026-10-26", "resp": "Vinícius Prado", "estado": "ok", "concluidoEm": "2026-10-26", "atualizadoEm": "2026-11-27T17:26:53.231Z"}, "meses/2026-11/exec/sanagement__2026-11-02": {"atividadeId": "sanagement", "atividade": "Relatório de Produtividade Sanagement", "ref": "2026-11-02", "prazo": "2026-11-03", "resp": "Vinícius Prado", "estado": "ok", "concluidoEm": "2026-11-03", "atualizadoEm": "2026-11-27T17:26:53.233Z"}, "meses/2026-11/exec/sanagement__2026-11-09": {"atividadeId": "sanagement", "atividade": "Relatório de Produtividade Sanagement", "ref": "2026-11-09", "prazo": "2026-11-09", "resp": "Vinícius Prado", "estado": "ok", "concluidoEm": "2026-11-09", "atualizadoEm": "2026-11-27T17:26:53.235Z"}, "meses/2026-11/exec/sanagement__2026-11-16": {"atividadeId": "sanagement", "atividade": "Relatório de Produtividade Sanagement", "ref": "2026-11-16", "prazo": "2026-11-16", "resp": "Vinícius Prado", "estado": "ok", "concluidoEm": "2026-11-16", "atualizadoEm": "2026-11-27T17:26:53.236Z"}, "meses/2026-11/exec/sanagement__2026-11-23": {"atividadeId": "sanagement", "atividade": "Relatório de Produtividade Sanagement", "ref": "2026-11-23", "prazo": "2026-11-23", "resp": "Vinícius Prado", "estado": "ok", "concluidoEm": "2026-11-23", "atualizadoEm": "2026-11-27T17:26:53.238Z"}, "meses/2026-09/exec/folha-analitica__2026-09-01": {"atividadeId": "folha-analitica", "atividade": "Levantamento de Mão de Obra (Folha Analítica)", "ref": "2026-09-01", "prazo": "2026-09-08", "resp": "Juliana Teixeira", "estado": "ok", "concluidoEm": "2026-09-08", "atualizadoEm": "2026-11-27T17:26:53.240Z"}, "meses/2026-10/exec/folha-analitica__2026-10-01": {"atividadeId": "folha-analitica", "atividade": "Levantamento de Mão de Obra (Folha Analítica)", "ref": "2026-10-01", "prazo": "2026-10-07", "resp": "Juliana Teixeira", "estado": "ok", "concluidoEm": "2026-10-07", "atualizadoEm": "2026-11-27T17:26:53.241Z"}, "meses/2026-11/exec/folha-analitica__2026-11-01": {"atividadeId": "folha-analitica", "atividade": "Levantamento de Mão de Obra (Folha Analítica)", "ref": "2026-11-01", "prazo": "2026-11-09", "resp": "Juliana Teixeira", "estado": "ok", "concluidoEm": "2026-11-09", "atualizadoEm": "2026-11-27T17:26:53.243Z"}, "meses/2026-09/exec/previsto-realizado__2026-09-01": {"atividadeId": "previsto-realizado", "atividade": "Previsto x Realizado", "ref": "2026-09-01", "prazo": "2026-09-10", "resp": "Juliana Teixeira", "estado": "andamento", "concluidoEm": null, "atualizadoEm": "2026-11-27T17:26:53.245Z"}, "meses/2026-10/exec/previsto-realizado__2026-10-01": {"atividadeId": "previsto-realizado", "atividade": "Previsto x Realizado", "ref": "2026-10-01", "prazo": "2026-10-10", "resp": "Juliana Teixeira", "estado": "ok", "concluidoEm": "2026-10-10", "atualizadoEm": "2026-11-27T17:26:53.246Z"}, "meses/2026-11/exec/previsto-realizado__2026-11-01": {"atividadeId": "previsto-realizado", "atividade": "Previsto x Realizado", "ref": "2026-11-01", "prazo": "2026-11-10", "resp": "Juliana Teixeira", "estado": "ok", "concluidoEm": "2026-11-01", "atualizadoEm": "2026-11-27T17:26:53.248Z"}, "meses/2026-09/exec/viabilidades__2026-09-01": {"atividadeId": "viabilidades", "atividade": "Viabilidades", "ref": "2026-09-01", "prazo": "2026-09-05", "resp": "Beatriz Campos", "estado": "ok", "concluidoEm": "2026-09-01", "atualizadoEm": "2026-11-27T17:26:53.249Z"}, "meses/2026-10/exec/viabilidades__2026-10-01": {"atividadeId": "viabilidades", "atividade": "Viabilidades", "ref": "2026-10-01", "prazo": "2026-10-05", "resp": "Beatriz Campos", "estado": "ok", "concluidoEm": "2026-10-01", "atualizadoEm": "2026-11-27T17:26:53.251Z"}, "meses/2026-11/exec/viabilidades__2026-11-01": {"atividadeId": "viabilidades", "atividade": "Viabilidades", "ref": "2026-11-01", "prazo": "2026-11-05", "resp": "Beatriz Campos", "estado": "ok", "concluidoEm": "2026-11-05", "atualizadoEm": "2026-11-27T17:26:53.253Z"}, "meses/2026-09/exec/opr__2026-09-01": {"atividadeId": "opr", "atividade": "OPR / Avanço Físico", "ref": "2026-09-01", "prazo": "2026-09-20", "resp": "Thiago Rezende", "estado": "ok", "concluidoEm": "2026-09-01", "atualizadoEm": "2026-11-27T17:26:53.254Z"}, "meses/2026-10/exec/opr__2026-10-01": {"atividadeId": "opr", "atividade": "OPR / Avanço Físico", "ref": "2026-10-01", "prazo": "2026-10-20", "resp": "Thiago Rezende", "estado": "ok", "concluidoEm": "2026-10-20", "atualizadoEm": "2026-11-27T17:26:53.256Z"}, "meses/2026-11/exec/opr__2026-11-01": {"atividadeId": "opr", "atividade": "OPR / Avanço Físico", "ref": "2026-11-01", "prazo": "2026-11-20", "resp": "Thiago Rezende", "estado": "ok", "concluidoEm": "2026-11-20", "atualizadoEm": "2026-11-27T17:26:53.258Z"}, "meses/2026-09/exec/alerta-criticidade__2026-09-01": {"atividadeId": "alerta-criticidade", "atividade": "Alerta de Criticidade", "ref": "2026-09-01", "prazo": "2026-09-20", "resp": "Vinícius Prado", "estado": "ok", "concluidoEm": "2026-09-20", "atualizadoEm": "2026-11-27T17:26:53.259Z"}, "meses/2026-10/exec/alerta-criticidade__2026-10-01": {"atividadeId": "alerta-criticidade", "atividade": "Alerta de Criticidade", "ref": "2026-10-01", "prazo": "2026-10-20", "resp": "Vinícius Prado", "estado": "ok", "concluidoEm": "2026-10-20", "atualizadoEm": "2026-11-27T17:26:53.261Z"}, "meses/2026-11/exec/alerta-criticidade__2026-11-01": {"atividadeId": "alerta-criticidade", "atividade": "Alerta de Criticidade", "ref": "2026-11-01", "prazo": "2026-11-20", "resp": "Vinícius Prado", "estado": "ok", "concluidoEm": "2026-11-20", "atualizadoEm": "2026-11-27T17:26:53.262Z"}, "meses/2026-09/exec/painel-dre__2026-09-01": {"atividadeId": "painel-dre", "atividade": "Painel de Resultado das Obras (DRE)", "ref": "2026-09-01", "prazo": "2026-09-20", "resp": "Thiago Rezende", "estado": "ok", "concluidoEm": "2026-09-20", "atualizadoEm": "2026-11-27T17:26:53.264Z"}, "meses/2026-10/exec/painel-dre__2026-10-01": {"atividadeId": "painel-dre", "atividade": "Painel de Resultado das Obras (DRE)", "ref": "2026-10-01", "prazo": "2026-10-20", "resp": "Thiago Rezende", "estado": "ok", "concluidoEm": "2026-10-20", "atualizadoEm": "2026-11-27T17:26:53.265Z"}, "meses/2026-11/exec/painel-dre__2026-11-01": {"atividadeId": "painel-dre", "atividade": "Painel de Resultado das Obras (DRE)", "ref": "2026-11-01", "prazo": "2026-11-20", "resp": "Thiago Rezende", "estado": "ok", "concluidoEm": "2026-11-20", "atualizadoEm": "2026-11-27T17:26:53.267Z"}, "meses/2026-10/opr/obra-01": {"obra": "Obra 01", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.269Z"}, "viab/obra-01": {"obra": "Obra 01", "sit": "concluido", "viab": "em_analise", "atualizadoEm": "2026-11-27T17:26:53.313Z"}, "meses/2026-10/opr/obra-02": {"obra": "Obra 02", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.270Z"}, "viab/obra-02": {"obra": "Obra 02", "sit": "concluido", "viab": "aprovada", "atualizadoEm": "2026-11-27T17:26:53.315Z"}, "meses/2026-10/opr/obra-03": {"obra": "Obra 03", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.272Z"}, "viab/obra-03": {"obra": "Obra 03", "sit": "concluido", "viab": "aprovada", "atualizadoEm": "2026-11-27T17:26:53.317Z"}, "meses/2026-10/opr/obra-04": {"obra": "Obra 04", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.273Z"}, "viab/obra-04": {"obra": "Obra 04", "sit": "concluido", "viab": "aprovada", "atualizadoEm": "2026-11-27T17:26:53.319Z"}, "meses/2026-10/opr/obra-05": {"obra": "Obra 05", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.275Z"}, "viab/obra-05": {"obra": "Obra 05", "sit": "concluido", "viab": "em_analise", "atualizadoEm": "2026-11-27T17:26:53.320Z"}, "meses/2026-10/opr/obra-06": {"obra": "Obra 06", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.277Z"}, "viab/obra-06": {"obra": "Obra 06", "sit": "concluido", "viab": "aprovada", "atualizadoEm": "2026-11-27T17:26:53.322Z"}, "meses/2026-10/opr/obra-07": {"obra": "Obra 07", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.279Z"}, "viab/obra-07": {"obra": "Obra 07", "sit": "concluido", "viab": "aprovada", "atualizadoEm": "2026-11-27T17:26:53.279Z"}, "meses/2026-10/opr/obra-08": {"obra": "Obra 08", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.280Z"}, "viab/obra-08": {"obra": "Obra 08", "sit": "concluido", "viab": "aprovada", "atualizadoEm": "2026-11-27T17:26:53.324Z"}, "meses/2026-10/opr/obra-09": {"obra": "Obra 09", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.282Z"}, "viab/obra-09": {"obra": "Obra 09", "sit": "concluido", "viab": "em_analise", "atualizadoEm": "2026-11-27T17:26:53.326Z"}, "meses/2026-10/opr/obra-10": {"obra": "Obra 10", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.284Z"}, "viab/obra-10": {"obra": "Obra 10", "sit": "concluido", "viab": "devolvida", "atualizadoEm": "2026-11-27T17:26:53.327Z", "obs": ""}, "meses/2026-10/opr/obra-11": {"obra": "Obra 11", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.287Z"}, "viab/obra-11": {"obra": "Obra 11", "sit": "concluido", "viab": "aprovada", "atualizadoEm": "2026-11-27T17:26:53.329Z"}, "meses/2026-10/opr/obra-12": {"obra": "Obra 12", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.289Z"}, "viab/obra-12": {"obra": "Obra 12", "sit": "concluido", "viab": "aprovada", "atualizadoEm": "2026-11-27T17:26:53.331Z"}, "meses/2026-10/opr/obra-13": {"obra": "Obra 13", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.291Z"}, "viab/obra-13": {"obra": "Obra 13", "sit": "concluido", "viab": "aprovada", "atualizadoEm": "2026-11-27T17:26:53.332Z"}, "meses/2026-10/opr/obra-14": {"obra": "Obra 14", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.293Z"}, "viab/obra-14": {"obra": "Obra 14", "sit": "concluido", "viab": "aprovada", "atualizadoEm": "2026-11-27T17:26:53.334Z"}, "meses/2026-10/opr/obra-15": {"obra": "Obra 15", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.294Z"}, "viab/obra-15": {"obra": "Obra 15", "sit": "concluido", "viab": "aprovada", "atualizadoEm": "2026-11-27T17:26:53.336Z"}, "meses/2026-10/opr/obra-16": {"obra": "Obra 16", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.296Z"}, "viab/obra-16": {"obra": "Obra 16", "sit": "concluido", "viab": "aprovada", "atualizadoEm": "2026-11-27T17:26:53.296Z"}, "meses/2026-10/opr/obra-17": {"obra": "Obra 17", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.298Z"}, "viab/obra-17": {"obra": "Obra 17", "sit": "concluido", "viab": "em_analise", "atualizadoEm": "2026-11-27T17:26:53.337Z"}, "meses/2026-10/opr/obra-18": {"obra": "Obra 18", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.299Z"}, "viab/obra-18": {"obra": "Obra 18", "sit": "concluido", "viab": "em_analise", "atualizadoEm": "2026-11-27T17:26:53.339Z"}, "meses/2026-10/opr/obra-19": {"obra": "Obra 19", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.301Z"}, "viab/obra-19": {"obra": "Obra 19", "sit": "concluido", "viab": "aprovada", "atualizadoEm": "2026-11-27T17:26:53.341Z"}, "meses/2026-10/opr/obra-20": {"obra": "Obra 20", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.303Z"}, "viab/obra-20": {"obra": "Obra 20", "sit": "concluido", "viab": "aprovada", "atualizadoEm": "2026-11-27T17:26:53.342Z"}, "meses/2026-10/opr/obra-21": {"obra": "Obra 21", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.304Z"}, "viab/obra-21": {"obra": "Obra 21", "sit": "concluido", "viab": "aprovada", "atualizadoEm": "2026-11-27T17:26:53.344Z"}, "meses/2026-10/opr/obra-22": {"obra": "Obra 22", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.306Z"}, "viab/obra-22": {"obra": "Obra 22", "sit": "concluido", "viab": "aprovada", "atualizadoEm": "2026-11-27T17:26:53.345Z"}, "meses/2026-10/opr/obra-23": {"obra": "Obra 23", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.308Z"}, "viab/obra-23": {"obra": "Obra 23", "sit": "concluido", "viab": "aprovada", "atualizadoEm": "2026-11-27T17:26:53.347Z"}, "meses/2026-10/opr/obra-24": {"obra": "Obra 24", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.310Z"}, "viab/obra-24": {"obra": "Obra 24", "sit": "concluido", "viab": "aprovada", "atualizadoEm": "2026-11-27T17:26:53.349Z"}, "meses/2026-10/opr/obra-25": {"obra": "Obra 25", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.312Z"}, "viab/obra-25": {"obra": "Obra 25", "sit": "concluido", "viab": "aprovada", "atualizadoEm": "2026-11-27T17:26:53.351Z"}, "meses/2026-11/opr/obra-01": {"obra": "Obra 01", "pxrEq": true, "pxrMo": true, "atualizadoEm": "2026-11-27T17:26:53.313Z"}, "meses/2026-11/opr/obra-02": {"obra": "Obra 02", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.315Z"}, "meses/2026-11/opr/obra-03": {"obra": "Obra 03", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.317Z"}, "meses/2026-11/opr/obra-04": {"obra": "Obra 04", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.319Z"}, "meses/2026-11/opr/obra-05": {"obra": "Obra 05", "pxrEq": true, "pxrMo": true, "atualizadoEm": "2026-11-27T17:26:53.320Z"}, "meses/2026-11/opr/obra-06": {"obra": "Obra 06", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.322Z"}, "meses/2026-11/opr/obra-08": {"obra": "Obra 08", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.324Z"}, "meses/2026-11/opr/obra-09": {"obra": "Obra 09", "pxrEq": true, "pxrMo": false, "atualizadoEm": "2026-11-27T17:26:53.326Z"}, "meses/2026-11/opr/obra-10": {"obra": "Obra 10", "obs": "Ajustar quantitativos", "atualizadoEm": "2026-11-27T17:26:53.327Z"}, "meses/2026-11/opr/obra-11": {"obra": "Obra 11", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.329Z"}, "meses/2026-11/opr/obra-12": {"obra": "Obra 12", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.331Z"}, "meses/2026-11/opr/obra-13": {"obra": "Obra 13", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.332Z"}, "meses/2026-11/opr/obra-14": {"obra": "Obra 14", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.334Z"}, "meses/2026-11/opr/obra-15": {"obra": "Obra 15", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.336Z"}, "meses/2026-11/opr/obra-17": {"obra": "Obra 17", "pxrEq": true, "pxrMo": false, "atualizadoEm": "2026-11-27T17:26:53.337Z"}, "meses/2026-11/opr/obra-18": {"obra": "Obra 18", "pxrEq": true, "pxrMo": true, "atualizadoEm": "2026-11-27T17:26:53.339Z"}, "meses/2026-11/opr/obra-19": {"obra": "Obra 19", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.341Z"}, "meses/2026-11/opr/obra-20": {"obra": "Obra 20", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.342Z"}, "meses/2026-11/opr/obra-21": {"obra": "Obra 21", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.344Z"}, "meses/2026-11/opr/obra-22": {"obra": "Obra 22", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.345Z"}, "meses/2026-11/opr/obra-23": {"obra": "Obra 23", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.347Z"}, "meses/2026-11/opr/obra-24": {"obra": "Obra 24", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.349Z"}, "meses/2026-11/opr/obra-25": {"obra": "Obra 25", "pxrEq": true, "pxrMo": true, "pxrOk": true, "atualizadoEm": "2026-11-27T17:26:53.351Z"}};</script>
+<script>/* Painel de demonstração: substitui o banco do Claude (window.claude.use("db")) por um banco local.
+   Os dados iniciais (fictícios) vêm embutidos; o que o visitante alterar fica salvo só neste navegador. */
+(function(){
+  if (window.claude && typeof window.claude.use === 'function') return;
+  const SEED = window.ROTINAS_SEED || {};
+  const LSK = 'rotinas_demo_v1';
+  let over = {};
+  try { over = JSON.parse(localStorage.getItem(LSK) || '{}'); } catch (e) { over = {}; }
+  const saveOver = () => { try { localStorage.setItem(LSK, JSON.stringify(over)); } catch (e) {} };
+  const all = () => { const m = Object.assign({}, SEED); for (const k in over) { if (over[k] === null) delete m[k]; else m[k] = over[k]; } return m; };
+  const subs = new Set();
+  const clone = x => JSON.parse(JSON.stringify(x));
+  const docSnap = (path, data) => ({ id: path.split('/').pop(), exists: data !== undefined, data: () => (data === undefined ? undefined : clone(data)) });
+  const collSnap = coll => { const m = all(), pre = coll + '/'; const docs = [];
+    for (const k in m) if (k.startsWith(pre) && k.indexOf('/', pre.length) < 0) docs.push(docSnap(k, m[k]));
+    return { docs, size: docs.length, empty: !docs.length }; };
+  const notify = path => { for (const s of subs) if (s.match(path)) setTimeout(s.fire, 0); };
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  function doc(path) {
+    return {
+      id: path.split('/').pop(), path,
+      set(body) { over[path] = clone(body); saveOver(); notify(path); return Promise.resolve(); },
+      delete() { over[path] = null; saveOver(); notify(path); return Promise.resolve(); },
+      get() { const m = all(); return Promise.resolve(docSnap(path, m[path])); },
+      onSnapshot(cb) { const s = { match: p => p === path, fire: () => cb(docSnap(path, all()[path])) }; subs.add(s); setTimeout(s.fire, 0); return () => subs.delete(s); }
+    };
+  }
+  function collection(coll) {
+    return {
+      doc(id) { return doc(coll + '/' + (id || uid())); },
+      onSnapshot(cb) { const s = { match: p => p.startsWith(coll + '/') && p.indexOf('/', coll.length + 1) < 0, fire: () => cb(collSnap(coll)) }; subs.add(s); setTimeout(s.fire, 0); return () => subs.delete(s); }
+    };
+  }
+  const db = { doc, collection, __dump: () => all(), __reset: () => { over = {}; saveOver(); location.reload(); } };
+  const downloads = { save: async ({ filename, data }) => { const u = URL.createObjectURL(data instanceof Blob ? data : new Blob([data]));
+    const a = document.createElement('a'); a.href = u; a.download = filename || 'arquivo'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); } };
+  window.claude = { use: async k => (k === 'db' ? db : k === 'downloads' ? downloads : null) };
+})();
+</script>
+<script>
+(function(){
+"use strict";
+/* ---------- utilidades de data (fuso local do navegador) ---------- */
+const pad=n=>String(n).padStart(2,"0");
+const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=k=>{const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};
+const addDays=(k,n)=>{const x=parse(k);x.setDate(x.getDate()+n);return key(x)};
+const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5); // b - a em dias
+const fmt=k=>k?`${k.slice(8,10)}/${k.slice(5,7)}/${k.slice(0,4)}`:"—";
+const fmtS=k=>k?`${k.slice(8,10)}/${k.slice(5,7)}`:"—";
+const mondayOf=k=>{const d=parse(k);const wd=(d.getDay()+6)%7;return addDays(k,-wd)};
+const firstOfMonth=k=>k.slice(0,7)+"-01";
+const lastOfMonth=k=>{const [y,m]=k.split("-").map(Number);return `${y}-${pad(m)}-${pad(new Date(y,m,0).getDate())}`};
+const addMonths=(mk,n)=>{const [y,m]=mk.split("-").map(Number);const d=new Date(y,m-1+n,1);return `${d.getFullYear()}-${pad(d.getMonth()+1)}`};
+const DOW=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+const MES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const mesNome=mk=>{const [y,m]=mk.split("-").map(Number);return `${MES[m-1]} ${y}`};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nowHM=()=>{const d=new Date();return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
+let TODAY=key(new Date());
+
+const PER={diaria:"Diária",semanal:"Semanal",mensal_janela:"Mensal (janela)",mensal_dia:"Mensal (dia fixo)",mensal_livre:"Mensal",mensal_du:"Mensal (Nº dia útil)",demanda:"Conforme demanda",netlex:"Diária · meta"};
+const PER_FILTRO={diaria:"Diária",semanal:"Semanal",mensal:"Mensal",demanda:"Conforme demanda"};
+const perGrupo=p=>p==="netlex"?"diaria":p.startsWith("mensal")?"mensal":p;
+const ST={ok:"OK",pend:"PENDENTE",alert:"ALERTA",late:"ATRASADO",nao:"NÃO INICIADO",na:"NÃO SE APLICA"};
+const ORD={late:0,alert:1,pend:2,ok:3,nao:4};
+const ESTADO={nao_iniciado:"Não iniciado",andamento:"Em andamento",ok:"Concluído"};
+const CHECK='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+
+/* ---------- estado ---------- */
+const CFG0={inicio:null,fimDeSemana:false,horaAlerta:"16:00",feriados:[]};
+const S={db:null,dl:null,noDb:false,atv:{},atvLoaded:false,cfg:{...CFG0},exec:{},netlex:{},itens:{},subs:{},
+  tab:"painel",period:"hoje",dia:null,f:{status:"",resp:"",tipo:"",per:""},
+  calMonth:TODAY.slice(0,7),histMonth:TODAY.slice(0,7),histAtv:"",sheet:null,pendingRender:false};
+S.mode="grade";try{const t=localStorage.getItem("rotinas.tab");if(t)S.tab=t;const p=localStorage.getItem("rotinas.period");if(p&&p!=="dia")S.period=p;}catch(e){}
+
+const inicio=()=>S.cfg.inicio||TODAY;
+const atvList=()=>Object.values(S.atv).filter(a=>a.ativo!==false).sort((a,b)=>(a.ordem??99)-(b.ordem??99)||String(a.nome).localeCompare(b.nome));
+const cronList=()=>atvList().filter(a=>a.periodicidade!=="netlex"); /* Contratos para Análise fica só no quadro lateral */
+const isWorkday=k=>{if((S.cfg.feriados||[]).includes(k))return false;if(S.cfg.fimDeSemana)return true;const w=parse(k).getDay();return w>0&&w<6};
+/* prazo que cai em fim de semana ou feriado passa para o próximo dia útil */
+const wdays=(a,b)=>{let n=0;for(let k=addDays(a,1);k<=b&&n<400;k=addDays(k,1))if(isWorkday(k))n++;return n};
+const nextWork=k=>{for(let i=0;i<15&&!isWorkday(k);i++)k=addDays(k,1);return k};
+const getExec=(id,ref)=>(S.exec[ref.slice(0,7)]||{})[`${id}__${ref}`];
+const getNx=k=>(S.netlex[k.slice(0,7)]||{})[k];
+
+/* ---------- Trello: Previsto x Realizado e Viabilidades por obra ---------- */
+const SRC={
+  pxr:{atv:"previsto-realizado",cfg:"trelloListId",def:"ari:cloud:trello::list/workspace/6a4ce752539d96d3fde1e081/6a98553c16e9b7aeb6df48ac",doc:"trello/pxr"},
+  viab:{atv:"viabilidades",cfg:"trelloViabListId",def:"ari:cloud:trello::list/workspace/6a4ce752539d96d3fde1e081/6a985c0861c8db157c76925e",doc:"trello/viab"}
+};
+const norm=x=>String(x||"").trim().toLowerCase();
+const NA_LABELS=["nao é feito controle","obra ainda nao iniciou e nao tem lançamento"];
+const STAGES={pxr:["aguardando aprovação","juliana conferiu","aguardando conferencia","mod lançado","equip. lançado"],viab:["aguardando aprovação","atualizar planilha de viabilidade","atualizar viabilidade"]};
+const TCOL={green:"#1f845a",yellow:"#a67c00",orange:"#c25100",red:"#c9372c",purple:"#6e5dc6",blue:"#0c66e4",sky:"#227d9b",lime:"#5b7f24",pink:"#ae4787",black:"#626f86"};
+const tcol=c=>TCOL[String(c||"").split("_")[0]]||"#626f86";
+S.tr={};for(const k in SRC)S.tr[k]={snap:null,live:false,err:null,unsub:null,listId:null,lidoEm:null,more:false};
+const pxrAtv=()=>S.atv["previsto-realizado"];
+function pxrFim(){const a=pxrAtv();return a?monthOcc(a,TODAY.slice(0,7)).fim:lastOfMonth(TODAY)}
+function cardStatus(src,c){
+  const labs=c.labels||[],L=labs.map(l=>norm(l.name)),orig=n=>(labs.find(l=>norm(l.name)===n)||{}).name||n;
+  const dueK=c.due?key(new Date(c.due)):null;
+  if(L.includes("concluido")||c.dueComplete)return{st:"ok",fase:"ok",etapa:"Concluído",dueK};
+  const na=NA_LABELS.find(n=>L.includes(n));if(na)return{st:"na",fase:"na",etapa:orig(na),dueK};
+  const stg=STAGES[src].find(n=>L.includes(n));let st=stg?"pend":"nao";
+  const at=S.atv[SRC[src].atv];const al=Number(at&&at.config&&at.config.alertaDias)||0;
+  const fim=src==="pxr"?pxrFim():dueK;
+  if(fim){if(TODAY>fim)st="late";else if(al&&diff(TODAY,fim)<=al)st="alert"}
+  return{st,fase:stg?"and":"nao",etapa:stg?orig(stg):(src==="pxr"?"Sem lançamento":"Sem etiqueta"),dueK};
+}
+function trSummary(src){
+  const snap=S.tr[src].snap;if(!snap||!Array.isArray(snap.cards))return null;
+  const list=snap.cards.map(c=>({c,...cardStatus(src,c)}));
+  const n=k=>list.filter(x=>x.st===k).length,f=k=>list.filter(x=>x.fase===k).length;
+  const apl=list.filter(x=>x.st!=="na").length;
+  return{list,tot:list.length,apl,ok:n("ok"),late:n("late"),alert:n("alert"),and:f("and"),nao:f("nao"),na:f("na")};
+}
+const pxrSummary=()=>trSummary("pxr");
+const TRELLO_MSG={
+  needs_reauth:"O acesso ao Trello expirou. Reconecte o Trello em Configurações → Conectores do claude.ai.",
+  server_not_connected:"O conector Trello não está ativo na sua conta. Adicione-o em Configurações → Conectores do claude.ai.",
+  selection_required:"Há mais de um conector Trello na sua conta. Escolha qual usar quando o claude.ai pedir.",
+  not_in_manifest:"A leitura do Trello não foi permitida para este painel.",
+  blocked_by_policy:"A política da organização bloqueia a leitura do Trello aqui.",
+  approval_required:"A leitura do Trello exige aprovação da organização.",
+  tool_error:"O Trello recusou a leitura da lista. Confira o ID da lista na aba Configuração.",
+  shape:"O Trello respondeu em um formato inesperado.",
+  nomcp:"A leitura ao vivo do Trello não está disponível nesta visualização."
+};
+function startTrello(){/* Trello removido */}
+function watchSrc(src){return;/* Trello removido */
+  const T=S.tr[src];
+  if(S.mcp===undefined)return;
+  if(!S.mcp){T.err="nomcp";return}
+  const id=S.cfg[SRC[src].cfg]||SRC[src].def;if(T.listId===id)return;
+  if(T.unsub)T.unsub();T.listId=id;T.live=false;
+  T.unsub=S.mcp.watchTool(null,null,{action:"list_by_list",listId:id,limit:50},ev=>{
+    if(ev.type==="data"){
+      const p=ev.result&&ev.result.payload;const nodes=p&&p.cards&&p.cards.nodes;
+      if(!Array.isArray(nodes)){T.err="shape";schedule();return}
+      const cards=nodes.filter(n=>!n.closed).map(n=>({id:String(n.id),name:String(n.name||""),url:String(n.url||n.webUrl||""),labels:(n.labels||[]).map(l=>({name:String(l.name||""),color:String(l.color||"")})),due:n.due||null,dueComplete:!!n.dueComplete,lastActivityAt:n.lastActivityAt||null})).sort((a,b)=>a.name.localeCompare(b.name,"pt-BR"));
+      const listName=(nodes[0]&&nodes[0].list&&nodes[0].list.name)||(T.snap&&T.snap.listName)||"";
+      const at=ev.result.cache&&ev.result.cache.storedAt?new Date(ev.result.cache.storedAt).toISOString():new Date().toISOString();
+      T.more=!!(p.cards.pageInfo&&p.cards.pageInfo.hasNextPage);
+      T.live=true;T.err=null;T.lidoEm=at;
+      const sig=o=>JSON.stringify([o.listId,o.listName,o.cards]);
+      const snap={listId:id,listName,cards,lidoEm:at};
+      if(!T.snap||sig(T.snap)!==sig(snap)){T.snap=snap;if(S.db)write(SRC[src].doc,snap)}
+      schedule();
+    }else{
+      const c=ev.error&&ev.error.code;T.err=TRELLO_MSG[c]?c:"other";
+      if(["needs_reauth","server_not_connected","blocked_by_policy","approval_required","not_in_manifest","selection_required"].includes(c))T.live=false;
+      schedule();
+    }
+  },{refetchInterval:300000,cache:{staleTime:60000}});
+}
+const fmtDT=iso=>{if(!iso)return"—";const d=new Date(iso);return`${pad(d.getDate())}/${pad(d.getMonth()+1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+function trelloStatusLine(src){
+  const t=S.tr[src];
+  if(t.live)return`<span class="sync ok">● Sincronizado com o Trello</span> <span class="muted">Lista “${esc(t.snap&&t.snap.listName||"")}” · leitura ${fmtDT(t.lidoEm)} · atualiza a cada 5 min</span>`;
+  const msg=t.err?(TRELLO_MSG[t.err]||"O Trello está indisponível no momento."):"Conectando ao Trello…";
+  return`<span class="sync ${t.err?"bad":""}">● ${esc(msg)}</span>${t.snap?` <span class="muted">Exibindo a última leitura salva (${fmtDT(t.snap.lidoEm)}).</span>`:""}`;
+}
+
+/* ---------- Contratos para Análise: pendências automáticas ---------- */
+const NX_STEP_DEFAULT="Análise de viabilidade";
+S.nxl={live:false,err:null,pend:null,today:null,day:null,u1:null,u2:null,step:null,lidoEm:null};
+const nxStep=()=>S.cfg.netlexEtapa||NX_STEP_DEFAULT;
+const NX_RESP_DEFAULT="ENGENHARIA EPC, Aline Soares";
+const nxResp=()=>S.cfg.netlexResp||NX_RESP_DEFAULT;
+const nxRespList=()=>nxResp().split(/[,;]/).map(x=>norm(x.trim())).filter(Boolean);
+const isResp=r=>nxRespList().includes(norm(r&&r.name));
+/* entrada na caixa da equipe: início da etapa ou, se veio transferido de alguém de fora da equipe, a hora da última transferência */
+const nxEntrada=st=>{let d=st.startedAt||null;(st.responsibles||[]).forEach(y=>{if(!isResp(y)&&y.status==="cancelled_step_transferred"&&y.actedAt&&(!d||y.actedAt>d))d=y.actedAt});return d};
+/* ---- Prazo do próprio Contratos para Análise (a partir de 06/11/2026): vencimento e cumprimento lidos das propriedades do documento ---- */
+const NX_DESDE="2026-11-06";
+S.nxDl={};S.nxConc={};S.nxConcLoaded=false;S.nxSweepAte=null;S.nxSweeping=false;
+const nxUtc=v=>v?new Date(String(v).replace(" ","T")+(/[zZ]|[+-]\d\d:?\d\d$/.test(String(v))?"":"Z")).getTime():NaN;
+function nxDlFromProps(p0,step,startIso){
+  const p=p0&&p0.result?p0.result:p0;
+  const g=(p&&p.groups||[]).find(x=>x.type==="WORKFLOW");const t=g&&(g.tables||[]).find(x=>x.name==="__STEPS");
+  const rows=((t&&t.rows)||[]).filter(r=>r.__WORKFLOW_STEP_NAME===step);if(!rows.length)return null;
+  const s0=startIso?new Date(startIso).getTime():NaN;
+  let row=rows.find(r=>Math.abs(nxUtc(r.__WORKFLOW_STEP_STARTED_AT)-s0)<5000);
+  if(!row)row=rows.filter(r=>nxUtc(r.__WORKFLOW_STEP_STARTED_AT)<=s0+5000).pop()||rows[rows.length-1];
+  const t1=nxUtc(row.__WORKFLOW_STEP_DEADLINE);
+  return{dl:isNaN(t1)?null:new Date(t1).toISOString(),ok:row.__WORKFLOW_STEP_DEADLINE_COMPLIANCE===true?true:row.__WORKFLOW_STEP_DEADLINE_COMPLIANCE===false?false:null};
+}
+async function nxFetchDl(docId,step,startIso){
+  const k=docId+"@"+startIso;if(S.nxDl[k])return S.nxDl[k];
+  if(!S.mcp)return undefined;
+  try{const r=await S.mcp.callTool("Netlex","get_document_properties",{document_id:Number(docId)},{cache:{staleTime:300000,gcTime:86400000}});
+    const v=nxDlFromProps(r&&r.payload,step,startIso)||{dl:null,ok:null};S.nxDl[k]=v;return v}catch(e){return undefined}
+}
+/* busca os prazos das pendências atuais (uma por vez) */
+async function nxFillDl(list,step){for(const p of list){if(p.dl!==undefined)continue;const v=await nxFetchDl(p.id,step,p.s);if(v){p.dl=v.dl}}nxSync()}
+/* registra cada passagem concluída pela equipe (aprovada ou devolvida) com o prazo e o cumprimento informados pelo Contratos para Análise */
+async function nxSweep(){
+  if(!S.mcp||!S.db||!S.nxConcLoaded||S.nxSweeping)return;S.nxSweeping=true;
+  try{
+    const step=nxStep(),now=new Date();
+    let since=S.nxSweepAte&&S.nxSweepAte.slice(0,10)>NX_DESDE?addDays(S.nxSweepAte.slice(0,10),-2):NX_DESDE;
+    let page=1,more=true,okAll=true;
+    while(more&&page<=30){
+      const r=await S.mcp.callTool("Netlex","search_documents",{query:{q:"",filters:{workflow_has_step:[step],updated_after:parse(since).toISOString(),updated_before:new Date(now.getTime()+60000).toISOString()},page_size:100,page}},{cache:false});
+      const p=(r&&r.payload)||{};
+      for(const doc of (p.results||[])){for(const x of stepsOf(doc,step)){
+        const fim=x.completedAt||x.rejectedAt;if(!fim||!x.startedAt)continue;
+        const quem=(x.responsibles||[]).find(y=>isResp(y)&&(y.status==="finished"||y.status==="rejected"));if(!quem)continue;
+        const dia=key(new Date(fim));if(dia<NX_DESDE)continue;
+        const id=`${doc.document_id}_${new Date(x.startedAt).getTime()}`;if(S.nxConc[id])continue;
+        const d=await nxFetchDl(doc.document_id,step,x.startedAt);if(d===undefined){okAll=false;continue}
+        const ok=d.ok!==null?d.ok:(d.dl?new Date(fim)<=new Date(d.dl):null);
+        const body={doc:doc.document_id,t:String(doc.title||""),u:String(doc.document_url||""),ini:x.startedAt,fim,dia,dl:d.dl,ok,resp:String(quem.name||""),devolvido:!!x.rejectedAt};
+        S.nxConc[id]=body;write("netlexConc/"+id,body)}}
+      more=!!(p.pagination&&p.pagination.has_more);page++}
+    if(okAll){S.nxSweepAte=now.toISOString();write("config/netlexSweep",{ate:S.nxSweepAte})}
+  }catch(e){}finally{S.nxSweeping=false;schedule()}
+}
+const MCP_MSG=(code,srv)=>({
+  needs_reauth:`O acesso ao ${srv} expirou. Reconecte em Configurações → Conectores do claude.ai.`,
+  server_not_connected:`O conector ${srv} não está ativo na sua conta. Adicione-o em Configurações → Conectores do claude.ai.`,
+  selection_required:`Há mais de um conector ${srv} na sua conta. Escolha qual usar quando o claude.ai pedir.`,
+  not_in_manifest:`A leitura do ${srv} não foi permitida para este painel.`,
+  blocked_by_policy:`A política da organização bloqueia a leitura do ${srv} aqui.`,
+  approval_required:`A leitura do ${srv} exige aprovação da organização.`,
+  tool_error:`O ${srv} recusou a consulta. Confira o nome da etapa na aba Configuração.`,
+  shape:`O ${srv} respondeu em um formato inesperado.`,
+  nomcp:`A leitura ao vivo do ${srv} não está disponível nesta visualização.`
+}[code]||`O ${srv} está indisponível no momento.`);
+const DENY=["needs_reauth","server_not_connected","blocked_by_policy","approval_required","not_in_manifest","selection_required"];
+function stepsOf(doc,step){return((doc.workflow_data&&doc.workflow_data.steps)||[]).filter(s=>s.name===step)}
+function startNetlex(){
+  const N=S.nxl;
+  if(S.mcp===undefined)return;
+  if(!S.mcp){N.err="nomcp";return}
+  const step=nxStep();
+  if(N.step===step&&N.day===TODAY&&N.resp===nxResp())return;N.resp=nxResp();
+  if(N.u1)N.u1();if(N.u2)N.u2();N.step=step;N.day=TODAY;N.pend=null;N.today=null;N.live=false;
+  const d0=parse(TODAY),d1=parse(addDays(TODAY,1));
+  const onErr=ev=>{const c=ev.error&&ev.error.code;N.err=c||"other";if(DENY.includes(c))N.live=false;schedule()};
+  const opts={refetchInterval:300000,cache:{staleTime:60000}};
+  N.u1=S.mcp.watchTool("Netlex","search_documents",{query:{q:"",filters:{workflow_status:["in progress"],workflow_current_step_names:[step]},page_size:100}},ev=>{
+    if(ev.type!=="data")return onErr(ev);
+    const r=ev.result&&ev.result.payload;if(!r||!Array.isArray(r.results)){N.err="shape";schedule();return}
+    N.pend=r.results.map(doc=>{const st=stepsOf(doc,step).filter(x=>x.startedAt&&!x.completedAt&&!x.rejectedAt&&!x.cancelledAt).pop();
+      if(!st||!(st.responsibles||[]).some(x=>isResp(x)&&x.status==="in_progress"))return null;
+      return{id:doc.document_id,t:String(doc.title||""),u:String(doc.document_url||""),n:String(doc.document_number||""),
+        r:st?(st.responsibles||[]).filter(x=>x.status==="in_progress").map(x=>x.name).join(", "):"",
+        d:st?nxEntrada(st):null,s:st?st.startedAt:null}}).filter(Boolean).sort((a,b)=>String(a.d).localeCompare(String(b.d)));
+    {const old={};(N.pend0||[]).forEach(x=>old[x.id+"@"+x.s]=x.dl);N.pend.forEach(x=>{const v=old[x.id+"@"+x.s];if(v!==undefined)x.dl=v});N.pend0=N.pend;}
+    nxFillDl(N.pend,step);
+    N.more=!!(r.pagination&&r.pagination.has_more);
+    N.lidoEm=ev.result.cache&&ev.result.cache.storedAt?new Date(ev.result.cache.storedAt).toISOString():new Date().toISOString();
+    N.err=null;nxSync();
+  },opts);
+  N.u2=S.mcp.watchTool("Netlex","search_documents",{query:{q:"",filters:{workflow_has_step:[step],updated_after:d0.toISOString(),updated_before:d1.toISOString()},page_size:100}},ev=>{
+    if(ev.type!=="data")return onErr(ev);
+    const r=ev.result&&ev.result.payload;if(!r||!Array.isArray(r.results)){N.err="shape";schedule();return}
+    let novos=0,conc=0;
+    const isToday=iso=>!!iso&&key(new Date(iso))===TODAY;
+    r.results.forEach(doc=>stepsOf(doc,step).forEach(x=>{
+      const rs=x.responsibles||[];if(!rs.some(isResp))return;
+      if(isToday(x.startedAt)||rs.some(y=>!isResp(y)&&y.status==="cancelled_step_transferred"&&isToday(y.actedAt)))novos++;
+      if(isToday(x.completedAt||x.rejectedAt))conc++;
+    }));
+    N.today={novos,conc};nxSync();
+  },opts);
+}
+function nxSync(){
+  const N=S.nxl;if(!N.pend||!N.today){schedule();return}
+  N.live=true;
+  const rest=N.pend.length,{novos,conc}=N.today;const ini=Math.max(0,rest+conc-novos);
+  const pend=N.pend.slice(0,100).map(x=>({id:x.id,t:x.t,u:x.u,r:x.r,d:x.d,s:x.s||null,dl:x.dl||null}));
+  const cur=getNx(TODAY);
+  const same=cur&&cur.auto&&cur.inicio===ini&&cur.novos===novos&&cur.concluidos===conc&&JSON.stringify(cur.pendentes||[])===JSON.stringify(pend);
+  if(!same&&S.db){const mk=TODAY.slice(0,7);const body={inicio:ini,novos,concluidos:conc,auto:true,etapa:N.step,obs:`Automático · contratos (${N.step} · ${N.resp})`,pendentes:pend,atualizadoEm:new Date().toISOString()};
+    (S.netlex[mk]=S.netlex[mk]?{...S.netlex[mk]}:{})[TODAY]=body;write(`meses/${mk}/netlex/${TODAY}`,body)}
+  schedule();
+}
+
+/* ---------- OPR por obra (obras do painel) ---------- */
+S.opr={};S.viab={};S.oprSel=null;S.obrasCad=[];
+const OPR_VIAB={em_analise:"Em análise",devolvida:"Devolvida para ajuste",aprovada:"Aprovada"};
+const OPR_ATU={aguardando:"Aguardando aprovação",concluido:"Concluído"};
+const OPR_RESP=["Beatriz","Larissa","Vinícius","Thiago"];
+const OPR_PXR=[["pxrEq","Equipamento lançado"],["pxrMo","Mão de obra lançada"],["pxrOk","Concluído"]];
+/* compatibilidade com registros antigos */
+function oprNorm(r){r=r||{};const o={...r};
+  if(o.pxr==="concluido"&&o.pxrOk===undefined){o.pxrEq=o.pxrMo=o.pxrOk=true}
+  if(o.viab&&!OPR_VIAB[o.viab])o.viab={concluido:"aprovada",pendente:"devolvida",andamento:"em_analise"}[o.viab]||"";
+  if(o.sit==="enviado")o.sit="concluido";else if(o.sit&&!OPR_ATU[o.sit])o.sit="";
+  return o}
+
+/* obras marcadas "Sem viabilidade" ou "Sem medição" (em Observações) não contam como pendentes nem em andamento */
+const oprSemDemanda=r=>/sem\s+viabilidade|sem\s+medi[cç][aã]o/i.test(String((r&&r.obs)||""));
+function oprDeriv(r0){const r=oprNorm(r0);
+  if(oprSemDemanda(r))return"na";
+  if(r.sit==="concluido")return"ok";
+  if(r.viab==="devolvida")return"pendente";
+  if(r.pxrEq||r.pxrMo||r.pxrOk||r.viab||r.sit)return"andamento";
+  return"nao_iniciado"}
+const oprAtv=()=>S.atv["opr"];
+const slug=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60)||"obra";
+const parsePct=v=>{const s=String(v??"").replace(/%/g,"").replace(/\s/g,"").replace(/\./g,"").replace(",",".");if(s==="")return null;const n=Number(s);return isFinite(n)?Math.round(n*100)/100:null};
+const fmtPct=v=>v==null||v===""?"":Number(v).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+function saveObras(msg){write("config/obras",{lista:S.obrasCad,atualizadoEm:new Date().toISOString()});render(true);if(msg)toast(msg)}
+function oprMk(){
+  if(S.oprSel)return S.oprSel;
+  const a=oprAtv();if(!a)return TODAY.slice(0,7);
+  return TODAY.slice(0,7); /* troca de mês só no dia 1º */
+}
+function oprObras(mk){
+  const m=new Map();
+  if(S.obrasCad.length)S.obrasCad.forEach(o=>m.set(o.id||slug(o.nome),{nome:o.nome,gestor:o.gestor||"",margem:o.margem,naPadrao:false}));
+  /* somente obras do cadastro (Configuração), com o nome do cadastro */
+  return [...m.entries()].map(([id,o])=>({id,...o})).sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
+}
+function oprSummary(mk){
+  const a=oprAtv();if(!a)return null;
+  const obras=oprObras(mk);if(!obras.length)return null;
+  const o=monthOcc(a,mk),al=Number(a.config&&a.config.alertaDias)||0;
+  const list=obras.map(ob=>{const r=oprGet(mk,ob.id);const est=oprDeriv(r);
+    let st;if(est==="ok")st="ok";else if(est==="na")st="na";else if(TODAY>o.fim)st="late";else if(o.ini>TODAY)st="nao";else if(al&&diff(TODAY,o.fim)<=al)st="alert";else st=est==="nao_iniciado"?"nao":"pend";
+    return{ob,r,est,st}});
+  const n=k=>list.filter(x=>x.st===k).length,e=k=>list.filter(x=>x.est===k).length;
+  return{list,fim:o.fim,ini:o.ini,apl:list.filter(x=>x.est!=="na").length,ok:e("ok"),and:e("andamento"),pen:e("pendente"),nao:e("nao_iniciado"),na:0,late:n("late"),alert:n("alert")};
+}
+/* Previsto x Realizado (lançamento) é mensal; as demais colunas (viabilidade, atualização no prev x real, margem em análise,
+   responsável, observações) são conforme demanda: ficam em viab/<obra> e seguem de um mês para o outro */
+const PXR_KEYS=["pxr","pxrEq","pxrMo","pxrOk"];
+/* Observações é mensal (limpa na virada do mês), exceto quando contém "sem viabilidade", que segue para os meses seguintes */
+const OBS_FIXA=/sem\s+viabilidade/i;
+function oprGet(mk,id){const m=(S.opr[mk]||{})[id],p=S.viab[id];if(!m&&!p)return null;
+  const r={...(m||{}),...(p||{})};r.obs=m&&("obs" in m)?m.obs:(p&&OBS_FIXA.test(p.obs||"")?p.obs:"");return r}
+function saveOpr(mk,ob,patch){
+  if(!S.db)return;const now=new Date().toISOString();const mp={},pp={};
+  for(const k in patch){if(k==="obs"){mp.obs=patch.obs;pp.obs=OBS_FIXA.test(patch.obs||"")?patch.obs:"";continue}(PXR_KEYS.includes(k)?mp:pp)[k]=patch[k]}
+  if(Object.keys(mp).length){const cur=(S.opr[mk]||{})[ob.id]||{};const body={...cur,obra:ob.nome,...mp,atualizadoEm:now};
+    (S.opr[mk]=S.opr[mk]?{...S.opr[mk]}:{})[ob.id]=body;write(`meses/${mk}/opr/${ob.id}`,body)}
+  if(Object.keys(pp).length){const body={...(S.viab[ob.id]||{}),obra:ob.nome,...pp,atualizadoEm:now};S.viab={...S.viab,[ob.id]:body};write(`viab/${ob.id}`,body)}
+  render(true);
+}
+function oprHtml(a){
+  const mk=oprMk(),px=oprSummary(mk);
+  const nav=`<div class="calhead" style="justify-content:flex-start;gap:10px;margin:4px 0 8px"><button class="nav" data-oprmk="-1" aria-label="Mês anterior">‹</button><b>${esc(mesNome(mk))}</b><button class="nav" data-oprmk="1" aria-label="Próximo mês">›</button>${S.oprSel?'<button class="chip" data-oprmk="0">Ciclo atual</button>':""}</div>`;
+  const head=`<section class="sec"><h2>Viabilidades <small>${S.obrasCad.length||px&&px.list.length||0} obras · vencimento ${px?fmt(px.fim):"dia "+pad((a.config&&a.config.diaVenc)||5)}</small></h2>${nav}`;
+  if(!px)return head+`<div class="empty">Nenhuma obra cadastrada. Cadastre as obras na aba Configuração.</div></section>`;
+  const pct=px.apl?Math.round(px.ok/px.apl*100):0;
+  const k=(n,l,c)=>`<div class="kpi ${c}"><b>${n}</b><span>${l}</span></div>`;
+  const ORDO={late:0,alert:1,pend:2,nao:3,ok:4,na:5};
+  const rows=[...px.list].sort((x,y)=>x.ob.nome.localeCompare(y.ob.nome,"pt-BR",{sensitivity:"base"}));
+  return head+`<div class="tbl-wrap" style="margin-top:4px"><table><thead><tr><th>Obra</th><th>Previsto x Realizado<small class="thsub">Lançamento</small></th><th>Viabilidade</th><th style="line-height:1.2">Atualização no<br>Prev x Real</th><th class="thmg">Margem<br>pactuada</th><th class="thmg">Margem<br>em análise</th><th>Responsável</th><th>Observações</th></tr></thead><tbody>
+  ${rows.map(x=>`<tr class="orow ${x.st}"><td><b>${esc(x.ob.nome)}</b></td>
+    ${(()=>{const r=oprNorm(x.r),id=x.ob.id,nm=esc(x.ob.nome);
+      const pxr=`<td><div class="ochk">${OPR_PXR.map(([f,l])=>{const dis=f==="pxrOk"&&!(r.pxrEq&&r.pxrMo);return`<label class="${r[f]?"on":""}${dis?" dis":""}"${dis?' title="Marque Equipamento e Mão de obra primeiro"':""}><input type="checkbox" data-opr-chk="${f}" data-opr-id="${id}"${r[f]?" checked":""}${dis?" disabled":""}> ${l}</label>`}).join("")}</div></td>`;
+      const sel=(f,opts,cls)=>{const v=r[f]||"";return`<td><select class="osel ${cls[v]||"nao_iniciado"}" data-opr-f="${f}" data-opr-id="${id}" aria-label="${f} de ${nm}"><option value="">Selecione</option>${Object.entries(opts).map(([kk,l])=>`<option value="${kk}"${v===kk?" selected":""}>${l}</option>`).join("")}</select></td>`};
+      const resp=`<td><select class="osel ${r.resp?"set":"nao_iniciado"}" data-opr-resp="${id}" aria-label="Responsável por ${nm}"><option value="">Selecione</option>${[...new Set([...OPR_RESP,...(r.resp&&!OPR_RESP.includes(r.resp)?[r.resp]:[])])].map(n=>`<option${r.resp===n?" selected":""}>${esc(n)}</option>`).join("")}</select></td>`;
+      return pxr+sel("viab",OPR_VIAB,{em_analise:"andamento",devolvida:"pendente",aprovada:"concluido"})+sel("sit",OPR_ATU,{aguardando:"andamento",concluido:"concluido"})+`<td class="mono tdmg" style="text-align:right;white-space:nowrap">${x.ob.margem==null||x.ob.margem===""?'<span class="muted">—</span>':esc(fmtPct(x.ob.margem))+"%"}</td><td class="tdmg"><input data-opr-mga="${id}" inputmode="decimal" value="${esc(fmtPct(r.margemAnalise))}" placeholder="0,00" style="width:76px;text-align:right" aria-label="Margem em análise (%) de ${nm}"></td>`+resp;})()}
+    <td><input data-opr-obs="${x.ob.id}" value="${esc(x.r&&x.r.obs||"")}" style="width:220px" aria-label="Observações"></td></tr>`).join("")}
+  </tbody></table></div>
+  <p class="note">A lista de obras vem do cadastro de obras do painel (aba Configuração, importado do One Page Report do Painel de Resultado de Obras). Previsto x Realizado (lançamento) recomeça a cada mês; Viabilidade, Atualização no Prev x Real, Margem em análise e Responsável são conforme demanda e seguem para o mês seguinte. Observações limpa a cada mês, exceto "Sem viabilidade". Previsto x Realizado: marque Equipamento lançado e Mão de obra lançada; Concluído só libera com os dois marcados. A obra fica OK quando a Atualização no Prev x Real está Concluído; Viabilidade devolvida para ajuste conta como pendente. O que não estiver concluído entra em alerta ${Number(a.config&&a.config.alertaDias)||0} dias antes do vencimento e fica atrasado depois dele.</p>
+  </section>`;
+}
+
+/* ---------- geração de ocorrências ---------- */
+function monthOcc(a,mk){
+  const f=mk+"-01",l=lastOfMonth(f),ld=Number(l.slice(8)),c=a.config||{};
+  const d=n=>`${mk}-${pad(Math.min(Math.max(1,Number(n)||1),ld))}`;
+  if(a.periodicidade==="mensal_janela")return{ini:d(c.janelaIni??1),fim:d(c.janelaFim??7)};
+  if(a.periodicidade==="mensal_dia")return{ini:c.janelaIni?d(c.janelaIni):f,fim:d(c.diaVenc??5)};
+  if(a.periodicidade==="mensal_du"){const nth=Math.max(1,Number(c.diaUtil)||5);let k=f,i=0;for(;k<=l;k=addDays(k,1))if(isWorkday(k)&&++i===nth)break;if(k>l)k=l;return{ini:k,fim:k}}
+  return{ini:f,fim:l};
+}
+function occurrences(a0,b0){
+  const out=[],st=inicio();
+  for(const a of cronList()){
+    const p=a.periodicidade,c=a.config||{},al=Number(c.alertaDias)||0;
+    const push=(ref,ini,fim)=>{if(fim<st)return;out.push({atv:a,ref,ini,fim,alertaDe:al>0?addDays(fim,-al):null})};
+    if(p==="diaria"||p==="netlex"){for(let k=a0<st?st:a0;k<=b0;k=addDays(k,1))if(isWorkday(k))push(k,k,k)}
+    else if(p==="semanal"){const off=((Number(c.diaSemana)||1)+6)%7;for(let m=mondayOf(a0);m<=b0;m=addDays(m,7)){const k=addDays(m,off),kf=nextWork(k);if(kf>=a0&&k<=b0)push(k,kf,kf)}}
+    else if(p&&p.startsWith("mensal")){for(let mk=a0.slice(0,7);mk<=b0.slice(0,7);mk=addMonths(mk,1)){const o=monthOcc(a,mk);if(o.fim>=a0&&o.ini<=b0)push(mk+"-01",o.ini,o.fim)}}
+    else if(p==="demanda"){out.push({atv:a,ref:"demanda",ini:a0,fim:b0,demanda:true})}
+  }
+  return out;
+}
+/* Contratos para Análise: início do dia = restantes do último registro anterior, se não informado */
+let nxMemo=new Map();
+const nxPrazo=()=>Number(S.cfg.netlexPrazoDu)||3;
+/* idade em dias úteis (regra até 05/11/2026): dias úteis decorridos após a data de entrada até o dia k */
+function duAge(iso,k){if(!iso)return null;const s0=key(new Date(iso));let n=0;for(let d=addDays(s0,1);d<=k;d=addDays(d,1))if(isWorkday(d))n++;return n}
+function nxAge(x,k){const a=duAge(x.d,k);if(a==null)return"";const P=nxPrazo();return`<span class="age ${a>P?"late":a===P?"alert":""}" title="${a} dia(s) corrido(s) na etapa · prazo ${P}">${a===0?"hoje":a+" d"}</span>`}
+function nxDay(k){
+  if(nxMemo.has(k))return nxMemo.get(k);
+  const r=getNx(k);let ini;
+  if(r&&r.inicio!=null&&r.inicio!=="")ini=Number(r.inicio);
+  else{ini=0;for(let i=1;i<=31;i++){const p=addDays(k,-i);if(p<inicio())break;if(getNx(p)){ini=nxDay(p).rest;break}}}
+  const nov=Number(r?.novos)||0,con=Number(r?.concluidos)||0;
+  const rest=Math.max(0,ini+nov-con),P=nxPrazo();
+  const lista=(k===TODAY&&S.nxl&&S.nxl.live&&S.nxl.pend)?S.nxl.pend:(r&&Array.isArray(r.pendentes)?r.pendentes:null);
+  let over,due;
+  if(k>=NX_DESDE){/* vencido = prazo de análise já passou */
+    const endK=k===TODAY?Date.now():parse(addDays(k,1)).getTime();
+    const L=(lista||[]).filter(x=>x.dl);over=L.filter(x=>new Date(x.dl).getTime()<endK).length;due=L.filter(x=>new Date(x.dl).getTime()>=endK&&key(new Date(x.dl))===k).length;
+  }else{const ages=(lista||[]).map(x=>duAge(x.d,k)).filter(a=>a!=null);over=ages.filter(a=>a>P).length;due=ages.filter(a=>a===P).length}
+  const meta=!!r&&(rest===0||(lista!==null&&over===0));
+  const v={r,reg:!!r,ini,nov,con,rest,lista,over,due,meta};nxMemo.set(k,v);return v;
+}
+function itemStatus(it,a){
+  if(it.status==="concluido")return"ok";
+  if(it.prazo){if(TODAY>it.prazo)return"late";const al=Number(a?.config?.alertaDias)||0;if(diff(TODAY,it.prazo)<=al)return"alert"}
+  return"pend";
+}
+function statusOf(o){
+  const r=statusOfBase(o);
+  if(o.atv.id==="opr"&&S.opr[o.ref.slice(0,7)]!==undefined){const px=oprSummary(o.ref.slice(0,7));if(px)return{...r,sub:(r.sub?r.sub+" · ":"")+`${px.ok}/${px.apl} obras enviadas`}}
+  return r;
+}
+function statusOfBase(o){
+  const a=o.atv;
+  if(a.id==="previsto-realizado"&&o.ref.slice(0,7)===TODAY.slice(0,7)&&S.tr.pxr.snap){
+    const px=pxrSummary();
+    const st=px.apl&&px.ok===px.apl?"ok":TODAY>o.fim?"late":(o.alertaDe&&TODAY>=o.alertaDe)?"alert":"pend";
+    return{st,px,atraso:st==="late"?diff(o.fim,TODAY):0,sub:`${px.ok}/${px.apl} obras concluídas · Trello`};
+  }
+  if(o.demanda&&a.id==="viabilidades"&&S.tr.viab.snap){
+    const v=trSummary("viab");const open=v.and+v.nao;
+    const st=v.late?"late":v.alert?"alert":open?"pend":"ok";
+    return{st,sub:open?`${open} em aberto · ${v.ok} concluída(s) · Trello`:`Todas concluídas (${v.ok}) · Trello`};
+  }
+  if(o.demanda){
+    const its=Object.values(S.itens).filter(i=>i.atividadeId===a.id);const open=its.filter(i=>i.status!=="concluido");
+    const sts=open.map(i=>itemStatus(i,a));
+    const st=sts.includes("late")?"late":sts.includes("alert")?"alert":open.length?"pend":"ok";
+    return{st,sub:open.length?`${open.length} em aberto · ${its.length} registradas`:its.length?`Todas concluídas (${its.length})`:"Nenhuma registrada"};
+  }
+  if(a.periodicidade==="netlex"){
+    const n=nxDay(o.ref),P=nxPrazo();
+    if(n.meta)return{st:"ok",nx:n,sub:n.rest===0?"Nenhum contrato pendente":`${n.rest} pendente(s) dentro do prazo de análise`};
+    if(o.ini>TODAY)return{st:"nao",nx:n,sub:"Programado"};
+    if(n.over>0)return{st:"late",nx:n,atraso:TODAY>o.fim?diff(o.fim,TODAY):0,sub:`${n.over} contrato(s) vencido(s) na análise de contratos`};
+    if(TODAY>o.fim)return{st:"late",nx:n,atraso:diff(o.fim,TODAY),sub:n.reg?`${n.rest} restantes sem data de entrada`:"Sem registro no dia"};
+    if(n.due>0)return{st:"alert",nx:n,sub:`${n.due} contrato(s) vencem hoje na análise de contratos`};
+    const sub=n.reg?`${n.rest} restantes`:"Aguardando registro";
+    return{st:!n.reg&&nowHM()>=S.cfg.horaAlerta?"alert":"pend",nx:n,sub};
+  }
+  const e=getExec(a.id,o.ref);
+  if(e&&e.estado==="ok"){const at=e.concluidoEm&&e.concluidoEm>o.fim?wdays(o.fim,e.concluidoEm):0;return{st:"ok",e,atraso:at,sub:at>0?`Concluído com ${at} ${at>1?"dias úteis":"dia útil"} de atraso`:`Concluído ${e.concluidoEm?fmtS(e.concluidoEm):""}`}}
+  const est=e?.estado==="andamento"?"Em andamento":"Não iniciado";
+  if(TODAY>o.fim)return{st:"late",e,atraso:diff(o.fim,TODAY),sub:`${est} · ${diff(o.fim,TODAY)} d de atraso`};
+  if(o.ini>TODAY)return{st:"nao",e,sub:"Programado"};
+  if(o.alertaDe&&TODAY>=o.alertaDe)return{st:"alert",e,sub:`${est} · vence ${o.fim===TODAY?"hoje":"em "+diff(TODAY,o.fim)+" d"}`};
+  if(TODAY===o.fim&&nowHM()>=S.cfg.horaAlerta)return{st:"alert",e,sub:`${est} · vence hoje`};
+  return{st:"pend",e,sub:est};
+}
+const respOf=(o,s)=>(s&&s.e&&s.e.resp)||o.atv.responsavel||"A definir";
+function prazoTxt(o){
+  const p=o.atv.periodicidade;
+  if(o.demanda)return"Sem data fixa";
+  if(p==="semanal")return`${DOW[parse(o.fim).getDay()]} ${fmtS(o.fim)}`;
+  if(p==="mensal_janela")return`${fmtS(o.ini)} a ${fmtS(o.fim)}`;
+  if(p==="mensal_dia")return o.ini!==o.fim&&o.ini.slice(8)!=="01"?`Envio ${fmtS(o.ini)} · prazo ${fmtS(o.fim)}`:`Dia ${o.fim.slice(8)} · ${fmtS(o.fim)}`;
+  if(p==="mensal_livre")return`Até ${fmtS(o.fim)}`;
+  return fmtS(o.fim);
+}
+
+/* ---------- períodos ---------- */
+function range(p){
+  const m=TODAY.slice(0,7);
+  switch(p){
+    case"semana":{const a=mondayOf(TODAY);return[a,addDays(a,6)]}
+    case"proxima":{const a=addDays(mondayOf(TODAY),7);return[a,addDays(a,6)]}
+    case"mes":return[m+"-01",lastOfMonth(m+"-01")];
+    case"anterior":{const pm=addMonths(m,-1)+"-01";return[pm,lastOfMonth(pm)]}
+    case"todas":{const pm=addMonths(m,-1)+"-01";const e1=lastOfMonth(m+"-01"),e2=addDays(mondayOf(TODAY),13);return[pm,e1>e2?e1:e2]}
+    case"dia":return[S.dia,S.dia];
+    default:return[TODAY,TODAY];
+  }
+}
+const PERIODOS=[["hoje","Hoje"],["semana","Semana atual"],["proxima","Próxima semana"],["mes","Mês atual"],["anterior","Mês anterior"],["todas","Todas"]];
+function withStatus(list){return list.map(o=>({o,s:statusOf(o)}))}
+function todaySet(){
+  const cur=occurrences(TODAY,TODAY);
+  const back0=addMonths(TODAY.slice(0,7),-1)+"-01";
+  const seen=new Set(cur.map(o=>o.atv.id+o.ref));
+  const back=occurrences(back0<inicio()?inicio():back0,addDays(TODAY,-1)).filter(o=>!o.demanda&&!seen.has(o.atv.id+o.ref)&&o.fim<TODAY);
+  const all=withStatus(cur).concat(withStatus(back).filter(x=>x.s.st==="late").map(x=>(x.backlog=true,x)));
+  return all;
+}
+function periodSet(){
+  if(S.period==="hoje")return todaySet();
+  const [a,b]=range(S.period);return withStatus(occurrences(a,b));
+}
+
+/* ---------- db ---------- */
+function ensureMonths(){
+  if(!S.db)return;
+  const cm=TODAY.slice(0,7);
+  const need=new Set([addMonths(cm,-1),cm,addMonths(cm,1),S.calMonth,S.histMonth,oprMk(),...(S.tab==="desempenho"?qMonths(qCur()):[])]);
+  for(const mk of need){if(S.subs[mk])continue;
+    const u1=S.db.collection(`meses/${mk}/exec`).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());S.exec[mk]=o;schedule()},dbErr);
+    const u2=S.db.collection(`meses/${mk}/netlex`).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());S.netlex[mk]=o;schedule()},dbErr);
+    const u3=S.db.collection(`meses/${mk}/opr`).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());S.opr[mk]=o;schedule()},dbErr);
+    S.subs[mk]=[u1,u2,u3];}
+  for(const mk of Object.keys(S.subs))if(!need.has(mk)){S.subs[mk].forEach(u=>u());delete S.subs[mk];delete S.exec[mk];delete S.netlex[mk];delete S.opr[mk]}
+}
+function dbErr(e){toast("Falha na conexão com os dados: "+(e&&e.message||"indisponível"))}
+const queues={};
+function write(path,body){
+  const q=(queues[path]||Promise.resolve()).then(()=>S.db.doc(path).set(body)).catch(e=>{toast(e&&e.code==="invalid_argument"?"Sem permissão para editar este painel.":"Não foi possível salvar: "+(e&&e.message||e))});
+  queues[path]=q;return q;
+}
+function saveExec(o,patch){
+  if(!S.db)return;const mk=o.ref.slice(0,7),id=`${o.atv.id}__${o.ref}`;
+  const cur=getExec(o.atv.id,o.ref)||{};
+  const body={...cur,atividadeId:o.atv.id,atividade:o.atv.nome,ref:o.ref,prazo:o.fim,resp:cur.resp||o.atv.responsavel||"",...patch,atualizadoEm:new Date().toISOString()};
+  (S.exec[mk]=S.exec[mk]?{...S.exec[mk]}:{})[id]=body;render();
+  write(`meses/${mk}/exec/${id}`,body);
+}
+function saveNx(k,vals){
+  if(!S.db)return;const mk=k.slice(0,7);const body={...vals,atualizadoEm:new Date().toISOString()};
+  (S.netlex[mk]=S.netlex[mk]?{...S.netlex[mk]}:{})[k]=body;render();write(`meses/${mk}/netlex/${k}`,body);
+}
+function saveAtv(id,patch){const a={...S.atv[id],...patch};delete a.id;S.atv[id]={...a,id};write(`atividades/${id}`,a);render()}
+function saveCfg(patch){S.cfg={...S.cfg,...patch};setTimeout(()=>{startTrello();startNetlex()},0);const b={...S.cfg};write("config/geral",b);render()}
+
+/* ---------- render ---------- */
+let rq=false;function schedule(){if(!rq){rq=true;requestAnimationFrame(()=>{rq=false;render()})}}
+function busy(){const a=document.activeElement;return a&&a.closest&&a.closest("#view")&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)}
+/* não redesenhar a tela no meio de um clique em botão de formulário (ex.: Incluir) — o redesenho apagava os campos digitados */
+document.addEventListener("focusout",e=>{const to=e.relatedTarget;if(to&&to.closest&&to.closest("#view")&&to.closest("button,form"))return;
+  setTimeout(()=>{if(S.pendingRender&&!busy()){S.pendingRender=false;render()}},250)});
+const DRAFT_IDS=["na-nome","na-per","na-tipo","na-resp","no-nome","no-gestor","no-margem"];
+function render(force){
+  if(!force&&busy()){S.pendingRender=true;return}
+  nxMemo=new Map();ROWS=[];
+  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===S.tab)));
+  const v=document.getElementById("view");
+  if(S.noDb){v.innerHTML=`<div class="sec empty">Os dados compartilhados do painel não estão disponíveis nesta visualização. Recarregue a página.</div>`;return}
+  if(!S.atvLoaded){v.innerHTML=`<div class="empty">Carregando rotinas…</div>`;return}
+  if(!atvList().length&&S.tab!=="config"){v.innerHTML=`<div class="sec empty"><b>Nenhuma rotina cadastrada.</b><br>Cadastre as atividades na aba Configuração para o painel começar a gerar o cronograma.</div>`;return}
+  const draft={};DRAFT_IDS.forEach(id=>{const el=document.getElementById(id);if(el&&el.value)draft[id]=el.value});
+    v.innerHTML=S.tab==="desempenho"?vDesemp():S.tab==="historico"?vHist():S.tab==="obras"?vObras():S.tab==="config"?vConfig():vPainel();
+  for(const id in draft){const el=document.getElementById(id);if(el)el.value=draft[id]}
+}
+function pill(st){return`<span class="pill ${st}">${ST[st]}</span>`}
+function counts(set){const c={ok:0,pend:0,alert:0,late:0,nao:0};set.forEach(x=>c[x.s.st]++);return c}
+
+function vPainel(){
+  const hoje=todaySet(),ch=counts(hoje);
+  const set=periodSet();
+  const base=set.filter(x=>x.o.ini<=TODAY),cb=counts(base),nb=base.length||1;
+  const pctOk=Math.round(cb.ok/nb*100),pctLate=Math.round(cb.late/nb*100),pendQ=cb.pend+cb.alert+cb.late;
+  const perLabel=S.period==="dia"?`Dia ${fmt(S.dia)}`:PERIODOS.find(p=>p[0]===S.period)[1];
+  /* Contratos para Análise hoje */
+  const nxA=atvList().find(a=>a.periodicidade==="netlex");
+  const nx=nxDay(TODAY);
+  const nxSt=nx.meta?"ok":nx.over?"late":nx.due?"alert":(nowHM()>=S.cfg.horaAlerta&&!nx.reg?"alert":"pend");
+  const mkNow=TODAY.slice(0,7);let zd=0,ud=0;for(let k=mkNow+"-01";k<=TODAY;k=addDays(k,1)){if(!isWorkday(k)||k<inicio())continue;ud++;const d=nxDay(k);if(d.meta)zd++}
+  /* banners */
+  const lateItems=hoje.filter(x=>x.s.st==="late");
+  const weekly=hoje.filter(x=>x.o.atv.periodicidade==="semanal"&&x.s.st!=="ok"&&x.o.fim>=mondayOf(TODAY));
+  let banners="";
+  if(lateItems.length)banners+=`<div class="banner late"><strong>Exige atenção</strong><span>${lateItems.length} atividade(s) em atraso: ${esc([...new Set(lateItems.map(x=>x.o.atv.nome))].join(", "))}.</span></div>`;
+  if(weekly.length)banners+=`<div class="banner week"><strong>Início de semana</strong><span>${esc(weekly.map(x=>x.o.atv.nome+" ("+prazoTxt(x.o)+")").join(" · "))}</span></div>`;
+  if(!isWorkday(TODAY))banners+=`<div class="banner info"><strong>Dia não útil</strong><span>Rotinas diárias não são geradas hoje (fim de semana ou feriado cadastrado).</span></div>`;
+  /* filtros */
+  let rows=set.filter(x=>(!S.f.status||x.s.st===S.f.status)&&(!S.f.resp||respOf(x.o,x.s)===S.f.resp)&&(!S.f.tipo||x.o.atv.tipo===S.f.tipo)&&(!S.f.per||perGrupo(x.o.atv.periodicidade)===S.f.per));
+  rows.sort((a,b)=>ORD[a.s.st]-ORD[b.s.st]||a.o.fim.localeCompare(b.o.fim)||(a.o.atv.ordem??99)-(b.o.atv.ordem??99));
+  const resps=[...new Set(set.map(x=>respOf(x.o,x.s)))].sort();
+  const tipos=[...new Set(cronList().map(a=>a.tipo).filter(Boolean))].sort();
+  const opt=(v,l,cur)=>`<option value="${esc(v)}"${v===cur?" selected":""}>${esc(l)}</option>`;
+  return`
+  <section class="top2">
+    <div class="kgroup tcard"><h2>Atividades do dia <small class="mono">${fmt(TODAY)}</small></h2>
+      <div class="krow">
+        <div class="kpi acc"><b>${hoje.length}</b><span>Total</span></div>
+        <div class="kpi ok"><b>${ch.ok}</b><span>Concluídas</span></div>
+        <div class="kpi pend"><b>${ch.pend}</b><span>Pendentes</span></div>
+        <div class="kpi late"><b>${ch.late}</b><span>Atrasadas</span></div>
+        <div class="kpi alert"><b>${ch.alert}</b><span>Em alerta</span></div>
+      </div>
+      <div class="bar">${["ok","pend","alert","late"].map(s=>`<i class="${s}" style="width:${hoje.length?ch[s]/hoje.length*100:0}%"></i>`).join("")}</div>
+    </div>
+    ${netlexPanel(nxA)}
+  </section>
+  <div class="board1">
+  <section class="sec cron">
+      <div class="cron-head">
+        <h2>Cronograma de atividades</h2>
+        <span class="cron-period">${esc(gridLabel())}</span>
+      </div>
+      <div class="filters">
+        <div class="chips" role="group" aria-label="Período">${PERIODOS.map(([k,l])=>`<button class="chip" data-period="${k}" aria-pressed="${S.period===k}">${l}</button>`).join("")}${S.period==="dia"?`<button class="chip" data-period="hoje" aria-pressed="true">Dia ${fmtS(S.dia)} ✕</button>`:""}</div>
+        <span class="fsep"></span>
+        <select class="sel" id="f-status" aria-label="Status">${opt("","Todos os status",S.f.status)}${Object.entries(ST).filter(([k])=>k!=="na"&&k!=="pend").map(([k,l])=>opt(k,l,S.f.status)).join("")}</select>
+        <select class="sel" id="f-tipo" aria-label="Tipo">${opt("","Todos os tipos",S.f.tipo)}${tipos.map(t=>opt(t,t,S.f.tipo)).join("")}</select>
+      </div>
+      ${gridHtml()}
+      <p class="note">Cada linha é uma rotina e cada coluna um dia. Clique no quadrado para marcar OK ou na célula para registrar andamento e observações.</p>
+  </section>
+  </div>`;
+}
+/* ---------- grade (atividades × dias) ---------- */
+function gridRange(){
+  if(S.period==="dia"){const a=mondayOf(S.dia);return[a,addDays(a,6)]}
+  if(S.period==="hoje"){const a=mondayOf(TODAY);return[a,addDays(a,6)]}
+  return range(S.period);
+}
+function gridLabel(){const [a,b]=gridRange();return diff(a,b)<=6?`Semana ${fmtS(a)} a ${fmtS(b)}`:`${fmtS(a)} a ${fmtS(b)}`}
+/* Viabilidades: obras com viabilidade em análise ou devolvida (ciclo atual da aba Viabilidades) */
+function viabAbertas(){const mk=TODAY.slice(0,7);
+  const px=oprSummary(mk);return px?px.list.filter(x=>x.est!=="ok"&&x.est!=="na").length:0}
+const isViabAtv=at=>slug(at.nome)==="viabilidades"||String(at.tipo||"").toLowerCase()==="viabilidades";
+function gridHtml(){
+  const [a,b]=gridRange();const wk=diff(a,b)<=6;
+  const occ=withStatus(occurrences(a,b));
+  const fims=new Set(occ.filter(x=>!x.o.demanda).map(x=>x.o.fim));
+  const cols=[];for(let k=a;k<=b;k=addDays(k,1))if(!wk||isWorkday(k)||fims.has(k))cols.push(k);
+  const by={};occ.forEach(x=>(by[x.o.atv.id]=by[x.o.atv.id]||[]).push(x));
+  const acts=cronList().filter(at=>(!S.f.tipo||at.tipo===S.f.tipo)&&(!S.f.resp||(at.responsavel||"A definir")===S.f.resp)&&(!S.f.per||perGrupo(at.periodicidade)===S.f.per)&&(!S.f.status||(by[at.id]||[]).some(x=>x.s.st===S.f.status)));
+  if(!acts.length)return`<div class="empty">Nenhuma atividade para este filtro.</div>`;
+  const colCls=k=>{const w=parse(k).getDay();return`${w===0||w===6||!isWorkday(k)?"we":""} ${k===TODAY?"tdc":""} ${S.period==="dia"&&k===S.dia?"dsel":""}`};
+  const head=`<tr><th class="an">Atividade</th>${cols.map(k=>`<th class="${colCls(k)}" scope="col">${wk?`<span>${DOW[parse(k).getDay()]}</span><b class="mono">${fmtS(k)}</b>`:`<span>${DOW[parse(k).getDay()][0]}</span><b class="mono">${k.slice(8)}</b>`}</th>`).join("")}<th class="gsh">Cumprimento</th></tr>`;
+  const body=acts.map(at=>{
+    const xs=by[at.id]||[];
+    const name=`<th class="an" scope="row"><b>${esc(at.nome)}</b></th>`;
+    if(at.periodicidade==="demanda"){const x=xs[0];if(!x)return"";const i=ROWS.push(x)-1;
+      return`<tr>${name}<td class="gc dem" colspan="${cols.length}" data-row="${i}" tabindex="0">${pill(x.s.st)} <span class="muted">${esc(x.s.sub)} · status automático pelo Trello</span></td><td class="gsum">—</td></tr>`}
+    const map={};
+    xs.forEach(x=>{const i=ROWS.push(x)-1;for(let k=x.o.ini<a?a:x.o.ini;k<=x.o.fim&&k<=b;k=addDays(k,1))map[k]={x,i,mark:k===x.o.fim||(x.o.atv.periodicidade.startsWith("mensal")&&!x.s.px)}});
+    const cells=cols.map(k=>{const c=map[k];const cc=colCls(k);
+      if(!c)return`<td class="gc ${cc}"></td>`;
+      const st=c.x.s.st,dim=S.f.status&&st!==S.f.status?" dim":"";
+      const tip=`${at.nome} · ${prazoTxt(c.x.o)} · ${ST[st]}${c.x.s.sub?" · "+c.x.s.sub:""}`;
+      if(!c.mark){const ckb=at.periodicidade.startsWith("mensal")&&!c.x.s.px?`<button class="ck sm ${st==="ok"?"on":""}" data-ck="${c.i}" aria-label="Marcar ${esc(at.nome)} como concluída">${st==="ok"?CHECK:""}</button>`:"";
+        return`<td class="gc band ${st} ${cc}${dim}" data-row="${c.i}" title="${esc(tip)}">${ckb}</td>`;}
+      let inner;
+      if(at.periodicidade==="netlex"){const n=c.x.s.nx;inner=`<span class="nxv">${n&&n.reg?n.rest:"–"}</span>`}
+      else if(c.x.s.px){inner=`<span class="nxv">${c.x.s.px.ok}/${c.x.s.px.apl}</span>`}
+      else inner=`<button class="ck ${st==="ok"?"on":""}" data-ck="${c.i}" aria-label="Marcar ${esc(at.nome)} de ${fmt(k)} como concluída">${st==="ok"?CHECK:""}</button>`;
+      const iniEnv=at.periodicidade==="mensal_dia"&&(at.config||{}).janelaIni&&k===c.x.o.ini&&c.x.o.ini!==c.x.o.fim;
+      const venc=at.periodicidade==="mensal_dia"&&(at.config||{}).janelaIni&&k===c.x.o.fim;
+      const flag=iniEnv?(wk?`<span class="gflag">Início do envio</span>`:`<span class="gflag sm" title="Início do envio">▶</span>`):venc?(wk?`<span class="gflag end">Prazo final</span>`:`<span class="gflag sm end" title="Prazo final">■</span>`):"";
+      const nv=k===TODAY&&isViabAtv(at)?viabAbertas():0;
+      if(nv){const t2=`${tip} · ${nv} obra${nv>1?"s":""} sem concluir na aba Viabilidades`;
+        return`<td class="gc m prog ${cc}${dim}" data-row="${c.i}" tabindex="0" title="${esc(t2)}">${flag}${inner}${wk?`<span class="gl">Em andamento · ${nv}</span>`:`<span class="gl">${nv}</span>`}</td>`}
+      return`<td class="gc m ${st} ${cc}${dim}${iniEnv?" gini":""}" data-row="${c.i}" tabindex="0" title="${esc((iniEnv?"Início do envio · ":venc?"Prazo final · ":"")+tip)}">${flag}${inner}${wk?`<span class="gl">${ST[st]}</span>`:""}</td>`;
+    }).join("");
+    const base=xs.filter(x=>x.o.ini<=TODAY),ok=base.filter(x=>x.s.st==="ok").length,late=base.filter(x=>x.s.st==="late").length,n=base.length;
+    const sum=n?`<span class="mono">${ok}/${n}</span><div class="bar"><i class="ok" style="width:${ok/n*100}%"></i><i class="late" style="width:${late/n*100}%"></i></div>`:`<span class="muted">—</span>`;
+    return`<tr>${name}${cells}<td class="gsum">${sum}</td></tr>`;
+  }).join("");
+  return`<div class="gwrap"><table class="gt ${wk?"wk":"mo"}"><thead>${head}</thead><tbody>${body}</tbody></table></div>
+  <div class="legend"><span style="--c:var(--ok)">OK</span><span style="--c:var(--pend)">Pendente</span><span style="--c:var(--alert)">Alerta</span><span style="--c:var(--late)">Atrasado</span><span style="--c:var(--info)">Em andamento</span><span class="nao" style="--c:var(--panel)">Não iniciado</span><span style="--c:var(--accent)">Hoje</span></div>`;
+}
+let ROWS=[];
+function rowHtml(x){
+  const {o,s}=x;const i=ROWS.push(x)-1;const a=o.atv;
+  const auto=a.periodicidade==="netlex"||o.demanda||!!s.px;
+  const obs=o.demanda?"":(a.periodicidade==="netlex"?(s.nx&&s.nx.r&&s.nx.r.obs)||"":(s.e&&s.e.obs)||"");
+  const ref=a.periodicidade.startsWith("mensal")?`<span class="tag">${MES[Number(o.ref.slice(5,7))-1].slice(0,3)}/${o.ref.slice(2,4)}</span>`:(o.ini===o.fim&&(S.period!=="hoje"||x.backlog)?`<span class="tag mono">${fmtS(o.fim)}</span>`:"");
+  return`<div class="row ${s.st}" data-row="${i}" tabindex="0">
+    <button class="ck ${s.st==="ok"?"on":""} ${auto?"auto":""}" data-ck="${i}" aria-label="${auto?"Status automático":"Marcar como concluída"}" title="${auto?"Status calculado automaticamente":"Marcar como concluída"}">${s.st==="ok"?CHECK:""}</button>
+    <div class="nm">${esc(a.nome)}${ref}${x.backlog?'<span class="tag">pendência anterior</span>':""}<small>${esc(a.tipo||"")}${obs?" · ":""}<span class="obs">${esc(obs)}</span></small></div>
+    <div class="c-per"><span class="cell-l">Periodicidade</span>${PER[a.periodicidade]||""}</div>
+    <div class="c-prazo mono"><span class="cell-l">Prazo</span>${prazoTxt(o)}</div>
+    <div class="c-resp"><span class="cell-l">Resp.</span>${esc(respOf(o,s))}</div>
+    <div class="c-st">${pill(s.st)}<span class="sub">${esc(s.sub||"")}</span></div>
+  </div>`;
+}
+function netlexPanel(a){
+  if(!a)return"";
+  const k=S.period==="dia"&&S.dia<=TODAY?S.dia:TODAY;const n=nxDay(k);
+  const P=nxPrazo();
+  const msg=!n.reg?`<div class="nx-msg neutral">Registre as pendências do dia</div>`:n.rest===0?`<div class="nx-msg ok">Nenhum contrato pendente — OK</div>`:n.meta?`<div class="nx-msg ok">Dentro do prazo de análise — OK</div>`:n.over?`<div class="nx-msg bad">${n.over} contrato${n.over>1?"s":""} vencido${n.over>1?"s":""} na análise de contratos</div>`:`<div class="nx-msg bad">${n.rest} pendência${n.rest>1?"s":""}</div>`;
+  /* últimos 10 dias úteis */
+  const days=[];for(let d=k;days.length<10;d=addDays(d,-1)){if(d<inicio())break;if(isWorkday(d))days.unshift(d)}
+  const mx=Math.max(1,...days.map(d=>nxDay(d).rest));
+  return`<section class="sec tcard nxcard"><h2>Contratos para Análise <small>Meta: prazo de análise · <span class="mono">${fmt(k)}</span></small></h2>
+    <div class="nx-flow">
+      <div><b class="mono">${n.ini}</b><span>Início do dia</span></div>
+      <div><b class="mono">+${n.nov}</b><span>Novos</span></div>
+      <div><b class="mono">${n.con}</b><span>Concluídos</span></div>
+      <div class="rest ${n.rest===0&&n.reg?"zero":""}"><b class="mono">${n.rest}</b><span>Restantes</span></div>
+    </div>
+    ${msg}
+  </section>`;
+}
+function nxLivePart(k,n){
+  const N=S.nxl;
+  const line=N.live?`<div class="syncline" style="margin-top:8px"><span class="sync ok">● Sincronizado com o sistema de contratos</span> <span class="muted">${esc(nxResp())} · etapa “${esc(nxStep())}” · leitura ${fmtDT(N.lidoEm)}</span></div>`
+    :`<div class="syncline" style="margin-top:8px"><span class="sync ${N.err?"bad":""}">● ${esc(N.err?"Integração automática desativada na demonstração":"Conectando ao sistema de contratos…")}</span>${N.err?' <span class="muted">Registro manual disponível abaixo.</span>':""}</div>`;
+  const list=(k===TODAY&&N.live?N.pend:(n.r&&n.r.pendentes))||[];
+  if(!list.length)return line;
+  return line+`<div class="nx-list">${list.map(x=>{const dd=x.d?diff(key(new Date(x.d)),TODAY):null;return`<div class="nx-doc"><a class="olink" href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a><span class="muted">${esc(x.r||"")}${x.d?` · desde ${fmtDT(x.d)}`:""}</span>${nxAge(x,k)}</div>`}).join("")}</div>${N.more&&k===TODAY?'<p class="note">Mais de 100 pendências: só as 100 primeiras foram listadas.</p>':""}`;
+}
+function calendarPanel(){
+  const mk=S.calMonth,f=mk+"-01",l=lastOfMonth(f);
+  const occ=withStatus(occurrences(f,l).filter(o=>!o.demanda));
+  const by={};occ.forEach(x=>{(by[x.o.fim]=by[x.o.fim]||{ok:0,pend:0,alert:0,late:0,nao:0})[x.s.st]++});
+  const start=mondayOf(f);let cells="";
+  for(let k=start;k<=l||parse(k).getDay()!==1;k=addDays(k,1)){
+    const c=by[k],w=parse(k).getDay();
+    cells+=`<button class="day ${k.slice(0,7)!==mk?"out":""} ${w===0||w===6?"we":""} ${k===TODAY?"today":""} ${S.period==="dia"&&S.dia===k?"selected":""}" data-day="${k}" aria-label="${fmt(k)}"><span class="n">${k.slice(8)}</span><span class="dots">${c?["late","alert","pend","ok","nao"].filter(s=>c[s]).map(s=>`<i class="${s}">${c[s]}</i>`).join(""):""}</span></button>`;
+  }
+  return`<section class="sec"><div class="calhead"><button class="nav" data-cal="-1" aria-label="Mês anterior">‹</button><b>${mesNome(mk)}</b><button class="nav" data-cal="1" aria-label="Próximo mês">›</button></div>
+  <div class="cal">${["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"].map(d=>`<span class="dw">${d}</span>`).join("")}${cells}</div>
+  <div class="legend"><span style="--c:var(--ok)">Concluídas</span><span style="--c:var(--pend)">Pendentes</span><span style="--c:var(--alert)">Alerta</span><span style="--c:var(--late)">Atrasadas</span><span class="nao" style="--c:var(--panel)">Não iniciadas</span></div>
+  <p class="note">Contagem no dia do prazo de cada atividade. Clique em um dia para filtrar a lista.</p></section>`;
+}
+
+/* ---------- desempenho trimestral ---------- */
+S.qSel=null;
+function qOf(k){const y=+k.slice(0,4),m=+k.slice(5,7);return`${y}-T${Math.floor((m-1)/3)+1}`}
+function qRange(q){const [y,t]=q.split("-T").map(Number);const m0=(t-1)*3+1;return[`${y}-${pad(m0)}-01`,lastOfMonth(`${y}-${pad(m0+2)}-01`)]}
+function qAdd(q,n){let [y,t]=q.split("-T").map(Number);t+=n;while(t>4){t-=4;y++}while(t<1){t+=4;y--}return`${y}-T${t}`}
+const qCur=()=>S.qSel||qOf(TODAY);
+function qMonths(q){const mk=qRange(q)[0].slice(0,7);return[mk,addMonths(mk,1),addMonths(mk,2)]}
+const qNome=q=>{const [y,t]=q.split("-T");return`${t}º trimestre ${y}`};
+function metaCard(o){
+  const st=o.pct==null?"nao":o.pct>=o.meta?"ok":o.pct>=o.meta-10?"alert":"late";
+  return`<section class="sec mcard ${st}"><div class="mhead"><h3>${esc(o.titulo)}</h3>${st==="nao"?'<span class="pill nao">SEM DADOS</span>':pill(st)}</div>
+    <div class="mbody"><div class="mpct ${st}">${o.pct==null?"—":Math.round(o.pct)+"%"}</div><div class="mmeta">Meta: ${o.meta}%${o.alvo?` · ${esc(o.alvo)}`:""}<br><span class="muted">${esc(o.sub||"")}</span></div></div>
+    <div class="bar mbar"><i class="${st==="nao"?"pend":st}" style="width:${o.pct==null?0:Math.min(100,o.pct)}%"></i><span class="mtick" style="left:${o.meta}%"></span></div>
+    ${o.chips?`<div class="mchips">${o.chips}</div>`:""}${o.extra||""}<p class="note">${esc(o.regra)}</p></section>`;
+}
+function metaEnvio(id,titulo,regra){
+  const a=S.atv[id];if(!a||a.ativo===false)return metaCard({titulo,meta:100,pct:null,sub:"Atividade não encontrada no cronograma",regra});
+  const [f,l]=qRange(qCur());
+  const its=withStatus(occurrences(f,l).filter(o=>o.atv.id===id)).map(x=>{const st=x.s.st;
+    const cls=st==="ok"?(x.s.atraso>0?"tarde":"noprazo"):st==="late"?"falhou":st==="nao"?"futuro":"andamento";return{...x,cls}});
+  const venc=its.filter(x=>x.cls!=="futuro"&&x.cls!=="andamento"),np=venc.filter(x=>x.cls==="noprazo").length;
+  const LBL={noprazo:"Enviado no prazo",tarde:"Enviado com atraso",falhou:"Não enviado",andamento:"Em andamento",futuro:"Programado"};
+  const chips=its.map(x=>`<span class="mchip ${x.cls}" title="${esc(LBL[x.cls]+" · prazo "+fmt(x.o.fim))}">${a.periodicidade==="semanal"?fmtS(x.o.fim):MES[Number(x.o.fim.slice(5,7))-1].slice(0,3)}</span>`).join("");
+  return metaCard({titulo,alvo:a.periodicidade==="semanal"?"envio semanal":`envio até o dia ${(a.config||{}).diaVenc||20}`,meta:100,pct:venc.length?np/venc.length*100:null,sub:`${np} de ${venc.length} ${a.periodicidade==="semanal"?"semanas":"meses"} no prazo`+(its.length>venc.length?` · ${its.length-venc.length} a vencer`:""),chips,regra});
+}
+function metaNetlex(){
+  const P=nxPrazo(),[f,l]=qRange(qCur()),fim=l<TODAY?l:TODAY;
+  /* 1) até 05/11/2026: regra anterior (registros diários do painel, prazo de ${P} dias úteis) */
+  const ini0=f<inicio()?inicio():f,oldFim=fim<NX_DESDE?fim:addDays(NX_DESDE,-1);
+  let anOld=0;const lateOld=[];
+  if(ini0<=oldFim){
+    const rec=[];for(let k=ini0;k<=oldFim;k=addDays(k,1)){if(getNx(k))rec.push(k)}
+    const seen={};
+    rec.forEach(k=>{const r=getNx(k);anOld+=Number(r.concluidos)||0;(r.pendentes||[]).forEach(x=>{const id=String(x.id)+"@"+String(x.d||"");const e=seen[id]||(seen[id]={d:x.d,t:x.t,u:x.u});e.last=k})});
+    Object.values(seen).forEach(e=>{const i=rec.indexOf(e.last);if(i<rec.length-1){const age=duAge(e.d,rec[i+1]);if(age>P)lateOld.push({...e,age,fimK:rec[i+1]})}});
+  }
+  /* 2) a partir de 06/11/2026: prazo do próprio Contratos para Análise */
+  const ini1=f<NX_DESDE?NX_DESDE:f;
+  const conc=ini1<=fim?Object.values(S.nxConc).filter(c=>c.dia>=ini1&&c.dia<=fim):[];
+  const lateNew=conc.filter(c=>c.ok===false).sort((a,b)=>String(b.fim).localeCompare(String(a.fim)));
+  const analisados=anOld+conc.length,dentro=Math.max(0,analisados-lateOld.length-lateNew.length);
+  const pend=(S.nxl.live&&S.nxl.pend)||((getNx(TODAY)||{}).pendentes)||[];
+  const openLate=fim===TODAY&&l>=TODAY?pend.filter(x=>x.dl&&new Date(x.dl)<new Date()).length:0;
+  const linhas=[...lateNew.map(e=>`<div><a class="olink" href="${esc(e.u)}" target="_blank" rel="noopener">${esc(e.t)}</a> <span class="muted">venceu ${e.dl?fmtS(key(new Date(e.dl))):"—"} · concluído ${fmtS(e.dia)}</span></div>`),
+    ...lateOld.sort((a,b)=>String(b.fimK).localeCompare(String(a.fimK))).map(e=>`<div><a class="olink" href="${esc(e.u)}" target="_blank" rel="noopener">${esc(e.t)}</a> <span class="muted">${e.age} d úteis · concluído ${fmtS(e.fimK)}</span></div>`)];
+  const extra=linhas.length?`<div class="mlist"><b>Analisados fora do prazo</b>${linhas.slice(0,8).join("")}${linhas.length>8?`<div class="muted">+ ${linhas.length-8} outro(s)</div>`:""}</div>`:"";
+  return metaCard({titulo:"Contratos",alvo:"analisados no prazo",meta:95,pct:analisados?dentro/analisados*100:null,
+    sub:`${dentro} de ${analisados} contratos no prazo`+(openLate?` · ${openLate} em aberto vencido${openLate>1?"s":""}`:""),extra,
+    regra:`Contratos para Análise, etapa “${nxStep()}” com ${nxResp()}. Analisado = saiu da etapa (aprovado ou devolvido). Até ${fmt(addDays(NX_DESDE,-1))}: fora do prazo = mais de ${P} dias úteis na etapa (registros diários do painel). A partir de ${fmt(NX_DESDE)}: prazo e vencimento do próprio Contratos para Análise.`});
+}
+function vDesemp(){
+  ensureMonths();
+  const q=qCur();
+  const nav=`<div class="calhead" style="justify-content:flex-start;gap:10px;margin:0"><button class="nav" data-qnav="-1" aria-label="Trimestre anterior">‹</button><b>${qNome(q)}</b><button class="nav" data-qnav="1" aria-label="Próximo trimestre">›</button>${S.qSel?'<button class="chip" data-qnav="0">Trimestre atual</button>':""}</div>`;
+  const cards=[metaNetlex(),
+    metaEnvio("relatorio-semanal-sanagement","Relatório de Produtividade Sanagement","Toda segunda-feira. No prazo = marcado como concluído até o dia do vencimento."),
+    metaEnvio("planilha-faturamento-mensal","Previsão de Faturamento","Toda segunda-feira. No prazo = marcado como concluído até o dia do vencimento."),
+    metaEnvio("opr","OPR","Mensal, prazo dia 20. No prazo = marcado como concluído até o dia 20."),
+    metaEnvio("alerta-criticidade","Alerta de Criticidade","Mensal, prazo dia 20. No prazo = marcado como concluído até o dia 20.")];
+  const ok=cards.filter(c=>c.includes("mcard ok")).length;
+  return`<section class="sec"><div class="cron-head"><h2>Desempenho · metas do trimestre</h2>${nav}</div>
+    <p class="muted" style="margin:0">${ok} de ${cards.length} metas atingidas até ${fmt(TODAY<qRange(q)[1]?TODAY:qRange(q)[1])} · acompanhamento a partir de ${fmt(inicio())}</p>
+    <div class="legend" style="margin-top:8px"><span style="--c:var(--ok)">No prazo</span><span style="--c:var(--alert)">Com atraso</span><span style="--c:var(--late)">Não enviado</span><span style="--c:var(--pend)">Em andamento</span><span class="nao" style="--c:var(--panel)">Programado</span></div></section>
+    <div class="mgrid">${cards.join("")}</div>`;
+}
+
+/* ---------- histórico ---------- */
+function histRows(){
+  const mk=S.histMonth,f=mk+"-01",l=lastOfMonth(f);
+  return withStatus(occurrences(f,l).filter(o=>!o.demanda||mk===TODAY.slice(0,7))).filter(x=>!S.histAtv||x.o.atv.id===S.histAtv)
+    .sort((a,b)=>(a.o.demanda?1:0)-(b.o.demanda?1:0)||a.o.fim.localeCompare(b.o.fim)||(a.o.atv.ordem??99)-(b.o.atv.ordem??99));
+}
+function histRec(x){
+  const {o,s}=x;const nxr=s.nx;
+  if(o.demanda)return{id:o.atv.id,dem:true,data:"",atividade:o.atv.nome,resp:respOf(o,s),st:s.st,conc:"",prazo:"",atraso:0,obs:"Situação atual (conforme demanda): "+(s.sub||"")};
+  const conc=o.atv.periodicidade==="netlex"?(s.st==="ok"?(nxr.r?.atualizadoEm||"").slice(0,10):""):(s.e&&s.e.estado==="ok"?s.e.concluidoEm||"":"");
+  const atraso=s.st==="ok"?(s.atraso||0):(s.st==="late"?s.atraso:0);
+  const obs=o.atv.periodicidade==="netlex"?(s.st==="nao"?"Programado":nxr.reg?`Início ${nxr.ini} · +${nxr.nov} · −${nxr.con} · restantes ${nxr.rest}`+(nxr.r.obs?` · ${nxr.r.obs}`:""):"Sem registro"):s.px?s.sub:s.st==="nao"?"Programado":(s.e&&s.e.obs)||"";
+  return{id:o.atv.id,data:o.ini===o.fim?o.fim:o.ref,atividade:o.atv.nome,resp:respOf(o,s),st:s.st,conc,prazo:o.fim,atraso,obs};
+}
+function vHist(){
+  const months=[];for(let m=TODAY.slice(0,7);m>=(inicio().slice(0,7))&&months.length<24;m=addMonths(m,-1))months.push(m);
+  if(!months.includes(S.histMonth))months.unshift(S.histMonth);
+  const rows=histRows().map(histRec);
+  const mk=S.histMonth,f=mk+"-01",l=lastOfMonth(f);
+  const acts=cronList().filter(a=>!S.histAtv||a.id===S.histAtv);
+  const by={};acts.forEach(a=>by[a.id]={a,t:0,ok:0,okAt:0,late:0,open:0,fut:0,dias:0,dem:false});
+  rows.forEach(r=>{const b=by[r.id];if(!b)return;if(r.dem){b.dem=r;return}b.t++;if(r.st==="ok"){if(r.atraso>0)b.okAt++;else b.ok++}else if(r.st==="late")b.late++;else if(r.st==="nao")b.fut++;else b.open++;b.dias+=r.atraso||0});
+  const due=rows.filter(r=>!r.dem&&r.st!=="nao"),okT=due.filter(r=>r.st==="ok"&&!r.atraso).length;
+  const why=a=>{if(a.periodicidade==="demanda")return mk===TODAY.slice(0,7)?"":"Conforme demanda: sem histórico mensal";
+    if(inicio()>f){const occ=occurrences(f,l).filter(o=>o.atv.id===a.id);return occ.length?"":`Prazo no mês foi antes do início do acompanhamento (${fmt(inicio())})`}
+    return"Sem ocorrência neste mês"};
+  const sumRow=b=>{const a=b.a;
+    if(b.dem)return`<tr><td>${esc(a.nome)}</td><td colspan="8" class="wrapc">${pill(b.dem.st)} <span class="muted">${esc(b.dem.obs)}</span></td></tr>`;
+    if(!b.t)return`<tr><td>${esc(a.nome)}</td><td colspan="8" class="muted wrapc">${esc(why(a))}</td></tr>`;
+    const d=b.t-b.fut,pc=d?Math.round(b.ok/d*100):null;
+    return`<tr><td>${esc(a.nome)}</td><td class="mono">${b.t}</td><td class="mono">${b.ok}</td><td class="mono">${b.okAt}</td><td class="mono">${b.late}</td><td class="mono">${b.open}</td><td class="mono">${b.fut}</td><td class="mono">${b.dias}</td><td>${d?`<div class="hbar"><div class="bar"><i class="ok" style="width:${b.ok/d*100}%"></i><i class="alert" style="width:${b.okAt/d*100}%"></i><i class="late" style="width:${b.late/d*100}%"></i></div><span class="mono">${pc}%</span></div>`:'<span class="muted">Ainda não venceu</span>'}</td></tr>`};
+  return`<section class="sec">
+    <h2>Histórico mensal <small>${esc(mesNome(S.histMonth))}</small></h2>
+    <div class="filters">
+      <select class="sel" id="h-mes" aria-label="Mês">${months.map(m=>`<option value="${m}"${m===S.histMonth?" selected":""}>${esc(mesNome(m))}</option>`).join("")}</select>
+      <select class="sel" id="h-atv" aria-label="Atividade"><option value="">Todas as atividades</option>${cronList().map(a=>`<option value="${a.id}"${a.id===S.histAtv?" selected":""}>${esc(a.nome)}</option>`).join("")}</select>
+      <button class="btn ghost" id="h-csv"${S.dl?"":" hidden"}>Exportar CSV</button>
+      <span class="muted">Cumprimento no prazo: <b class="mono">${due.length?Math.round(okT/due.length*100)+"%":"—"}</b> (${okT} de ${due.length} com prazo até hoje)</span>
+    </div>
+    <h2 style="margin-top:6px">Cumprimento por atividade</h2>
+    <div class="tbl-wrap"><table><thead><tr><th>Atividade</th><th>Ocorrências</th><th>OK no prazo</th><th>OK com atraso</th><th>Atrasadas</th><th>Em aberto</th><th>Programadas</th><th>Dias de atraso</th><th style="min-width:160px">Cumprimento</th></tr></thead><tbody>
+    ${acts.map(a=>sumRow(by[a.id])).join("")}
+    </tbody></table></div>
+    <h2 style="margin-top:16px">Registros</h2>
+    <div class="tbl-wrap"><table><thead><tr><th>Data</th><th>Atividade</th><th>Responsável</th><th>Status</th><th>Conclusão</th><th>Prazo</th><th>Dias de atraso</th><th>Observações</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr><td class="mono">${fmt(r.data)}</td><td>${esc(r.atividade)}</td><td>${esc(r.resp)}</td><td>${pill(r.st)}</td><td class="mono">${fmt(r.conc)}</td><td class="mono">${fmt(r.prazo)}</td><td class="mono">${r.atraso||0}</td><td class="wrapc">${esc(r.obs)}</td></tr>`).join("")||`<tr><td colspan="8" class="muted">Sem registros.</td></tr>`}
+    </tbody></table></div>
+    <p class="note">Todas as rotinas do cronograma aparecem no resumo; as ocorrências futuras do mês entram como Programadas (Não iniciado) e não contam no percentual. Dias de atraso = data de conclusão − prazo (concluídas) ou hoje − prazo (em atraso). Barra: verde no prazo, laranja concluída com atraso, vermelho atrasada.</p>
+  </section>`;
+}
+
+/* ---------- por obra ---------- */
+function vObras(){
+  if(!oprAtv())return`<div class="sec empty">A atividade OPR não está cadastrada.</div>`;
+  return`<div class="stack">${oprHtml(oprAtv())}</div>`;
+}
+
+function trelloHtml(src,a){
+  const px=trSummary(src);const isP=src==="pxr";const al=Number(a.config&&a.config.alertaDias)||0;
+  const head=`<section class="sec"><h2>${esc(a.nome)} por obra <small>Fonte: Trello · ${isP?"prazo "+fmt(pxrFim()):"sem data fixa (usa a data de entrega do cartão, se houver)"}</small></h2><div class="syncline">${trelloStatusLine(src)}</div>`;
+  if(!px)return head+`<div class="empty">Nenhuma leitura do Trello ainda. Com o conector Trello ativo, as ${isP?"obras":"viabilidades"} aparecem aqui automaticamente.</div></section>`;
+  const ORDO={late:0,alert:1,pend:2,nao:3,ok:4,na:5};
+  const rows=[...px.list].sort((x,y)=>ORDO[x.st]-ORDO[y.st]||x.c.name.localeCompare(y.c.name,"pt-BR"));
+  const pct=px.apl?Math.round(px.ok/px.apl*100):0;
+  const k=(n,l,c)=>`<div class="kpi ${c}"><b>${n}</b><span>${l}</span></div>`;
+  const kp=isP?[k(px.apl,"Obras controladas","acc"),k(px.ok,"Concluídas","ok"),k(px.and,"Em andamento","pend"),k(px.nao,"Não iniciadas",""),k(px.late,"Atrasadas","late"),k(px.na,"Não se aplica","")]
+             :[k(px.apl,"Viabilidades","acc"),k(px.ok,"Concluídas","ok"),k(px.and,"Em andamento","pend"),k(px.nao,"Sem etiqueta",""),k(px.alert,"Em alerta","alert"),k(px.late,"Atrasadas","late")];
+  const rule=isP?`Regra: etiqueta Concluido = OK · Equip. Lançado, MOD Lançado, aguardando conferencia, Juliana conferiu ou Aguardando Aprovação = em andamento (mostra a etapa mais avançada) · sem etiqueta = não iniciado · "Nao é feito controle" e "Obra ainda não iniciou" = não se aplica. O que não estiver concluído entra em alerta ${al} dias antes do prazo e fica atrasado depois dele.`
+                :`Regra: etiqueta Concluido (ou entrega marcada como concluída no cartão) = OK · Atualizar viabilidade, Atualizar Planilha de Viabilidade ou Aguardando Aprovação = em andamento (mostra a etapa mais avançada) · sem etiqueta = não iniciado. Sem data fixa: só entra em alerta (${al} dias antes) ou atraso quando o cartão tiver data de entrega no Trello.`;
+  return head+`<div class="krow k6" style="margin-top:10px">${kp.join("")}</div>
+  <div class="hbar" style="margin-top:10px"><div class="bar" style="margin:0"><i class="ok" style="width:${pct}%"></i></div><span class="mono">${pct}%</span></div>
+  ${S.tr[src].more?`<p class="note">A lista tem mais de 50 cartões; só os 50 primeiros foram lidos.</p>`:""}
+  <div class="tbl-wrap" style="margin-top:12px"><table><thead><tr><th>Obra</th><th>Etapa atual</th><th>Etiquetas no Trello</th>${isP?"":"<th>Entrega</th>"}<th>Status</th><th>Última atividade</th></tr></thead><tbody>
+  ${rows.map(x=>`<tr><td><a class="olink" href="${esc(x.c.url)}" target="_blank" rel="noopener">${esc(x.c.name)}</a></td><td>${esc(x.etapa)}</td><td class="wrapc">${(x.c.labels||[]).map(l=>`<span class="tl" style="--lc:${tcol(l.color)}">${esc(l.name)}</span>`).join(" ")||'<span class="muted">—</span>'}</td>${isP?"":`<td class="mono">${fmt(x.dueK)}</td>`}<td>${pill(x.st)}</td><td class="mono">${fmtDT(x.c.lastActivityAt)}</td></tr>`).join("")}
+  </tbody></table></div>
+  <p class="note">${rule} Para mudar o status, altere as etiquetas no Trello.</p>
+  </section>`;
+}
+
+/* ---------- configuração ---------- */
+function vConfig(){
+  const c=S.cfg;const perOpts=Object.entries(PER);
+  const param=a=>{const p=a.periodicidade,cf=a.config||{};const n=(f,l,v)=>`<label class="muted" style="font-size:12px">${l} <input type="number" min="0" max="31" style="width:56px" data-cfgatv="${a.id}" data-k="${f}" value="${esc(v??"")}"></label>`;
+    if(p==="semanal")return`<label class="muted" style="font-size:12px">Dia <select data-cfgatv="${a.id}" data-k="diaSemana">${[1,2,3,4,5].map(d=>`<option value="${d}"${Number(cf.diaSemana||1)===d?" selected":""}>${DOW[d]}</option>`).join("")}</select></label>`;
+    if(p==="mensal_janela")return n("janelaIni","Do dia",cf.janelaIni??1)+" "+n("janelaFim","ao dia",cf.janelaFim??7)+" "+n("alertaDias","Alerta (d)",cf.alertaDias??0);
+    if(p==="mensal_dia")return n("janelaIni","Início envio",cf.janelaIni??"")+" "+n("diaVenc","Venc. dia",cf.diaVenc??5)+" "+n("alertaDias","Alerta (d)",cf.alertaDias??3);
+    if(p==="mensal_du")return n("diaUtil","Dia útil nº",cf.diaUtil??5);
+    if(p==="mensal_livre"||p==="demanda")return n("alertaDias","Alerta (d)",cf.alertaDias??3);
+    return`<span class="muted" style="font-size:12px">Alerta a partir de ${esc(c.horaAlerta)}</span>`};
+  return`<section class="sec"><h2>Parâmetros gerais</h2>
+    <div class="formrow" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+      <div class="fld"><label for="c-ini">Início do acompanhamento</label><input id="c-ini" type="date" value="${esc(c.inicio||"")}"></div>
+      <div class="fld"><label for="c-hora">Hora de alerta (vencimento no dia)</label><input id="c-hora" type="time" value="${esc(c.horaAlerta)}"></div>
+      <div class="fld"><label for="c-fds">Rotinas diárias</label><select id="c-fds"><option value="0"${!c.fimDeSemana?" selected":""}>Somente dias úteis</option><option value="1"${c.fimDeSemana?" selected":""}>Todos os dias</option></select></div>
+      <div class="fld"><label for="c-fer">Feriados (DD/MM/AAAA, separados por vírgula)</label><input id="c-fer" value="${esc((c.feriados||[]).map(fmt).join(", "))}"></div>
+      <div class="fld" style="grid-column:1/3"><label for="c-nxstep">Contratos para Análise · etapa do fluxo</label><input id="c-nxstep" value="${esc(c.netlexEtapa||NX_STEP_DEFAULT)}"></div>
+      <div class="fld" style="grid-column:1/3"><label for="c-nxprazo">Contratos para Análise · meta até 05/11/2026 (dias úteis) — depois vale o prazo de análise</label><input id="c-nxprazo" type="number" min="1" max="30" value="${esc(c.netlexPrazoDu||3)}"></div>
+      <div class="fld" style="grid-column:3/5"><label for="c-nxresp">Contratos para Análise · responsáveis (nomes no sistema de contratos, separados por vírgula)</label><input id="c-nxresp" value="${esc(c.netlexResp||NX_RESP_DEFAULT)}"></div>
+    </div>
+    <p class="note">Ocorrências anteriores ao início do acompanhamento não são geradas. Feriados cadastrados não geram rotinas diárias.</p>
+  </section>
+  <section class="sec" style="margin-top:16px"><h2>Cadastro de obras <small>${S.obrasCad.length} obras · usado na aba Viabilidades</small></h2>
+    <div class="tbl-wrap"><table><thead><tr><th>Obra</th><th>Gestor</th><th>Margem pactuada (%)</th><th></th></tr></thead><tbody>
+    ${[...S.obrasCad].sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR",{sensitivity:"base"})).map(o=>`<tr>
+      <td><input style="width:340px" data-obra="${esc(o.id)}" data-k="nome" value="${esc(o.nome)}" aria-label="Obra"></td>
+      <td><input style="width:200px" data-obra="${esc(o.id)}" data-k="gestor" value="${esc(o.gestor||"")}" placeholder="A definir" aria-label="Gestor"></td>
+      <td><input style="width:110px;text-align:right" inputmode="decimal" data-obra="${esc(o.id)}" data-k="margem" value="${esc(fmtPct(o.margem))}" placeholder="0,00" aria-label="Margem pactuada (%)"></td>
+      <td><button class="btn ghost" data-delobra="${esc(o.id)}" style="padding:3px 8px;color:var(--late);border-color:var(--late)">Excluir</button></td></tr>`).join("")}
+    </tbody></table></div>
+    <form class="formrow" id="new-obra" style="margin-top:12px;grid-template-columns:2fr 1.2fr 1fr auto">
+      <div class="fld"><label for="no-nome">Nova obra</label><input id="no-nome" required placeholder="Nome da obra"></div>
+      <div class="fld"><label for="no-gestor">Gestor</label><input id="no-gestor" placeholder="A definir"></div>
+      <div class="fld"><label for="no-margem">Margem pactuada (%)</label><input id="no-margem" inputmode="decimal" placeholder="0,00"></div>
+      <button class="btn" type="submit">Incluir</button>
+    </form>
+    <p class="note">Alterações são salvas ao sair do campo e valem para toda a equipe. Renomear uma obra mantém o histórico dela na aba Viabilidades. Excluir remove a obra da lista (clique em Excluir e depois em Confirmar exclusão); os registros já feitos continuam guardados, mas deixam de aparecer.</p>
+  </section>
+  <section class="sec" style="margin-top:16px"><h2>Atividades</h2>
+    <div class="tbl-wrap"><table><thead><tr><th>Ordem</th><th>Atividade</th><th>Periodicidade</th><th>Tipo</th><th>Responsável</th><th>Parâmetros</th><th>Por obra</th><th>Ativa</th><th></th></tr></thead><tbody>
+    ${Object.values(S.atv).sort((a,b)=>(a.ordem??99)-(b.ordem??99)).map(a=>`<tr>
+      <td><input type="number" style="width:52px" data-atv="${a.id}" data-k="ordem" value="${esc(a.ordem??"")}" aria-label="Ordem"></td>
+      <td><input style="width:220px" data-atv="${a.id}" data-k="nome" value="${esc(a.nome)}" aria-label="Nome"></td>
+      <td><select data-atv="${a.id}" data-k="periodicidade" aria-label="Periodicidade">${perOpts.map(([k,l])=>`<option value="${k}"${a.periodicidade===k?" selected":""}>${l}</option>`).join("")}</select></td>
+      <td><input style="width:130px" data-atv="${a.id}" data-k="tipo" value="${esc(a.tipo||"")}" aria-label="Tipo"></td>
+      <td><input style="width:150px" data-atv="${a.id}" data-k="responsavel" value="${esc(a.responsavel||"")}" placeholder="A definir" aria-label="Responsável"></td>
+      <td>${param(a)}</td>
+      <td><input type="checkbox" data-atv="${a.id}" data-k="expansaoObra"${a.expansaoObra?" checked":""} aria-label="Acompanhar por obra"></td>
+      <td><input type="checkbox" data-atv="${a.id}" data-k="ativo"${a.ativo!==false?" checked":""} aria-label="Ativa"></td>
+      <td><button class="btn ghost" data-delatv="${a.id}" style="padding:3px 8px;color:var(--late);border-color:var(--late)">Excluir</button></td></tr>`).join("")}
+    </tbody></table></div>
+    <form class="formrow" id="new-atv" style="margin-top:12px;grid-template-columns:2fr 1.2fr 1fr 1fr auto">
+      <div class="fld"><label for="na-nome">Nova atividade</label><input id="na-nome" required placeholder="Nome da rotina"></div>
+      <div class="fld"><label for="na-per">Periodicidade</label><select id="na-per">${perOpts.filter(([k])=>k!=="netlex").map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select></div>
+      <div class="fld"><label for="na-tipo">Tipo</label><input id="na-tipo"></div>
+      <div class="fld"><label for="na-resp">Responsável</label><input id="na-resp" placeholder="A definir"></div>
+      <button class="btn" type="submit">Incluir</button>
+    </form>
+    <p class="note">Alterações são salvas ao sair do campo e valem para toda a equipe. Desativar uma atividade oculta suas ocorrências sem apagar o histórico. Excluir remove a atividade da lista de vez (clique em Excluir e depois em Confirmar exclusão); os registros já feitos continuam guardados, mas deixam de aparecer no painel e no histórico.</p>
+  </section>`;
+}
+
+/* ---------- painel lateral de edição ---------- */
+function openSheet(x){
+  const {o}=x;const a=o.atv;
+  if((o.demanda||statusOf(o).px)&&a.id!=="opr"){toast(`${a.nome}: status automático pelo Trello.`);return}
+  if(o.demanda||statusOf(o).px){if(a.id==="opr"){S.oprSel=o.ref.slice(0,7)===oprMk()?S.oprSel:o.ref.slice(0,7);ensureMonths()}S.tab="obras";render();return}
+  if(a.periodicidade==="netlex"){S.period="dia";S.dia=o.ref;S.tab="painel";render();setTimeout(()=>document.getElementById("nx-ini")?.focus(),50);return}
+  const s=statusOf(o);const e=s.e||{};const est=e.estado||"nao_iniciado";
+  const root=document.getElementById("sheet-root");
+  root.innerHTML=`<div class="sheet-bg" data-close></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><div><span class="muted" style="font-family:var(--f-disp);text-transform:uppercase;letter-spacing:.1em;font-size:12px">${PER[a.periodicidade]} · ${esc(a.tipo||"")}</span><h3 id="sh-t">${esc(a.nome)}</h3></div><button class="nav" data-close aria-label="Fechar">✕</button></div>
+    <div>${pill(s.st)} <span class="muted">${esc(s.sub||"")}</span></div>
+    <div class="muted">Prazo: <b class="mono">${prazoTxt(o)}</b>${o.ini!==o.fim?` · janela ${fmt(o.ini)} a ${fmt(o.fim)}`:""}</div>
+    ${a.regra?`<div class="note" style="margin:0">${esc(a.regra)}</div>`:""}
+    <div class="fld"><label>Andamento</label><div class="seg" id="sh-seg">${Object.entries(ESTADO).map(([k,l])=>`<button type="button" data-est="${k}" aria-pressed="${est===k}">${l}</button>`).join("")}</div></div>
+    <div class="fld"><label for="sh-conc">Data de conclusão</label><input id="sh-conc" type="date" value="${esc(e.concluidoEm||TODAY)}"></div>
+    <div class="fld"><label for="sh-resp">Responsável pela execução</label><input id="sh-resp" value="${esc(e.resp||a.responsavel||"")}" placeholder="A definir"></div>
+    <div class="fld"><label for="sh-obs">Observações</label><textarea id="sh-obs" rows="4">${esc(e.obs||"")}</textarea></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" data-close>Cancelar</button><button class="btn" id="sh-save">Salvar</button></div>
+  </div>`;
+  S.sheet={o,est};
+  document.getElementById("sh-seg").onclick=ev=>{const b=ev.target.closest("[data-est]");if(!b)return;S.sheet.est=b.dataset.est;root.querySelectorAll("[data-est]").forEach(z=>z.setAttribute("aria-pressed",String(z===b)))};
+  document.getElementById("sh-save").onclick=()=>{
+    const est=S.sheet.est;const conc=document.getElementById("sh-conc").value||TODAY;
+    saveExec(o,{estado:est,concluidoEm:est==="ok"?conc:null,resp:document.getElementById("sh-resp").value.trim(),obs:document.getElementById("sh-obs").value.trim()});
+    closeSheet();toast("Atividade atualizada");
+  };
+  root.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeSheet);
+  setTimeout(()=>root.querySelector("#sh-obs")?.focus(),30);
+}
+function closeSheet(){document.getElementById("sheet-root").innerHTML="";S.sheet=null}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.sheet)closeSheet()});
+
+let tt;function toast(m){let t=document.querySelector(".toast");if(!t){t=document.createElement("div");t.className="toast";t.setAttribute("role","status");document.body.appendChild(t)}t.textContent=m;clearTimeout(tt);tt=setTimeout(()=>t.remove(),3200)}
+
+/* ---------- eventos ---------- */
+document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;S.tab=b.dataset.tab;try{localStorage.setItem("rotinas.tab",S.tab)}catch(_){}render(true)});
+const view=document.getElementById("view");
+view.addEventListener("click",e=>{
+  const t=e.target;
+  const ck=t.closest("[data-ck]");if(ck){e.stopPropagation();const x=ROWS[+ck.dataset.ck];if(!x)return;const a=x.o.atv;
+    if(a.periodicidade==="netlex"||x.o.demanda||x.s.px){openSheet(x);return}
+    if(x.s.st==="ok")saveExec(x.o,{estado:"nao_iniciado",concluidoEm:null});else saveExec(x.o,{estado:"ok",concluidoEm:TODAY});return}
+  const row=t.closest("[data-row]");if(row){openSheet(ROWS[+row.dataset.row]);return}
+  const md=t.closest("[data-mode]");if(md){S.mode=md.dataset.mode;try{localStorage.setItem("rotinas.mode",S.mode)}catch(_){}render(true);return}
+  const p=t.closest("[data-period]");if(p){S.period=p.dataset.period;S.dia=null;try{localStorage.setItem("rotinas.period",S.period)}catch(_){}render(true);return}
+  const d=t.closest("[data-day]");if(d){if(S.period==="dia"&&S.dia===d.dataset.day){S.period="hoje";S.dia=null}else{S.period="dia";S.dia=d.dataset.day}render(true);return}
+  const qn=t.closest("[data-qnav]");if(qn){const v=+qn.dataset.qnav;S.qSel=v===0?null:qAdd(qCur(),v);if(S.qSel===qOf(TODAY))S.qSel=null;ensureMonths();render(true);return}
+  const om=t.closest("[data-oprmk]");if(om){const v=+om.dataset.oprmk;S.oprSel=v===0?null:addMonths(oprMk(),v);if(S.oprSel===null)S.oprSel=null;ensureMonths();render(true);return}
+  const c=t.closest("[data-cal]");if(c){S.calMonth=addMonths(S.calMonth,+c.dataset.cal);ensureMonths();render(true);return}
+  const dob=t.closest("[data-delobra]");if(dob){const id=dob.dataset.delobra;
+    if(dob.dataset.confirm){const o=S.obrasCad.find(x=>x.id===id);S.obrasCad=S.obrasCad.filter(x=>x.id!==id);saveObras(`Obra “${o?o.nome:id}” excluída`)}
+    else{dob.dataset.confirm="1";dob.textContent="Confirmar exclusão";setTimeout(()=>{if(dob.isConnected){delete dob.dataset.confirm;dob.textContent="Excluir"}},4000)}return}
+  const da=t.closest("[data-delatv]");if(da){const id=da.dataset.delatv;
+    if(da.dataset.confirm){const nome=(S.atv[id]||{}).nome||id;delete S.atv[id];S.db.doc("atividades/"+id).delete().then(()=>toast(`Atividade “${nome}” excluída`),dbErr);render(true)}
+    else{da.dataset.confirm="1";da.textContent="Confirmar exclusão";setTimeout(()=>{if(da.isConnected){delete da.dataset.confirm;da.textContent="Excluir"}},4000)}return}
+  const di=t.closest("[data-delitem]");if(di){const id=di.dataset.delitem;if(di.dataset.confirm){delete S.itens[id];S.db.doc("itens/"+id).delete().catch(dbErr);render(true)}else{di.dataset.confirm="1";di.textContent="Confirmar";setTimeout(()=>{if(di.isConnected){delete di.dataset.confirm;di.textContent="Excluir"}},3000)}return}
+  if(t.id==="h-csv"){exportCsv();return}
+  if(t.id==="c-obras-save"){const seen=new Set();const lista=document.getElementById("c-obras").value.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const [n,g]=l.split(";").map(x=>(x||"").trim());return{id:slug(n),nome:n,gestor:g||""}}).filter(o=>o.nome&&!seen.has(o.id)&&seen.add(o.id));
+    S.obrasCad=lista;write("config/obras",{lista,atualizadoEm:new Date().toISOString()});render(true);toast(`Cadastro salvo: ${lista.length} obras`);return}
+});
+view.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("[data-row]")){openSheet(ROWS[+e.target.dataset.row])}});
+view.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.dataset.obra){const o=S.obrasCad.find(x=>x.id===t.dataset.obra);if(!o)return;const k=t.dataset.k;
+    if(k==="nome"){const v=t.value.trim();if(!v){t.value=o.nome;return}if(S.obrasCad.some(x=>x!==o&&x.nome.toLowerCase()===v.toLowerCase())){toast("Já existe uma obra com esse nome");t.value=o.nome;return}o.nome=v}
+    else if(k==="gestor")o.gestor=t.value.trim();
+    else if(k==="margem"){const p=parsePct(t.value);if(t.value.trim()&&p==null){toast("Margem inválida");t.value=fmtPct(o.margem);return}o.margem=p}
+    saveObras("Cadastro de obras salvo");return}
+  if(t.id&&t.id.startsWith("f-")){S.f[t.id.slice(2)]=t.value;render(true);return}
+  if(t.id==="h-mes"){S.histMonth=t.value;ensureMonths();render(true);return}
+  if(t.id==="h-atv"){S.histAtv=t.value;render(true);return}
+  if(t.dataset.oprChk){const mk=oprMk();const id=t.dataset.oprId;const ob=oprObras(mk).find(x=>x.id===id);if(!ob)return;
+    const cur=oprNorm(oprGet(mk,id));const f=t.dataset.oprChk;const patch={[f]:t.checked};
+    if((f==="pxrEq"||f==="pxrMo")&&!t.checked)patch.pxrOk=false;
+    if(f==="pxrOk"&&t.checked&&!(cur.pxrEq&&cur.pxrMo)){t.checked=false;toast("Marque Equipamento lançado e Mão de obra lançada antes de concluir.");return}
+    return saveOpr(mk,ob,patch);}
+  if(t.dataset.oprF){const mk=oprMk();const id=t.dataset.oprId;const ob=oprObras(mk).find(x=>x.id===id);if(!ob)return;
+    const cur=oprGet(mk,id)||{};const nx={...cur,[t.dataset.oprF]:t.value};const done=oprDeriv(nx)==="ok";
+    return saveOpr(mk,ob,{[t.dataset.oprF]:t.value,concluidoEm:done?(cur.concluidoEm||TODAY):null});}
+  if(t.dataset.oprMga){const mk=oprMk();const ob=oprObras(mk).find(x=>x.id===t.dataset.oprMga);if(!ob)return;
+    const p=parsePct(t.value);if(t.value.trim()&&p==null){toast("Margem inválida");t.value=fmtPct((oprGet(mk,ob.id)||{}).margemAnalise);return}
+    return saveOpr(mk,ob,{margemAnalise:p});}
+  if(t.dataset.oprEst||t.dataset.oprConc||t.dataset.oprResp||t.dataset.oprObs){
+    const mk=oprMk();const id=t.dataset.oprEst||t.dataset.oprConc||t.dataset.oprResp||t.dataset.oprObs;const ob=oprObras(mk).find(x=>x.id===id);if(!ob)return;
+    if(t.dataset.oprEst)return saveOpr(mk,ob,{estado:t.value,concluidoEm:t.value==="ok"?((oprGet(mk,id)||{}).concluidoEm||TODAY):null});
+    if(t.dataset.oprConc)return saveOpr(mk,ob,{concluidoEm:t.value||null});
+    if(t.dataset.oprResp)return saveOpr(mk,ob,{resp:t.value.trim()});
+    return saveOpr(mk,ob,{obs:t.value.trim()});
+  }
+  if(t.dataset.itemst){const id=t.dataset.itemst;const it={...S.itens[id],status:t.value,atualizadoEm:new Date().toISOString()};if(t.value==="concluido")it.concluidoEm=TODAY;S.itens[id]=it;write("itens/"+id,it);return}
+  if(t.dataset.atv){const k=t.dataset.k;let v=t.type==="checkbox"?t.checked:t.value;if(k==="ordem")v=Number(v)||0;if(k==="nome"&&!String(v).trim())return;saveAtv(t.dataset.atv,{[k]:v});return}
+  if(t.dataset.cfgatv){const a=S.atv[t.dataset.cfgatv];saveAtv(a.id,{config:{...(a.config||{}),[t.dataset.k]:Number(t.value)||0}});return}
+  if(t.id==="c-ini")return saveCfg({inicio:t.value||null});
+  if(t.id==="c-hora")return saveCfg({horaAlerta:t.value||"16:00"});
+  if(t.id==="c-fds")return saveCfg({fimDeSemana:t.value==="1"});
+  if(t.id==="c-nxprazo")return saveCfg({netlexPrazoDu:Math.max(1,parseInt(t.value,10)||3)});
+  if(t.id==="c-nxresp")return saveCfg({netlexResp:t.value.trim()||null});
+  if(t.id==="c-nxstep")return saveCfg({netlexEtapa:t.value.trim()||null});
+  if(t.id==="c-trello")return saveCfg({trelloListId:t.value.trim()||null});
+  if(t.id==="c-trello-viab")return saveCfg({trelloViabListId:t.value.trim()||null});
+  if(t.id==="c-fer"){const out=[];for(const p of t.value.split(/[,;\s]+/).filter(Boolean)){const m=p.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)out.push(`${m[3]}-${pad(m[2])}-${pad(m[1])}`)}saveCfg({feriados:out.sort()});return}
+});
+view.addEventListener("submit",e=>{
+  e.preventDefault();const f=e.target;
+  if(f.hasAttribute("data-opr-add")){const nome=document.getElementById("opr-nova").value.trim();if(!nome)return;const mk=oprMk();saveOpr(mk,{id:slug(nome),nome},{estado:"nao_iniciado",manual:true});toast("Obra incluída na OPR");return}
+  if(f.id==="nx-form"){const k=f.dataset.k;const g=id=>Math.max(0,parseInt(document.getElementById(id).value,10)||0);
+    saveNx(k,{inicio:g("nx-ini"),novos:g("nx-nov"),concluidos:g("nx-con"),obs:document.getElementById("nx-obs").value.trim()});document.activeElement?.blur();render(true);toast("Netlex registrado");return}
+  if(f.dataset.additem){const a=f.dataset.additem;const fd=new FormData(f);const it={atividadeId:a,obra:String(fd.get("obra")||"").trim(),resp:String(fd.get("resp")||"").trim(),prazo:fd.get("prazo")||null,obs:String(fd.get("obs")||"").trim(),status:"aberto",criadoEm:new Date().toISOString()};
+    if(!it.obra)return;const ref=S.db.collection("itens").doc();S.itens[ref.id]=it;write("itens/"+ref.id,it);f.reset();render(true);toast("Registro incluído");return}
+  if(f.id==="new-obra"){const nome=document.getElementById("no-nome").value.trim();if(!nome)return;
+    if(S.obrasCad.some(x=>x.nome.toLowerCase()===nome.toLowerCase())){toast("Já existe uma obra com esse nome");return}
+    let id=slug(nome),i=2;while(S.obrasCad.some(x=>x.id===id))id=slug(nome)+"-"+(i++);
+    const mt=document.getElementById("no-margem").value;const m=parsePct(mt);if(mt.trim()&&m==null){toast("Margem inválida");return}
+    S.obrasCad.push({id,nome,gestor:document.getElementById("no-gestor").value.trim(),margem:m});f.reset();saveObras(`Obra “${nome}” incluída`);return}
+  if(f.id==="new-atv"){const nome=document.getElementById("na-nome").value.trim();if(!nome)return;
+    const id=nome.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"atividade";
+    const per=document.getElementById("na-per").value;const ord=Math.max(0,...Object.values(S.atv).map(a=>a.ordem||0))+1;
+    const a={nome,periodicidade:per,tipo:document.getElementById("na-tipo").value.trim(),responsavel:document.getElementById("na-resp").value.trim(),ordem:ord,ativo:true,config:per==="mensal_janela"?{janelaIni:1,janelaFim:7,alertaDias:2}:per==="mensal_dia"?{diaVenc:5,alertaDias:3}:per==="mensal_du"?{diaUtil:5}:per==="semanal"?{diaSemana:1}:{alertaDias:3}};
+    const fid=S.atv[id]?id+"-"+Date.now().toString(36):id;S.atv[fid]={...a,id:fid};write("atividades/"+fid,a);f.reset();render(true);toast("Atividade incluída");}
+});
+async function exportCsv(){
+  if(!S.dl)return;const rows=histRows().map(histRec);
+  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const lines=[["Data","Atividade","Responsável","Status","Data de conclusão","Prazo","Dias de atraso","Observações"].map(q).join(";")].concat(rows.map(r=>[fmt(r.data),r.atividade,r.resp,ST[r.st],r.conc?fmt(r.conc):"",fmt(r.prazo),r.atraso||0,r.obs].map(q).join(";")));
+  try{await S.dl.save({filename:`historico-rotinas-${S.histMonth}.csv`,data:"﻿"+lines.join("\r\n")})}catch(e){if(e&&e.code!=="declined")toast("Não foi possível exportar: "+(e.message||e.code))}
+}
+
+/* ---------- relógio e virada de dia ---------- */
+function tick(){
+  const d=new Date();document.getElementById("clk-t").textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  document.getElementById("clk-d").textContent=`${["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"][d.getDay()]}, ${fmt(key(d))}`;
+  const k=key(d);if(k!==TODAY){TODAY=k;ensureMonths();startNetlex()}
+}
+tick();setInterval(()=>{tick();if(!S.sheet)render()},60000);
+
+/* ---------- inicialização ---------- */
+(async function boot(){
+  const c=window.claude;
+  if(!c||typeof c.use!=="function"){S.noDb=true;render();return}
+  const [db,dl]=await Promise.all([c.use("db").catch(()=>null),c.use("downloads").catch(()=>null)]);
+  S.db=db;S.dl=dl;if(!db){S.noDb=true;render();return}
+  db.collection("atividades").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]={...d.data(),id:d.id});S.atv=o;S.atvLoaded=true;schedule()},dbErr);
+  db.doc("config/geral").onSnapshot(s=>{S.cfg={...CFG0,...(s.exists?s.data():{})};S.cfg.feriados=[...(S.cfg.feriados||[])];startTrello();startNetlex();schedule()},dbErr);
+  db.collection("netlexConc").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());S.nxConc=o;S.nxConcLoaded=true;schedule();if(!S.nxSwept){S.nxSwept=1;setTimeout(nxSweep,4000)}},dbErr);
+  db.doc("config/netlexSweep").onSnapshot(s=>{S.nxSweepAte=s.exists?(s.data().ate||null):null},dbErr);
+  setInterval(()=>nxSweep(),30*60*1000);
+  db.collection("viab").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());S.viab=o;schedule()},dbErr);
+  db.doc("config/obras").onSnapshot(s=>{S.obrasCad=s.exists&&Array.isArray(s.data().lista)?s.data().lista.map(o=>({...o})):[];schedule()},dbErr);
+  c.use("mcp").catch(()=>null).then(m=>{S.mcp=m||null;startTrello();startNetlex();schedule();setTimeout(nxSweep,5000)});
+  db.collection("itens").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());S.itens=o;schedule()},dbErr);
+  ensureMonths();
+})();
+render();
+})();
+</script>
+
+
+<a id="voltar-paineis" href="index.html" data-html2canvas-ignore="true" title="Voltar ao menu de painéis" style="position:fixed;left:16px;bottom:16px;z-index:2147483000;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;background:#0f2a47;color:#fff;font:600 13px/1 Montserrat,'Segoe UI',Arial,sans-serif;text-decoration:none;box-shadow:0 6px 18px rgba(15,42,71,.28)">&larr; Painéis</a><style>@media print{#voltar-paineis{display:none!important}}.exporting #voltar-paineis{display:none!important}</style></body></html>
