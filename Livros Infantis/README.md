@@ -3,14 +3,14 @@
 Projeto **separado** dos painéis de obras deste repositório.
 
 - `docs/ORIENTACAO-v2.md`: orientação revisada, com tudo o que foi corrigido ou acrescentado ao Master Prompt original.
-- `supabase/migrations/`: **Fase 1** (banco, RLS e Storage), em 4 migrações.
+- `supabase/migrations/`: **Fase 1** (banco, RLS e Storage), em 5 migrações. Os nomes dos arquivos usam as mesmas versões registradas no Supabase.
 - `supabase/tests/`: stub do Supabase e testes de RLS e de regras de negócio num Postgres local.
 
 ## Status
 
 | Fase | Situação |
 |------|----------|
-| 1. Banco e Storage | Escrita e testada localmente. **Ainda não aplicada**: aguarda sua aprovação. |
+| 1. Banco e Storage | **Aplicada** no projeto `livros-infantis` em 03/12/2026. Security Advisor sem alertas. |
 | 2. Auth e segurança base | Não iniciada |
 | 3. Edge Function, checkout e webhooks | Não iniciada |
 | 4. Frontend e PWA | Não iniciada |
@@ -30,12 +30,13 @@ estorno, auditoria imutável, LGPD e storage.
 - Nome: `livros-infantis` · ref `jddgwlwfccmikivqgsrl` · região `sa-east-1` (São Paulo) · Postgres 17
 - Exclusivo da loja. O projeto `avanco-fisico-demo` continua sendo só dos painéis de obras.
 
-## Aplicar no Supabase (só depois da aprovação)
+## Próximas migrações
 
-1. Use o projeto `livros-infantis` acima.
-2. Aplique as migrações em ordem (`supabase db push` ou `apply_migration` via MCP, uma por vez).
-3. Rode os advisors de segurança e performance e corrija o que aparecer.
-4. Promova o primeiro admin no SQL Editor (o papel não é editável pela API):
+Toda migração nova entra nesta pasta, passa no `run_local.sh` e só então é aplicada (`supabase db push` ou `apply_migration` via MCP). Depois, rode os advisors de segurança e performance.
+
+## Primeiro admin
+
+Promova o primeiro admin no SQL Editor (o papel não é editável pela API):
 
    ```sql
    insert into public.user_roles (user_id, role)

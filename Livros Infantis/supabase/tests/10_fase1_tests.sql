@@ -74,6 +74,8 @@ select tests.expect_error($$insert into public.products (slug, title) values ('x
 select tests.expect_error($$select * from public.register_download('00000000-0000-0000-0000-0000000000c1', '11111111-1111-1111-1111-111111111111')$$, '42501');
 select tests.expect_error('select private.is_admin()', '42501');
 select tests.expect_error('select public.export_my_data()', '42501');
+select tests.expect_error($$select public.accept_legal_terms('v1', 'v1')$$, '42501');
+select tests.expect_error($$select private.accept_legal_terms('v1', 'v1', false, 'account_settings')$$, '42501');
 do $$ begin
   assert (select count(*) from storage.objects) = 0, 'anon não lista storage';
 end $$;
@@ -121,6 +123,7 @@ end $$;
 :as_c2
 select public.accept_legal_terms('2026-12-01', '2026-12-01', true, 'oauth_first_login');
 select tests.expect_error($$select public.accept_legal_terms('v1; drop table x', '2026-12-01')$$, '22023');
+select tests.expect_error($$select public.accept_legal_terms('2026-12-01', '2026-12-01', false, 'signup')$$, '22023');
 do $$ begin
   assert (select lgpd_consent_at is not null and marketing_opt_in from public.profiles), 'C2 consentiu';
   assert (select count(*) from public.consent_records) = 3, 'C2: 3 registros de consentimento';
