@@ -10,7 +10,7 @@ Projeto **separado** dos painéis de obras deste repositório.
 
 | Fase | Situação |
 |------|----------|
-| 1. Banco e Storage | Escrita e testada localmente. **Ainda não aplicada**: aguarda sua aprovação e um projeto Supabase exclusivo. |
+| 1. Banco e Storage | Escrita e testada localmente. **Ainda não aplicada**: aguarda sua aprovação. |
 | 2. Auth e segurança base | Não iniciada |
 | 3. Edge Function, checkout e webhooks | Não iniciada |
 | 4. Frontend e PWA | Não iniciada |
@@ -25,9 +25,14 @@ O script sobe um Postgres descartável, aplica o stub e as migrações e roda ma
 anônimo, cliente, admin sem MFA, admin com MFA, service_role, webhook idempotente, rate limit,
 estorno, auditoria imutável, LGPD e storage.
 
+## Projeto Supabase
+
+- Nome: `livros-infantis` · ref `jddgwlwfccmikivqgsrl` · região `sa-east-1` (São Paulo) · Postgres 17
+- Exclusivo da loja. O projeto `avanco-fisico-demo` continua sendo só dos painéis de obras.
+
 ## Aplicar no Supabase (só depois da aprovação)
 
-1. Crie um projeto **novo** para a loja (região `sa-east-1`). Não use o `avanco-fisico-demo`.
+1. Use o projeto `livros-infantis` acima.
 2. Aplique as migrações em ordem (`supabase db push` ou `apply_migration` via MCP, uma por vez).
 3. Rode os advisors de segurança e performance e corrija o que aparecer.
 4. Promova o primeiro admin no SQL Editor (o papel não é editável pela API):
