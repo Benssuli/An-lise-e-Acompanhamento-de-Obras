@@ -14,4 +14,4 @@ $RUN_AS "$PG_BIN/pg_ctl" -D "$DATA" -o "-p $PORT -k /tmp -c listen_addresses=''"
 PSQL=(psql -h /tmp -p "$PORT" -U postgres -d postgres -v ON_ERROR_STOP=1 -q -X)
 "${PSQL[@]}" -f "$HERE/00_supabase_stub.sql" >/dev/null
 for f in "$MIG"/*.sql; do echo "aplicando $(basename "$f")"; "${PSQL[@]}" -f "$f" >/dev/null; done
-"${PSQL[@]}" -f "$HERE/10_fase1_tests.sql" | grep -E '^(==|TODOS)' 
+for t in "$HERE"/[1-9]*_tests.sql; do "${PSQL[@]}" -f "$t" | grep -E "^(==|TODOS)"; done 

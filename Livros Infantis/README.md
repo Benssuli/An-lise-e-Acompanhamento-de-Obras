@@ -3,19 +3,23 @@
 Projeto **separado** dos painéis de obras deste repositório.
 
 - `docs/ORIENTACAO-v2.md`: orientação revisada, com tudo o que foi corrigido ou acrescentado ao Master Prompt original.
-- `supabase/migrations/`: **Fase 1** (banco, RLS e Storage), em 5 migrações. Os nomes dos arquivos usam as mesmas versões registradas no Supabase.
+- `supabase/migrations/`: banco, RLS, Storage e rotinas pg_cron (6 migrações). Os nomes dos arquivos usam as mesmas versões registradas no Supabase.
 - `supabase/tests/`: stub do Supabase e testes de RLS e de regras de negócio num Postgres local.
+- `supabase/functions/generate-download-link/`: Edge Function do download seguro (publicada).
+- `web/`: aplicação Next.js 16 (loja, conta, checkout Mercado Pago, admin, Modo Colorir, PWA).
+- `docs/AUDITORIA-40-ITENS.md`: checklist de segurança e conformidade (auditoria agendada).
+- `docs/O-QUE-PRECISO-DE-VOCE.md`: chaves, configurações e decisões pendentes para ir ao ar.
 
 ## Status
 
 | Fase | Situação |
 |------|----------|
 | 1. Banco e Storage | **Aplicada** no projeto `livros-infantis` em 03/12/2026. Security Advisor sem alertas. |
-| 2. Auth e segurança base | Não iniciada |
-| 3. Edge Function, checkout e webhooks | Não iniciada |
-| 4. Frontend e PWA | Não iniciada |
+| 2. Auth e segurança base | **Pronta** no código: senha/link mágico/Google, consentimento versionado, MFA TOTP, CSP com nonce, cabeçalhos de segurança, exportação e exclusão de conta. Falta configurar o Auth no painel (ver `docs/O-QUE-PRECISO-DE-VOCE.md`). |
+| 3. Edge Function, checkout e webhooks | **Pronta**: Edge Function publicada; checkout com preço do banco e revisão do total; webhook Mercado Pago com assinatura HMAC, idempotência e cópia do PDF carimbada por comprador. Falta o token e o segredo do Mercado Pago. |
+| 4. Frontend e PWA | **Pronta**: catálogo, produto, carrinho, pedido, biblioteca, Modo Colorir offline, admin (produtos, pedidos, cupons, categorias), Termos/Privacidade (minutas), manifest, service worker, sitemap e robots. Migração 06 (pg_cron) aplicada. `npm run build` e lint sem erros. |
 
-## Rodar os testes da Fase 1
+## Rodar os testes do banco
 
 ```bash
 ./supabase/tests/run_local.sh   # requer PostgreSQL 15+ (binários locais)
@@ -33,6 +37,17 @@ estorno, auditoria imutável, LGPD e storage.
 ## Próximas migrações
 
 Toda migração nova entra nesta pasta, passa no `run_local.sh` e só então é aplicada (`supabase db push` ou `apply_migration` via MCP). Depois, rode os advisors de segurança e performance.
+
+## Rotinas agendadas (pg_cron, horário de Brasília)
+
+| Job | Quando | O que faz |
+|-----|--------|-----------|
+| `expire-stale-orders` | 03:15 | Pedidos pendentes há mais de 48 h viram `cancelled` |
+| `purge-operational-data` | 03:45 | Esvazia o payload de webhooks com mais de 90 dias e apaga registros de download com mais de 12 meses |
+
+## Limitação conhecida
+
+Ao trocar o PDF de um produto, quem já comprou continua recebendo a cópia carimbada antiga (`stamped/{usuário}/{produto}.pdf`). Para reenviar a versão nova, apague as cópias carimbadas desse produto no Storage; a Edge Function volta a usar o original. A geração automática de nova cópia fica para uma próxima etapa.
 
 ## Primeiro admin
 
