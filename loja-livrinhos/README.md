@@ -1,0 +1,53 @@
+# Loja de livrinhos de colorir — Next.js + Supabase
+
+Projeto **separado** dos painéis de obras deste repositório.
+
+- `docs/ORIENTACAO-v2.md`: orientação revisada, com tudo o que foi corrigido ou acrescentado ao Master Prompt original.
+- `supabase/migrations/`: **Fase 1** (banco, RLS e Storage), em 4 migrações.
+- `supabase/tests/`: stub do Supabase e testes de RLS e de regras de negócio num Postgres local.
+
+## Status
+
+| Fase | Situação |
+|------|----------|
+| 1. Banco e Storage | Escrita e testada localmente. **Ainda não aplicada**: aguarda sua aprovação e um projeto Supabase exclusivo. |
+| 2. Auth e segurança base | Não iniciada |
+| 3. Edge Function, checkout e webhooks | Não iniciada |
+| 4. Frontend e PWA | Não iniciada |
+
+## Rodar os testes da Fase 1
+
+```bash
+./supabase/tests/run_local.sh   # requer PostgreSQL 15+ (binários locais)
+```
+
+O script sobe um Postgres descartável, aplica o stub e as migrações e roda mais de 100 verificações:
+anônimo, cliente, admin sem MFA, admin com MFA, service_role, webhook idempotente, rate limit,
+estorno, auditoria imutável, LGPD e storage.
+
+## Aplicar no Supabase (só depois da aprovação)
+
+1. Crie um projeto **novo** para a loja (região `sa-east-1`). Não use o `avanco-fisico-demo`.
+2. Aplique as migrações em ordem (`supabase db push` ou `apply_migration` via MCP, uma por vez).
+3. Rode os advisors de segurança e performance e corrija o que aparecer.
+4. Promova o primeiro admin no SQL Editor (o papel não é editável pela API):
+
+   ```sql
+   insert into public.user_roles (user_id, role)
+   values ('<UUID do usuário em auth.users>', 'admin')
+   on conflict (user_id) do update set role = 'admin';
+   ```
+
+   O admin também precisa cadastrar **MFA (TOTP)** e entrar com ele (sessão `aal2`). Sem isso,
+   `private.is_admin()` retorna `false`.
+
+## Contrato para as próximas fases
+
+| Função | Quem chama | Retorno |
+|--------|-----------|---------|
+| `fulfill_paid_order(order_id, provider, payment_id, amount_cents, currency)` | Webhook (chave secreta), depois de validar a assinatura e consultar o pagamento no gateway | `fulfilled`, `already_fulfilled`, `amount_mismatch`, `duplicate_payment`, `payment_id_conflict` ou `invalid_state` |
+| `revoke_order_access(order_id, 'refunded' \| 'chargeback' \| 'cancelled', reason)` | Webhook ou admin no servidor | Quantidade de acessos revogados |
+| `register_download(user_id, product_id, ip_hash, user_agent)` | Edge Function `generate-download-link`, depois de validar o JWT | `(status, storage_path)`: `ok` → gerar Signed URL de 60 s; `not_entitled` → 403; `rate_limited` → 429; `file_missing` → 404 |
+| `accept_legal_terms(terms_v, privacy_v, marketing, source)` | Usuário logado (tela de consentimento) | — |
+| `export_my_data()` | Usuário logado | JSON com os dados do titular |
+| `anonymize_user_data(user_id)` | Servidor, antes de `auth.admin.deleteUser()` | — |
