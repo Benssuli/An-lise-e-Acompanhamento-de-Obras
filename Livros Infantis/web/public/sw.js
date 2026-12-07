@@ -6,7 +6,7 @@ const VERSION = "v1";
 const STATIC = `static-${VERSION}`;
 const PAGES = `pages-${VERSION}`;
 const OFFLINE = "/offline";
-const PRIVATE = /^\/(api|auth|admin|conta|minha-biblioteca|pedido|carrinho|entrar|cadastro|consentimento)(\/|$)/;
+const PRIVATE = /^\/(api|auth|admin|conta|minha-biblioteca|pedido|carrinho|entrar|cadastro|recuperar-senha|consentimento)(\/|$)/;
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(PAGES).then((c) => c.addAll([OFFLINE, "/colorir"])).then(() => self.skipWaiting()));

@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/", "/auth/", "/admin", "/conta", "/minha-biblioteca", "/pedido/", "/carrinho", "/consentimento", "/entrar", "/cadastro", "/offline"],
+      disallow: ["/api/", "/auth/", "/admin", "/conta", "/minha-biblioteca", "/pedido/", "/carrinho", "/consentimento", "/entrar", "/cadastro", "/recuperar-senha", "/offline"],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
   };

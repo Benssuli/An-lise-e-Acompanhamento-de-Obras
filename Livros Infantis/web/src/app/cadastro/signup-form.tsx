@@ -6,17 +6,13 @@ import { z } from "zod";
 import { Turnstile, captchaEnabled } from "@/components/turnstile";
 import { SITE_URL } from "@/lib/env";
 import { PRIVACY_VERSION, TERMS_VERSION } from "@/lib/legal";
+import { passwordSchema } from "@/lib/password";
 import { createClient } from "@/lib/supabase/client";
 
 const schema = z.object({
   fullName: z.string().trim().min(2, "Informe seu nome").max(120),
   email: z.email("E-mail inválido").max(254),
-  password: z
-    .string()
-    .min(10, "A senha precisa de pelo menos 10 caracteres")
-    .max(72, "Senha longa demais")
-    .regex(/[A-Za-z]/, "Use letras e números")
-    .regex(/[0-9]/, "Use letras e números"),
+  password: passwordSchema,
   consent: z.literal(true, { error: "É preciso aceitar os Termos e a Política de Privacidade" }),
 });
 

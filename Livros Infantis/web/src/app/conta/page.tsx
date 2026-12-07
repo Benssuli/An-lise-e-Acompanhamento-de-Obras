@@ -30,6 +30,7 @@ export default async function Page() {
         <h2 className="font-semibold">Segurança</h2>
         <p className="text-sm text-gray-600">Ative a verificação em duas etapas com um app autenticador.</p>
         <Link href="/conta/seguranca" className="btn-secondary">Verificação em duas etapas</Link>
+          <Link href="/conta/senha" className="btn-secondary">Trocar senha</Link>
       </section>
       <section className="card space-y-3">
         <h2 className="font-semibold">Comunicações</h2>

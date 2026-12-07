@@ -1,0 +1,36 @@
+# CI da loja Livros Infantis: testes do banco (RLS/regras), auditoria de dependências, lint e build.
+name: livros-infantis-ci
+on:
+  pull_request:
+    paths: ["Livros Infantis/**", ".github/workflows/livros-infantis-ci.yml"]
+  push:
+    branches: [main]
+    paths: ["Livros Infantis/**", ".github/workflows/livros-infantis-ci.yml"]
+permissions:
+  contents: read
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testes RLS e regras de negócio (Postgres descartável)
+        run: bash "Livros Infantis/supabase/tests/run_local.sh"
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: "Livros Infantis/web"
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://jddgwlwfccmikivqgsrl.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_jJE9NoPJ3mDN8NUmAQE-yQ_BNvT3aUs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: "Livros Infantis/web/package-lock.json"
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run lint
+      - run: npm run build

@@ -1,0 +1,15 @@
+# Atualizações de segurança/versão da loja Livros Infantis (item 10 e 39 da auditoria)
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/Livros Infantis/web"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly

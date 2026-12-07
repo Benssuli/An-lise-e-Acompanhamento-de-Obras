@@ -20,6 +20,9 @@ const addressSchema = z.object({
   state: z.enum(UF),
 });
 
+// Pedidos criados por usuário em 1 hora (anti-abuso/teste de cartões)
+const MAX_ORDERS_PER_HOUR = 10;
+
 const bodySchema = z.object({
   // Gerado no navegador por tentativa de checkout: clique duplo não cria dois pedidos
   idempotencyKey: z.uuid(),
@@ -171,6 +174,15 @@ export async function POST(request: NextRequest) {
   if (input.dryRun) {
     return NextResponse.json({ subtotal, discount, shipping, total });
   }
+
+  // Limite de tentativas por usuário (vale para todas as instâncias: conta no banco)
+  const since = new Date(Date.now() - 3600_000).toISOString();
+  const { count: recent } = await admin
+    .from("orders")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .gte("created_at", since);
+  if ((recent ?? 0) >= MAX_ORDERS_PER_HOUR) return fail("Muitas tentativas de compra. Aguarde alguns minutos.", 429);
 
   const { data: order, error: oErr } = await admin
     .from("orders")

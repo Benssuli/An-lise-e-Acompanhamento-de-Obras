@@ -14,7 +14,10 @@ export default async function Page({ searchParams }: PageProps<"/entrar">) {
       <h1 className="mb-6 text-2xl font-bold">Entrar</h1>
       {error && <p className="mb-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">Não foi possível concluir o login. Tente novamente.</p>}
       <LoginForm next={next} />
-      <p className="mt-6 text-sm text-gray-600">
+      <p className="mt-4 text-sm">
+        <Link href="/recuperar-senha" className="text-brand underline">Esqueci minha senha</Link>
+      </p>
+      <p className="mt-2 text-sm text-gray-600">
         Ainda não tem conta?{" "}
         <Link href={`/cadastro?next=${encodeURIComponent(next)}`} className="font-semibold text-brand">Criar conta</Link>
       </p>
