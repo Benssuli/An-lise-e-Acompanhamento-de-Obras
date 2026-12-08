@@ -1,0 +1,15 @@
+<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Pinguinho de Cor">
+  <!-- Pingo de tinta sorridente: símbolo da marca Pinguinho de Cor -->
+  <path d="M100 18 C100 18 158 86 158 124 A58 58 0 0 1 42 124 C42 86 100 18 100 18 Z" fill="#FF6B6B" stroke="#2B2D42" stroke-width="7" stroke-linejoin="round"/>
+  <ellipse cx="78" cy="96" rx="9" ry="16" fill="#ffffff" opacity="0.55" transform="rotate(20 78 96)"/>
+  <circle cx="82" cy="128" r="7" fill="#2B2D42"/>
+  <circle cx="118" cy="128" r="7" fill="#2B2D42"/>
+  <circle cx="84" cy="126" r="2.2" fill="#ffffff"/>
+  <circle cx="120" cy="126" r="2.2" fill="#ffffff"/>
+  <ellipse cx="68" cy="146" rx="9" ry="5.5" fill="#FFB4A2"/>
+  <ellipse cx="132" cy="146" rx="9" ry="5.5" fill="#FFB4A2"/>
+  <path d="M88 148 Q100 160 112 148" fill="none" stroke="#2B2D42" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="160" cy="40" r="11" fill="#FFD166" stroke="#2B2D42" stroke-width="5"/>
+  <circle cx="178" cy="74" r="7" fill="#4ECDC4" stroke="#2B2D42" stroke-width="4"/>
+  <circle cx="32" cy="58" r="8" fill="#5E9CEC" stroke="#2B2D42" stroke-width="4"/>
+</svg>
