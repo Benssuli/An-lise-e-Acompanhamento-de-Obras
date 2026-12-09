@@ -7,6 +7,8 @@ Projeto **separado** dos painéis de obras deste repositório.
 - `supabase/tests/`: stub do Supabase e testes de RLS e de regras de negócio num Postgres local.
 - `supabase/functions/generate-download-link/`: Edge Function do download seguro (publicada).
 - `web/`: aplicação Next.js 16 (loja, conta, checkout Mercado Pago, admin, Modo Colorir, PWA).
+- `docs/POSTGRES.md`: o papel do Postgres em cada etapa e como usar os relatórios.
+- `supabase/queries/relatorios.sql`: consultas prontas de vendas, kits, cupons e clientes (só leitura).
 - `docs/AUDITORIA-40-ITENS.md`: checklist de segurança e conformidade (auditoria agendada).
 - `docs/O-QUE-PRECISO-DE-VOCE.md`: chaves, configurações e decisões pendentes para ir ao ar.
 
@@ -14,10 +16,11 @@ Projeto **separado** dos painéis de obras deste repositório.
 
 | Fase | Situação |
 |------|----------|
-| 1. Banco e Storage | **Aplicada** no projeto `livros-infantis` em 03/12/2026. Security Advisor sem alertas. |
+| 1. Banco Postgres 17 (Supabase) e Storage | **Aplicada** no projeto `livros-infantis` em 03/12/2026. Security Advisor sem alertas. |
 | 2. Auth e segurança base | **Pronta** no código: senha/link mágico/Google, consentimento versionado, MFA TOTP, CSP com nonce, cabeçalhos de segurança, exportação e exclusão de conta. Falta configurar o Auth no painel (ver `docs/O-QUE-PRECISO-DE-VOCE.md`). |
 | 3. Edge Function, checkout e webhooks | **Pronta**: Edge Function publicada; checkout com preço do banco e revisão do total; webhook Mercado Pago com assinatura HMAC, idempotência e cópia do PDF carimbada por comprador. Falta o token e o segredo do Mercado Pago. |
 | 4. Frontend e PWA | **Pronta**: catálogo, produto, carrinho, pedido, biblioteca, Modo Colorir offline, admin (produtos, pedidos, cupons, categorias), Termos/Privacidade (minutas), manifest, service worker, sitemap e robots. Migração 06 (pg_cron) aplicada. `npm run build` e lint sem erros. |
+| 5. Relatórios no Postgres | **Pronta**: 11 consultas em `supabase/queries/relatorios.sql`, testadas no banco local e no Supabase (ver `docs/POSTGRES.md`). |
 
 ## Rodar os testes do banco
 
