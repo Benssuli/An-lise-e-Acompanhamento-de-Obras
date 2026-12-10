@@ -20,7 +20,7 @@ export async function GET() {
   return new NextResponse(body, {
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      "Content-Disposition": `attachment; filename="meus-dados-livros-infantis.json"`,
+      "Content-Disposition": `attachment; filename="meus-dados-doodlinho.json"`,
       "Cache-Control": "no-store",
     },
   });

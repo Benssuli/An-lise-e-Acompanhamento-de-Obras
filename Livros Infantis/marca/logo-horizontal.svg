@@ -1,4 +1,4 @@
-<svg width="760" height="220" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" role="img" aria-label="Pinguinho de Cor">
+<svg width="760" height="220" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" role="img" aria-label="Doodlinho">
   <rect width="760" height="220" fill="#FFF8F0"/>
   <g transform="translate(10 10)">
     <path d="M100 18 C100 18 158 86 158 124 A58 58 0 0 1 42 124 C42 86 100 18 100 18 Z" fill="#FF6B6B" stroke="#2B2D42" stroke-width="7" stroke-linejoin="round"/>
@@ -11,7 +11,6 @@
     <circle cx="178" cy="74" r="7" fill="#4ECDC4" stroke="#2B2D42" stroke-width="4"/>
     <circle cx="32" cy="58" r="8" fill="#5E9CEC" stroke="#2B2D42" stroke-width="4"/>
   </g>
-  <text x="222" y="118" font-family="Fredoka,'Arial Rounded MT Bold',sans-serif" font-weight="700" font-size="74" fill="#2B2D42">Pinguinho</text>
-  <text x="226" y="178" font-family="Fredoka,'Arial Rounded MT Bold',sans-serif" font-weight="700" font-size="54"><tspan fill="#FF6B6B">d</tspan><tspan fill="#FFB020">e</tspan><tspan dx="16" fill="#4ECDC4">C</tspan><tspan fill="#5E9CEC">o</tspan><tspan fill="#9B5DE5">r</tspan></text>
-  <text x="430" y="176" font-family="Nunito,Arial,sans-serif" font-size="22" fill="#6C757D">livros de colorir</text>
+  <text x="222" y="132" font-family="Fredoka,'Arial Rounded MT Bold',sans-serif" font-weight="700" font-size="92" fill="#2B2D42">D<tspan fill="#FF6B6B">o</tspan><tspan fill="#4ECDC4">o</tspan>dl<tspan fill="#5E9CEC">i</tspan>nh<tspan fill="#9B5DE5">o</tspan></text>
+  <text x="228" y="180" font-family="Nunito,Arial,sans-serif" font-size="24" fill="#6C757D">livros de colorir</text>
 </svg>

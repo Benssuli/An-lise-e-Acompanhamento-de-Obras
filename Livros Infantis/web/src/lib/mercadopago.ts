@@ -42,7 +42,7 @@ export async function createPreference(input: {
     items: [
       {
         id: input.orderId,
-        title: `Pedido #${input.orderNumber} — Livros Infantis`,
+        title: `Pedido #${input.orderNumber} — Doodlinho`,
         quantity: 1,
         unit_price: input.totalCents / 100,
         currency_id: "BRL",
@@ -52,7 +52,7 @@ export async function createPreference(input: {
     external_reference: input.orderId,
     back_urls: { success: back, pending: back, failure: back },
     ...(https ? { auto_return: "approved", notification_url: `${input.siteUrl}/api/webhooks/mercadopago?source_news=webhooks` } : {}),
-    statement_descriptor: "LIVROSINFANTIS",
+    statement_descriptor: "DOODLINHO",
     expires: true,
     expiration_date_to: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
   };
