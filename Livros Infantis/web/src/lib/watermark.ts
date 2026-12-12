@@ -56,7 +56,7 @@ export async function stampOrderPdfs(admin: SupabaseClient<Database>, orderId: s
           opacity: 0.8,
         });
       }
-      pdf.setProducer("Doodlinho");
+      pdf.setProducer("Ciranda Cores");
       pdf.setSubject(label);
       const bytes = await pdf.save();
       await admin.storage

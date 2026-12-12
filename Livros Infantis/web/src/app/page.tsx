@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ProductCard } from "@/components/product-card";
 import { listCategories, listProducts } from "@/lib/catalog";
+import turma from "../../public/marca/turma-dupla.jpg";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -27,11 +29,20 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       {sp.conta === "excluida" && (
         <p className="rounded-xl bg-green-50 p-3 text-sm text-green-800">Sua conta foi excluída. Obrigado por ter usado a loja.</p>
       )}
-      <section className="rounded-3xl bg-gradient-to-br from-amber-100 via-rose-100 to-sky-100 p-8">
-        <h1 className="text-3xl font-extrabold sm:text-4xl">Livrinhos de colorir para soltar a imaginação</h1>
-        <p className="mt-3 max-w-2xl text-gray-700">
-          Baixe o PDF e imprima em casa na hora, ou receba o livrinho impresso. Separados por idade, tema e dificuldade.
-        </p>
+      <section className="flex flex-col items-center gap-6 overflow-hidden rounded-3xl bg-gradient-to-br from-amber-100 via-rose-100 to-sky-100 p-8 sm:flex-row sm:py-6">
+        <div className="flex-1">
+          <h1 className="text-3xl font-extrabold sm:text-4xl">Livrinhos de colorir para soltar a imaginação</h1>
+          <p className="mt-3 max-w-2xl text-gray-700">
+            Baixe o PDF e imprima em casa na hora, ou receba o livrinho impresso. Separados por idade, tema e dificuldade.
+          </p>
+        </div>
+        <Image
+          src={turma}
+          alt="Duas crianças sorrindo, com tinta no rosto, segurando pincel e giz de cera"
+          priority
+          className="w-48 shrink-0 rounded-3xl shadow-md ring-4 ring-white sm:w-56"
+          sizes="(min-width: 640px) 240px, 192px"
+        />
       </section>
 
       <form className="card grid gap-3 sm:grid-cols-5" role="search">

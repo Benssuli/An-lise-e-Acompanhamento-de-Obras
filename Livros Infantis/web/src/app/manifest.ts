@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Doodlinho — livros de colorir",
-    short_name: "Doodlinho",
+    name: "Ciranda Cores — livros de colorir",
+    short_name: "Ciranda Cores",
     description: "Livros de colorir em PDF e impressos, com Modo Colorir no tablet.",
     start_url: "/",
     scope: "/",

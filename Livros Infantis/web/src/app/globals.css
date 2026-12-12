@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  /* Paleta Doodlinho (ver marca/manual-da-marca.png).
+  /* Paleta Ciranda Cores (ver marca/manual-da-marca.png).
      --brand é o Coral escurecido para texto branco com contraste AA (4,6:1). */
   --background: #fff8f0;
   --foreground: #2b2d42;
