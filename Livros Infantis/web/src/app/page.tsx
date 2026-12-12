@@ -45,6 +45,17 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         />
       </section>
 
+      <Link
+        href="/natal-da-ciranda"
+        className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-rose-200 transition hover:ring-brand"
+      >
+        <span>
+          <span className="font-bold">🎄 Lançamento: Natal da Ciranda</span>
+          <span className="block text-sm text-gray-600">30 desenhos de Natal para imprimir em casa</span>
+        </span>
+        <span className="shrink-0 font-semibold text-brand">Conhecer →</span>
+      </Link>
+
       <form className="card grid gap-3 sm:grid-cols-5" role="search">
         <input name="q" defaultValue={filters.q} placeholder="Buscar (ex.: dinossauros)" className="input sm:col-span-2" maxLength={100} />
         <select name="categoria" defaultValue={filters.categoria ?? ""} className="input">
